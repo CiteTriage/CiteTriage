@@ -1,0 +1,4392 @@
+[
+{
+"pmcid": "PMC3178557",
+"split": "dev",
+"style": "numbered",
+"file": "PMC3178557_1.json",
+"cited": "006_PMC3179858",
+"title": "Vpx relieves inhibition of HIV-1 infection of macrophages mediated by the SAMHD1 protein",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 59
+}
+},
+{
+"pmcid": "PMC3178557",
+"split": "dev",
+"style": "numbered",
+"file": "PMC3178557_2.json",
+"cited": "006_PMC3179858",
+"title": "Vpx relieves inhibition of HIV-1 infection of macrophages mediated by the SAMHD1 protein",
+"label": "OVERSIMPLIFY",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 59
+}
+},
+{
+"pmcid": "PMC3178557",
+"split": "dev",
+"style": "numbered",
+"file": "PMC3178557_3.json",
+"cited": "006_PMC3179858",
+"title": "Vpx relieves inhibition of HIV-1 infection of macrophages mediated by the SAMHD1 protein",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 59
+}
+},
+{
+"pmcid": "PMC3205391",
+"split": "dev",
+"style": "numbered",
+"file": "PMC3205391_1.json",
+"cited": "006_PMC3179858",
+"title": "Vpx relieves inhibition of HIV-1 infection of macrophages mediated by the SAMHD1 protein",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 126
+}
+},
+{
+"pmcid": "PMC3205391",
+"split": "dev",
+"style": "numbered",
+"file": "PMC3205391_2.json",
+"cited": "006_PMC3179858",
+"title": "Vpx relieves inhibition of HIV-1 infection of macrophages mediated by the SAMHD1 protein",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 126
+}
+},
+{
+"pmcid": "PMC3230851",
+"split": "dev",
+"style": "numbered",
+"file": "PMC3230851_1.json",
+"cited": "006_PMC3179858",
+"title": "Vpx relieves inhibition of HIV-1 infection of macrophages mediated by the SAMHD1 protein",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 158
+}
+},
+{
+"pmcid": "PMC3230851",
+"split": "dev",
+"style": "numbered",
+"file": "PMC3230851_2.json",
+"cited": "006_PMC3179858",
+"title": "Vpx relieves inhibition of HIV-1 infection of macrophages mediated by the SAMHD1 protein",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 158
+}
+},
+{
+"pmcid": "PMC3234228",
+"split": "dev",
+"style": "numbered",
+"file": "PMC3234228_1.json",
+"cited": "006_PMC3179858",
+"title": "Vpx relieves inhibition of HIV-1 infection of macrophages mediated by the SAMHD1 protein",
+"label": "ETIQUETTE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 19
+}
+},
+{
+"pmcid": "PMC3234228",
+"split": "dev",
+"style": "numbered",
+"file": "PMC3234228_2.json",
+"cited": "006_PMC3179858",
+"title": "Vpx relieves inhibition of HIV-1 infection of macrophages mediated by the SAMHD1 protein",
+"label": "CONTRADICT",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 19
+}
+},
+{
+"pmcid": "PMC3234228",
+"split": "dev",
+"style": "numbered",
+"file": "PMC3234228_3.json",
+"cited": "006_PMC3179858",
+"title": "Vpx relieves inhibition of HIV-1 infection of macrophages mediated by the SAMHD1 protein",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 19
+}
+},
+{
+"pmcid": "PMC3234228",
+"split": "dev",
+"style": "numbered",
+"file": "PMC3234228_4.json",
+"cited": "006_PMC3179858",
+"title": "Vpx relieves inhibition of HIV-1 infection of macrophages mediated by the SAMHD1 protein",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 19
+}
+},
+{
+"pmcid": "PMC3234228",
+"split": "dev",
+"style": "numbered",
+"file": "PMC3234228_5.json",
+"cited": "006_PMC3179858",
+"title": "Vpx relieves inhibition of HIV-1 infection of macrophages mediated by the SAMHD1 protein",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 19
+}
+},
+{
+"pmcid": "PMC3234228",
+"split": "dev",
+"style": "numbered",
+"file": "PMC3234228_6.json",
+"cited": "006_PMC3179858",
+"title": "Vpx relieves inhibition of HIV-1 infection of macrophages mediated by the SAMHD1 protein",
+"label": "NOT_SUBSTANTIATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 19
+}
+},
+{
+"pmcid": "PMC3584060",
+"split": "dev",
+"style": "numbered",
+"file": "PMC3584060_1.json",
+"cited": "008_PMC3522098",
+"title": "A PGC1α-dependent myokine that drives browning of white fat and thermogenesis",
+"label": "OVERSIMPLIFY",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 39
+}
+},
+{
+"pmcid": "PMC3584060",
+"split": "dev",
+"style": "numbered",
+"file": "PMC3584060_2.json",
+"cited": "008_PMC3522098",
+"title": "A PGC1α-dependent myokine that drives browning of white fat and thermogenesis",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 39
+}
+},
+{
+"pmcid": "PMC3619105",
+"split": "dev",
+"style": "author-year",
+"file": "PMC3619105_1.json",
+"cited": "008_PMC3522098",
+"title": "A PGC1α-dependent myokine that drives browning of white fat and thermogenesis",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 16,
+"marker": "Bostrom et al., 2012",
+"sentence_markers": [
+"Fruhbeck et al., 2009",
+"Wu et al., 2011",
+"Bostrom et al., 2012",
+"Fournier et al., 2012",
+"Ye et al., 2012"
+]
+}
+},
+{
+"pmcid": "PMC3619105",
+"split": "dev",
+"style": "author-year",
+"file": "PMC3619105_2.json",
+"cited": "008_PMC3522098",
+"title": "A PGC1α-dependent myokine that drives browning of white fat and thermogenesis",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 16,
+"marker": "Bostrom et al., 2012",
+"sentence_markers": [
+"Bostrom et al., 2012"
+]
+}
+},
+{
+"pmcid": "PMC3749330",
+"split": "dev",
+"style": "numbered",
+"file": "PMC3749330_1.json",
+"cited": "008_PMC3522098",
+"title": "A PGC1α-dependent myokine that drives browning of white fat and thermogenesis",
+"label": "ACCURATE",
+"found": false,
+"right_ref": false,
+"citation": null
+},
+{
+"pmcid": "PMC3749330",
+"split": "dev",
+"style": "numbered",
+"file": "PMC3749330_2.json",
+"cited": "008_PMC3522098",
+"title": "A PGC1α-dependent myokine that drives browning of white fat and thermogenesis",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 5
+}
+},
+{
+"pmcid": "PMC3837041",
+"split": "dev",
+"style": "numbered",
+"file": "PMC3837041_1.json",
+"cited": "008_PMC3522098",
+"title": "A PGC1α-dependent myokine that drives browning of white fat and thermogenesis",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 20
+}
+},
+{
+"pmcid": "PMC3837041",
+"split": "dev",
+"style": "numbered",
+"file": "PMC3837041_2.json",
+"cited": "008_PMC3522098",
+"title": "A PGC1α-dependent myokine that drives browning of white fat and thermogenesis",
+"label": "ETIQUETTE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 20
+}
+},
+{
+"pmcid": "PMC3837041",
+"split": "dev",
+"style": "numbered",
+"file": "PMC3837041_3.json",
+"cited": "008_PMC3522098",
+"title": "A PGC1α-dependent myokine that drives browning of white fat and thermogenesis",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 20
+}
+},
+{
+"pmcid": "PMC7263917",
+"split": "dev",
+"style": "author-year",
+"file": "PMC7263917_1.json",
+"cited": "040_PMC7144857",
+"title": "Infection and Rapid Transmission of SARS-CoV-2 in Ferrets",
+"label": "CONTRADICT",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 8
+}
+},
+{
+"pmcid": "PMC7278239",
+"split": "dev",
+"style": "numbered",
+"file": "PMC7278239_1.json",
+"cited": "041_PMC7194244",
+"title": "COVID-19: a case for inhibiting IL-17?",
+"label": "INDIRECT",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 22
+}
+},
+{
+"pmcid": "PMC7310732",
+"split": "dev",
+"style": "numbered",
+"file": "PMC7310732_1.json",
+"cited": "038_PMC7124956",
+"title": "Use of Rapid Online Surveys to Assess People's Perceptions During Infectious Disease Outbreaks: A Cross-sectional Survey on COVID-19",
+"label": "OVERSIMPLIFY",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 27
+}
+},
+{
+"pmcid": "PMC7346716",
+"split": "dev",
+"style": "numbered",
+"file": "PMC7346716_1.json",
+"cited": "041_PMC7194244",
+"title": "COVID-19: a case for inhibiting IL-17?",
+"label": "ETIQUETTE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 25
+}
+},
+{
+"pmcid": "PMC7475013",
+"split": "dev",
+"style": "author-year",
+"file": "PMC7475013_1.json",
+"cited": "040_PMC7144857",
+"title": "Infection and Rapid Transmission of SARS-CoV-2 in Ferrets",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 11,
+"marker": "Kim et al., 2020",
+"sentence_markers": [
+"Bao et al., 2020",
+"Kim et al., 2020",
+"Shi et al., 2020",
+"Chan et al., 2020",
+"Gao et al., 2020",
+"Lu et al., 2020b",
+"Munster et al., 2020",
+"Rockx et al., 2020",
+"Shan et al., 2020"
+]
+}
+},
+{
+"pmcid": "PMC7475013",
+"split": "dev",
+"style": "author-year",
+"file": "PMC7475013_2.json",
+"cited": "040_PMC7144857",
+"title": "Infection and Rapid Transmission of SARS-CoV-2 in Ferrets",
+"label": "IRRELEVANT",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 11,
+"marker": "Kim et al., 2020",
+"sentence_markers": [
+"Bao et al., 2020",
+"Kim et al., 2020",
+"Lu et al., 2020b",
+"Munster et al., 2020",
+"Rockx et al., 2020",
+"Shan et al., 2020"
+]
+}
+},
+{
+"pmcid": "PMC7475013",
+"split": "dev",
+"style": "author-year",
+"file": "PMC7475013_3.json",
+"cited": "040_PMC7144857",
+"title": "Infection and Rapid Transmission of SARS-CoV-2 in Ferrets",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 11,
+"marker": "Kim et al., 2020",
+"sentence_markers": [
+"Kim et al., 2020",
+"Shi et al., 2020",
+"Chan et al., 2020"
+]
+}
+},
+{
+"pmcid": "PMC7478282",
+"split": "dev",
+"style": "numbered",
+"file": "PMC7478282_1.json",
+"cited": "040_PMC7144857",
+"title": "Infection and Rapid Transmission of SARS-CoV-2 in Ferrets",
+"label": "OVERSIMPLIFY",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 28
+}
+},
+{
+"pmcid": "PMC7478282",
+"split": "dev",
+"style": "numbered",
+"file": "PMC7478282_2.json",
+"cited": "040_PMC7144857",
+"title": "Infection and Rapid Transmission of SARS-CoV-2 in Ferrets",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 28
+}
+},
+{
+"pmcid": "PMC7478282",
+"split": "dev",
+"style": "numbered",
+"file": "PMC7478282_3.json",
+"cited": "040_PMC7144857",
+"title": "Infection and Rapid Transmission of SARS-CoV-2 in Ferrets",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 28
+}
+},
+{
+"pmcid": "PMC7491519",
+"split": "dev",
+"style": "numbered",
+"file": "PMC7491519_1.json",
+"cited": "040_PMC7144857",
+"title": "Infection and Rapid Transmission of SARS-CoV-2 in Ferrets",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 24
+}
+},
+{
+"pmcid": "PMC7491519",
+"split": "dev",
+"style": "numbered",
+"file": "PMC7491519_2.json",
+"cited": "040_PMC7144857",
+"title": "Infection and Rapid Transmission of SARS-CoV-2 in Ferrets",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 24
+}
+},
+{
+"pmcid": "PMC7520098",
+"split": "dev",
+"style": "numbered",
+"file": "PMC7520098_1.json",
+"cited": "038_PMC7124956",
+"title": "Use of Rapid Online Surveys to Assess People's Perceptions During Infectious Disease Outbreaks: A Cross-sectional Survey on COVID-19",
+"label": "IRRELEVANT",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 37
+}
+},
+{
+"pmcid": "PMC7532061",
+"split": "dev",
+"style": "numbered",
+"file": "PMC7532061_1.json",
+"cited": "038_PMC7124956",
+"title": "Use of Rapid Online Surveys to Assess People's Perceptions During Infectious Disease Outbreaks: A Cross-sectional Survey on COVID-19",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 47
+}
+},
+{
+"pmcid": "PMC7547282",
+"split": "dev",
+"style": "numbered",
+"file": "PMC7547282_1.json",
+"cited": "040_PMC7144857",
+"title": "Infection and Rapid Transmission of SARS-CoV-2 in Ferrets",
+"label": "ETIQUETTE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 5
+}
+},
+{
+"pmcid": "PMC7568554",
+"split": "dev",
+"style": "numbered",
+"file": "PMC7568554_1.json",
+"cited": "041_PMC7194244",
+"title": "COVID-19: a case for inhibiting IL-17?",
+"label": "ETIQUETTE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 48
+}
+},
+{
+"pmcid": "PMC7603646",
+"split": "dev",
+"style": "numbered",
+"file": "PMC7603646_1.json",
+"cited": "038_PMC7124956",
+"title": "Use of Rapid Online Surveys to Assess People's Perceptions During Infectious Disease Outbreaks: A Cross-sectional Survey on COVID-19",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 21
+}
+},
+{
+"pmcid": "PMC7748189",
+"split": "dev",
+"style": "numbered",
+"file": "PMC7748189_1.json",
+"cited": "040_PMC7144857",
+"title": "Infection and Rapid Transmission of SARS-CoV-2 in Ferrets",
+"label": "ACCURATE",
+"found": false,
+"right_ref": false,
+"citation": null
+},
+{
+"pmcid": "PMC7764884",
+"split": "dev",
+"style": "numbered",
+"file": "PMC7764884_1.json",
+"cited": "039_PMC7239666",
+"title": "Maintaining HIV care during the COVID-19 pandemic",
+"label": "NOT_SUBSTANTIATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 10
+}
+},
+{
+"pmcid": "PMC7769684",
+"split": "dev",
+"style": "numbered",
+"file": "PMC7769684_1.json",
+"cited": "041_PMC7194244",
+"title": "COVID-19: a case for inhibiting IL-17?",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 89
+}
+},
+{
+"pmcid": "PMC7797876",
+"split": "dev",
+"style": "numbered",
+"file": "PMC7797876_1.json",
+"cited": "040_PMC7144857",
+"title": "Infection and Rapid Transmission of SARS-CoV-2 in Ferrets",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 96
+}
+},
+{
+"pmcid": "PMC7805467",
+"split": "dev",
+"style": "author-year",
+"file": "PMC7805467_1.json",
+"cited": "040_PMC7144857",
+"title": "Infection and Rapid Transmission of SARS-CoV-2 in Ferrets",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 34,
+"marker": "Kim et al., 2020",
+"sentence_markers": [
+"Kim et al., 2020"
+]
+}
+},
+{
+"pmcid": "PMC7841831",
+"split": "dev",
+"style": "author-year",
+"file": "PMC7841831_1.json",
+"cited": "038_PMC7124956",
+"title": "Use of Rapid Online Surveys to Assess People's Perceptions During Infectious Disease Outbreaks: A Cross-sectional Survey on COVID-19",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 45
+}
+},
+{
+"pmcid": "PMC7849983",
+"split": "dev",
+"style": "numbered",
+"file": "PMC7849983_1.json",
+"cited": "041_PMC7194244",
+"title": "COVID-19: a case for inhibiting IL-17?",
+"label": "INDIRECT",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 18
+}
+},
+{
+"pmcid": "PMC7849983",
+"split": "dev",
+"style": "numbered",
+"file": "PMC7849983_2.json",
+"cited": "041_PMC7194244",
+"title": "COVID-19: a case for inhibiting IL-17?",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 18
+}
+},
+{
+"pmcid": "PMC7849983",
+"split": "dev",
+"style": "numbered",
+"file": "PMC7849983_3.json",
+"cited": "041_PMC7194244",
+"title": "COVID-19: a case for inhibiting IL-17?",
+"label": "IRRELEVANT",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 18
+}
+},
+{
+"pmcid": "PMC7881421",
+"split": "dev",
+"style": "numbered",
+"file": "PMC7881421_1.json",
+"cited": "038_PMC7124956",
+"title": "Use of Rapid Online Surveys to Assess People's Perceptions During Infectious Disease Outbreaks: A Cross-sectional Survey on COVID-19",
+"label": "IRRELEVANT",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 10
+}
+},
+{
+"pmcid": "PMC7882903",
+"split": "dev",
+"style": "numbered",
+"file": "PMC7882903_1.json",
+"cited": "026_PMC7462354",
+"title": "Racial, Economic, and Health Inequality and COVID-19 Infection in the United States",
+"label": "CONTRADICT",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 7
+}
+},
+{
+"pmcid": "PMC7882903",
+"split": "dev",
+"style": "numbered",
+"file": "PMC7882903_2.json",
+"cited": "026_PMC7462354",
+"title": "Racial, Economic, and Health Inequality and COVID-19 Infection in the United States",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 7
+}
+},
+{
+"pmcid": "PMC7959465",
+"split": "dev",
+"style": "numbered",
+"file": "PMC7959465_1.json",
+"cited": "031_PMC7536538",
+"title": "Outcomes following SARS-CoV-2 infection in patients with chronic liver disease: An international registry study",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 49
+}
+},
+{
+"pmcid": "PMC7977076",
+"split": "dev",
+"style": "numbered",
+"file": "PMC7977076_1.json",
+"cited": "039_PMC7239666",
+"title": "Maintaining HIV care during the COVID-19 pandemic",
+"label": "ETIQUETTE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 9
+}
+},
+{
+"pmcid": "PMC7982007",
+"split": "dev",
+"style": "numbered",
+"file": "PMC7982007_1.json",
+"cited": "041_PMC7194244",
+"title": "COVID-19: a case for inhibiting IL-17?",
+"label": "IRRELEVANT",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 4
+}
+},
+{
+"pmcid": "PMC7982007",
+"split": "dev",
+"style": "numbered",
+"file": "PMC7982007_2.json",
+"cited": "041_PMC7194244",
+"title": "COVID-19: a case for inhibiting IL-17?",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 4
+}
+},
+{
+"pmcid": "PMC7991080",
+"split": "dev",
+"style": "numbered",
+"file": "PMC7991080_1.json",
+"cited": "031_PMC7536538",
+"title": "Outcomes following SARS-CoV-2 infection in patients with chronic liver disease: An international registry study",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 72
+}
+},
+{
+"pmcid": "PMC8000431",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8000431_1.json",
+"cited": "040_PMC7144857",
+"title": "Infection and Rapid Transmission of SARS-CoV-2 in Ferrets",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 11
+}
+},
+{
+"pmcid": "PMC8000431",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8000431_2.json",
+"cited": "040_PMC7144857",
+"title": "Infection and Rapid Transmission of SARS-CoV-2 in Ferrets",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 11
+}
+},
+{
+"pmcid": "PMC8001492",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8001492_1.json",
+"cited": "040_PMC7144857",
+"title": "Infection and Rapid Transmission of SARS-CoV-2 in Ferrets",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 6
+}
+},
+{
+"pmcid": "PMC8001492",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8001492_2.json",
+"cited": "040_PMC7144857",
+"title": "Infection and Rapid Transmission of SARS-CoV-2 in Ferrets",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 6
+}
+},
+{
+"pmcid": "PMC8001492",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8001492_3.json",
+"cited": "040_PMC7144857",
+"title": "Infection and Rapid Transmission of SARS-CoV-2 in Ferrets",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 6
+}
+},
+{
+"pmcid": "PMC8001492",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8001492_4.json",
+"cited": "040_PMC7144857",
+"title": "Infection and Rapid Transmission of SARS-CoV-2 in Ferrets",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 6
+}
+},
+{
+"pmcid": "PMC8004956",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8004956_1.json",
+"cited": "040_PMC7144857",
+"title": "Infection and Rapid Transmission of SARS-CoV-2 in Ferrets",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 31
+}
+},
+{
+"pmcid": "PMC8004956",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8004956_10.json",
+"cited": "040_PMC7144857",
+"title": "Infection and Rapid Transmission of SARS-CoV-2 in Ferrets",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 31
+}
+},
+{
+"pmcid": "PMC8004956",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8004956_2.json",
+"cited": "040_PMC7144857",
+"title": "Infection and Rapid Transmission of SARS-CoV-2 in Ferrets",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 31
+}
+},
+{
+"pmcid": "PMC8004956",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8004956_3.json",
+"cited": "040_PMC7144857",
+"title": "Infection and Rapid Transmission of SARS-CoV-2 in Ferrets",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 31
+}
+},
+{
+"pmcid": "PMC8004956",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8004956_4.json",
+"cited": "040_PMC7144857",
+"title": "Infection and Rapid Transmission of SARS-CoV-2 in Ferrets",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 31
+}
+},
+{
+"pmcid": "PMC8004956",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8004956_5.json",
+"cited": "040_PMC7144857",
+"title": "Infection and Rapid Transmission of SARS-CoV-2 in Ferrets",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 31
+}
+},
+{
+"pmcid": "PMC8004956",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8004956_6.json",
+"cited": "040_PMC7144857",
+"title": "Infection and Rapid Transmission of SARS-CoV-2 in Ferrets",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 31
+}
+},
+{
+"pmcid": "PMC8004956",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8004956_7.json",
+"cited": "040_PMC7144857",
+"title": "Infection and Rapid Transmission of SARS-CoV-2 in Ferrets",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 31
+}
+},
+{
+"pmcid": "PMC8004956",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8004956_8.json",
+"cited": "040_PMC7144857",
+"title": "Infection and Rapid Transmission of SARS-CoV-2 in Ferrets",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 31
+}
+},
+{
+"pmcid": "PMC8004956",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8004956_9.json",
+"cited": "040_PMC7144857",
+"title": "Infection and Rapid Transmission of SARS-CoV-2 in Ferrets",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 31
+}
+},
+{
+"pmcid": "PMC8007319",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8007319_1.json",
+"cited": "040_PMC7144857",
+"title": "Infection and Rapid Transmission of SARS-CoV-2 in Ferrets",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 47
+}
+},
+{
+"pmcid": "PMC8007323",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8007323_1.json",
+"cited": "027_PMC7775777",
+"title": "Test sensitivity is secondary to frequency and turnaround time for COVID-19 screening",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 7
+}
+},
+{
+"pmcid": "PMC8009924",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8009924_1.json",
+"cited": "040_PMC7144857",
+"title": "Infection and Rapid Transmission of SARS-CoV-2 in Ferrets",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 26
+}
+},
+{
+"pmcid": "PMC8011693",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8011693_1.json",
+"cited": "040_PMC7144857",
+"title": "Infection and Rapid Transmission of SARS-CoV-2 in Ferrets",
+"label": "ACCURATE",
+"found": true,
+"right_ref": false,
+"citation": {
+"ref_number": 23
+}
+},
+{
+"pmcid": "PMC8021778",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8021778_1.json",
+"cited": "039_PMC7239666",
+"title": "Maintaining HIV care during the COVID-19 pandemic",
+"label": "NOT_SUBSTANTIATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 26
+}
+},
+{
+"pmcid": "PMC8037994",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8037994_1.json",
+"cited": "040_PMC7144857",
+"title": "Infection and Rapid Transmission of SARS-CoV-2 in Ferrets",
+"label": "OVERSIMPLIFY",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 32
+}
+},
+{
+"pmcid": "PMC8042280",
+"split": "dev",
+"style": "author-year",
+"file": "PMC8042280_1.json",
+"cited": "040_PMC7144857",
+"title": "Infection and Rapid Transmission of SARS-CoV-2 in Ferrets",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 66,
+"marker": "Kim et al., 2020b",
+"sentence_markers": [
+"Kim et al., 2020b"
+]
+}
+},
+{
+"pmcid": "PMC8042280",
+"split": "dev",
+"style": "author-year",
+"file": "PMC8042280_2.json",
+"cited": "040_PMC7144857",
+"title": "Infection and Rapid Transmission of SARS-CoV-2 in Ferrets",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 66,
+"marker": "Kim et al., 2020b",
+"sentence_markers": [
+"Kim et al., 2020b"
+]
+}
+},
+{
+"pmcid": "PMC8043477",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8043477_1.json",
+"cited": "027_PMC7775777",
+"title": "Test sensitivity is secondary to frequency and turnaround time for COVID-19 screening",
+"label": "ETIQUETTE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 39
+}
+},
+{
+"pmcid": "PMC8047314",
+"split": "dev",
+"style": "author-year",
+"file": "PMC8047314_1.json",
+"cited": "040_PMC7144857",
+"title": "Infection and Rapid Transmission of SARS-CoV-2 in Ferrets",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 28,
+"marker": "Kim et al., 2020",
+"sentence_markers": [
+"BlancoMelo et al., 2020",
+"Hewitt et al., 2020",
+"Kim et al., 2020",
+"Shi et al., 2020"
+]
+}
+},
+{
+"pmcid": "PMC8047314",
+"split": "dev",
+"style": "author-year",
+"file": "PMC8047314_10.json",
+"cited": "040_PMC7144857",
+"title": "Infection and Rapid Transmission of SARS-CoV-2 in Ferrets",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 28,
+"marker": "Kim et al., 2020",
+"sentence_markers": [
+"Kim et al., 2020",
+"Shi et al., 2020",
+"Ryan et al., 2021"
+]
+}
+},
+{
+"pmcid": "PMC8047314",
+"split": "dev",
+"style": "author-year",
+"file": "PMC8047314_11.json",
+"cited": "040_PMC7144857",
+"title": "Infection and Rapid Transmission of SARS-CoV-2 in Ferrets",
+"label": "MISQUOTE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 28,
+"marker": "Kim et al., 2020",
+"sentence_markers": [
+"Kim et al., 2020"
+]
+}
+},
+{
+"pmcid": "PMC8047314",
+"split": "dev",
+"style": "author-year",
+"file": "PMC8047314_12.json",
+"cited": "040_PMC7144857",
+"title": "Infection and Rapid Transmission of SARS-CoV-2 in Ferrets",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 28,
+"marker": "Kim et al., 2020",
+"sentence_markers": [
+"Kim et al., 2020"
+]
+}
+},
+{
+"pmcid": "PMC8047314",
+"split": "dev",
+"style": "author-year",
+"file": "PMC8047314_13.json",
+"cited": "040_PMC7144857",
+"title": "Infection and Rapid Transmission of SARS-CoV-2 in Ferrets",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 28,
+"marker": "Kim et al., 2020",
+"sentence_markers": [
+"Kim et al., 2020",
+"Richard et al., 2020",
+"Schlottau et al., 2020"
+]
+}
+},
+{
+"pmcid": "PMC8047314",
+"split": "dev",
+"style": "author-year",
+"file": "PMC8047314_2.json",
+"cited": "040_PMC7144857",
+"title": "Infection and Rapid Transmission of SARS-CoV-2 in Ferrets",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 28,
+"marker": "Kim et al., 2020",
+"sentence_markers": [
+"Blanco-Melo et al., 2020",
+"Hewitt et al., 2020",
+"Kim et al., 2020",
+"Shi et al., 2020"
+]
+}
+},
+{
+"pmcid": "PMC8047314",
+"split": "dev",
+"style": "author-year",
+"file": "PMC8047314_3.json",
+"cited": "040_PMC7144857",
+"title": "Infection and Rapid Transmission of SARS-CoV-2 in Ferrets",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 28,
+"marker": "Kim et al., 2020",
+"sentence_markers": [
+"Kim et al., 2020",
+"Shi et al., 2020",
+"Ryan et al., 2021"
+]
+}
+},
+{
+"pmcid": "PMC8047314",
+"split": "dev",
+"style": "author-year",
+"file": "PMC8047314_4.json",
+"cited": "040_PMC7144857",
+"title": "Infection and Rapid Transmission of SARS-CoV-2 in Ferrets",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 28,
+"marker": "Kim et al., 2020",
+"sentence_markers": [
+"Kim et al., 2020"
+]
+}
+},
+{
+"pmcid": "PMC8047314",
+"split": "dev",
+"style": "author-year",
+"file": "PMC8047314_5.json",
+"cited": "040_PMC7144857",
+"title": "Infection and Rapid Transmission of SARS-CoV-2 in Ferrets",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 28,
+"marker": "Kim et al., 2020",
+"sentence_markers": [
+"Kim et al., 2020",
+"Ryan et al., 2021"
+]
+}
+},
+{
+"pmcid": "PMC8047314",
+"split": "dev",
+"style": "author-year",
+"file": "PMC8047314_6.json",
+"cited": "040_PMC7144857",
+"title": "Infection and Rapid Transmission of SARS-CoV-2 in Ferrets",
+"label": "MISQUOTE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 28,
+"marker": "Kim et al., 2020",
+"sentence_markers": [
+"Kim et al., 2020",
+"Ryan et al., 2021"
+]
+}
+},
+{
+"pmcid": "PMC8047314",
+"split": "dev",
+"style": "author-year",
+"file": "PMC8047314_7.json",
+"cited": "040_PMC7144857",
+"title": "Infection and Rapid Transmission of SARS-CoV-2 in Ferrets",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 28,
+"marker": "Kim et al., 2020",
+"sentence_markers": [
+"Kim et al., 2020",
+"Ryan et al., 2021"
+]
+}
+},
+{
+"pmcid": "PMC8047314",
+"split": "dev",
+"style": "author-year",
+"file": "PMC8047314_8.json",
+"cited": "040_PMC7144857",
+"title": "Infection and Rapid Transmission of SARS-CoV-2 in Ferrets",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 28,
+"marker": "Kim et al., 2020",
+"sentence_markers": [
+"Kim et al., 2020"
+]
+}
+},
+{
+"pmcid": "PMC8047314",
+"split": "dev",
+"style": "author-year",
+"file": "PMC8047314_9.json",
+"cited": "040_PMC7144857",
+"title": "Infection and Rapid Transmission of SARS-CoV-2 in Ferrets",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 28,
+"marker": "Kim et al., 2020",
+"sentence_markers": [
+"Kim et al., 2020"
+]
+}
+},
+{
+"pmcid": "PMC8058655",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8058655_1.json",
+"cited": "031_PMC7536538",
+"title": "Outcomes following SARS-CoV-2 infection in patients with chronic liver disease: An international registry study",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 141
+}
+},
+{
+"pmcid": "PMC8059784",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8059784_1.json",
+"cited": "038_PMC7124956",
+"title": "Use of Rapid Online Surveys to Assess People's Perceptions During Infectious Disease Outbreaks: A Cross-sectional Survey on COVID-19",
+"label": "NOT_SUBSTANTIATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 4
+}
+},
+{
+"pmcid": "PMC8062075",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8062075_1.json",
+"cited": "038_PMC7124956",
+"title": "Use of Rapid Online Surveys to Assess People's Perceptions During Infectious Disease Outbreaks: A Cross-sectional Survey on COVID-19",
+"label": "NOT_SUBSTANTIATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 25
+}
+},
+{
+"pmcid": "PMC8070705",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8070705_1.json",
+"cited": "040_PMC7144857",
+"title": "Infection and Rapid Transmission of SARS-CoV-2 in Ferrets",
+"label": "IRRELEVANT",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 80
+}
+},
+{
+"pmcid": "PMC8072559",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8072559_1.json",
+"cited": "040_PMC7144857",
+"title": "Infection and Rapid Transmission of SARS-CoV-2 in Ferrets",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 54
+}
+},
+{
+"pmcid": "PMC8072559",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8072559_10.json",
+"cited": "040_PMC7144857",
+"title": "Infection and Rapid Transmission of SARS-CoV-2 in Ferrets",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 54
+}
+},
+{
+"pmcid": "PMC8072559",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8072559_2.json",
+"cited": "040_PMC7144857",
+"title": "Infection and Rapid Transmission of SARS-CoV-2 in Ferrets",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 54
+}
+},
+{
+"pmcid": "PMC8072559",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8072559_3.json",
+"cited": "040_PMC7144857",
+"title": "Infection and Rapid Transmission of SARS-CoV-2 in Ferrets",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 54
+}
+},
+{
+"pmcid": "PMC8072559",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8072559_4.json",
+"cited": "040_PMC7144857",
+"title": "Infection and Rapid Transmission of SARS-CoV-2 in Ferrets",
+"label": "NOT_SUBSTANTIATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 54
+}
+},
+{
+"pmcid": "PMC8072559",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8072559_5.json",
+"cited": "040_PMC7144857",
+"title": "Infection and Rapid Transmission of SARS-CoV-2 in Ferrets",
+"label": "ETIQUETTE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 54
+}
+},
+{
+"pmcid": "PMC8072559",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8072559_6.json",
+"cited": "040_PMC7144857",
+"title": "Infection and Rapid Transmission of SARS-CoV-2 in Ferrets",
+"label": "CONTRADICT",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 54
+}
+},
+{
+"pmcid": "PMC8072559",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8072559_7.json",
+"cited": "040_PMC7144857",
+"title": "Infection and Rapid Transmission of SARS-CoV-2 in Ferrets",
+"label": "ETIQUETTE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 54
+}
+},
+{
+"pmcid": "PMC8072559",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8072559_8.json",
+"cited": "040_PMC7144857",
+"title": "Infection and Rapid Transmission of SARS-CoV-2 in Ferrets",
+"label": "ETIQUETTE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 54
+}
+},
+{
+"pmcid": "PMC8072559",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8072559_9.json",
+"cited": "040_PMC7144857",
+"title": "Infection and Rapid Transmission of SARS-CoV-2 in Ferrets",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 54
+}
+},
+{
+"pmcid": "PMC8074171",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8074171_1.json",
+"cited": "026_PMC7462354",
+"title": "Racial, Economic, and Health Inequality and COVID-19 Infection in the United States",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 72
+}
+},
+{
+"pmcid": "PMC8074171",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8074171_2.json",
+"cited": "026_PMC7462354",
+"title": "Racial, Economic, and Health Inequality and COVID-19 Infection in the United States",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 72
+}
+},
+{
+"pmcid": "PMC8074171",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8074171_3.json",
+"cited": "026_PMC7462354",
+"title": "Racial, Economic, and Health Inequality and COVID-19 Infection in the United States",
+"label": "ETIQUETTE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 72
+}
+},
+{
+"pmcid": "PMC8080735",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8080735_1.json",
+"cited": "031_PMC7536538",
+"title": "Outcomes following SARS-CoV-2 infection in patients with chronic liver disease: An international registry study",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 18
+}
+},
+{
+"pmcid": "PMC8080735",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8080735_10.json",
+"cited": "031_PMC7536538",
+"title": "Outcomes following SARS-CoV-2 infection in patients with chronic liver disease: An international registry study",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 18
+}
+},
+{
+"pmcid": "PMC8080735",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8080735_11.json",
+"cited": "031_PMC7536538",
+"title": "Outcomes following SARS-CoV-2 infection in patients with chronic liver disease: An international registry study",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 18
+}
+},
+{
+"pmcid": "PMC8080735",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8080735_12.json",
+"cited": "031_PMC7536538",
+"title": "Outcomes following SARS-CoV-2 infection in patients with chronic liver disease: An international registry study",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 18
+}
+},
+{
+"pmcid": "PMC8080735",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8080735_13.json",
+"cited": "031_PMC7536538",
+"title": "Outcomes following SARS-CoV-2 infection in patients with chronic liver disease: An international registry study",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 18
+}
+},
+{
+"pmcid": "PMC8080735",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8080735_14.json",
+"cited": "031_PMC7536538",
+"title": "Outcomes following SARS-CoV-2 infection in patients with chronic liver disease: An international registry study",
+"label": "NOT_SUBSTANTIATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 18
+}
+},
+{
+"pmcid": "PMC8080735",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8080735_15.json",
+"cited": "031_PMC7536538",
+"title": "Outcomes following SARS-CoV-2 infection in patients with chronic liver disease: An international registry study",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 18
+}
+},
+{
+"pmcid": "PMC8080735",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8080735_16.json",
+"cited": "031_PMC7536538",
+"title": "Outcomes following SARS-CoV-2 infection in patients with chronic liver disease: An international registry study",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 18
+}
+},
+{
+"pmcid": "PMC8080735",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8080735_17.json",
+"cited": "031_PMC7536538",
+"title": "Outcomes following SARS-CoV-2 infection in patients with chronic liver disease: An international registry study",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 18
+}
+},
+{
+"pmcid": "PMC8080735",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8080735_18.json",
+"cited": "031_PMC7536538",
+"title": "Outcomes following SARS-CoV-2 infection in patients with chronic liver disease: An international registry study",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 18
+}
+},
+{
+"pmcid": "PMC8080735",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8080735_19.json",
+"cited": "031_PMC7536538",
+"title": "Outcomes following SARS-CoV-2 infection in patients with chronic liver disease: An international registry study",
+"label": "ACCURATE",
+"found": false,
+"right_ref": false,
+"citation": null
+},
+{
+"pmcid": "PMC8080735",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8080735_2.json",
+"cited": "031_PMC7536538",
+"title": "Outcomes following SARS-CoV-2 infection in patients with chronic liver disease: An international registry study",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 18
+}
+},
+{
+"pmcid": "PMC8080735",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8080735_20.json",
+"cited": "031_PMC7536538",
+"title": "Outcomes following SARS-CoV-2 infection in patients with chronic liver disease: An international registry study",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 18
+}
+},
+{
+"pmcid": "PMC8080735",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8080735_21.json",
+"cited": "031_PMC7536538",
+"title": "Outcomes following SARS-CoV-2 infection in patients with chronic liver disease: An international registry study",
+"label": "ETIQUETTE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 18
+}
+},
+{
+"pmcid": "PMC8080735",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8080735_3.json",
+"cited": "031_PMC7536538",
+"title": "Outcomes following SARS-CoV-2 infection in patients with chronic liver disease: An international registry study",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 18
+}
+},
+{
+"pmcid": "PMC8080735",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8080735_4.json",
+"cited": "031_PMC7536538",
+"title": "Outcomes following SARS-CoV-2 infection in patients with chronic liver disease: An international registry study",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 18
+}
+},
+{
+"pmcid": "PMC8080735",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8080735_5.json",
+"cited": "031_PMC7536538",
+"title": "Outcomes following SARS-CoV-2 infection in patients with chronic liver disease: An international registry study",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 18
+}
+},
+{
+"pmcid": "PMC8080735",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8080735_6.json",
+"cited": "031_PMC7536538",
+"title": "Outcomes following SARS-CoV-2 infection in patients with chronic liver disease: An international registry study",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 18
+}
+},
+{
+"pmcid": "PMC8080735",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8080735_7.json",
+"cited": "031_PMC7536538",
+"title": "Outcomes following SARS-CoV-2 infection in patients with chronic liver disease: An international registry study",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 18
+}
+},
+{
+"pmcid": "PMC8080735",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8080735_8.json",
+"cited": "031_PMC7536538",
+"title": "Outcomes following SARS-CoV-2 infection in patients with chronic liver disease: An international registry study",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 18
+}
+},
+{
+"pmcid": "PMC8080735",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8080735_9.json",
+"cited": "031_PMC7536538",
+"title": "Outcomes following SARS-CoV-2 infection in patients with chronic liver disease: An international registry study",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 18
+}
+},
+{
+"pmcid": "PMC8111050",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8111050_1.json",
+"cited": "038_PMC7124956",
+"title": "Use of Rapid Online Surveys to Assess People's Perceptions During Infectious Disease Outbreaks: A Cross-sectional Survey on COVID-19",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 46
+}
+},
+{
+"pmcid": "PMC8111098",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8111098_1.json",
+"cited": "031_PMC7536538",
+"title": "Outcomes following SARS-CoV-2 infection in patients with chronic liver disease: An international registry study",
+"label": "MISQUOTE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 69
+}
+},
+{
+"pmcid": "PMC8119408",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8119408_1.json",
+"cited": "041_PMC7194244",
+"title": "COVID-19: a case for inhibiting IL-17?",
+"label": "ETIQUETTE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 47
+}
+},
+{
+"pmcid": "PMC8130734",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8130734_1.json",
+"cited": "039_PMC7239666",
+"title": "Maintaining HIV care during the COVID-19 pandemic",
+"label": "ETIQUETTE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 4
+}
+},
+{
+"pmcid": "PMC8139426",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8139426_1.json",
+"cited": "027_PMC7775777",
+"title": "Test sensitivity is secondary to frequency and turnaround time for COVID-19 screening",
+"label": "ACCURATE",
+"found": true,
+"right_ref": false,
+"citation": {
+"ref_number": 11
+}
+},
+{
+"pmcid": "PMC8141332",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8141332_1.json",
+"cited": "024_PMC7588823",
+"title": "Psychological distress and adaptation to the COVID-19 crisis in the United States",
+"label": "ETIQUETTE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 22
+}
+},
+{
+"pmcid": "PMC8141332",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8141332_2.json",
+"cited": "024_PMC7588823",
+"title": "Psychological distress and adaptation to the COVID-19 crisis in the United States",
+"label": "ETIQUETTE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 22
+}
+},
+{
+"pmcid": "PMC8141332",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8141332_3.json",
+"cited": "024_PMC7588823",
+"title": "Psychological distress and adaptation to the COVID-19 crisis in the United States",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 22
+}
+},
+{
+"pmcid": "PMC8141332",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8141332_4.json",
+"cited": "024_PMC7588823",
+"title": "Psychological distress and adaptation to the COVID-19 crisis in the United States",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 22
+}
+},
+{
+"pmcid": "PMC8141332",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8141332_5.json",
+"cited": "024_PMC7588823",
+"title": "Psychological distress and adaptation to the COVID-19 crisis in the United States",
+"label": "IRRELEVANT",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 22
+}
+},
+{
+"pmcid": "PMC8158080",
+"split": "dev",
+"style": "author-year",
+"file": "PMC8158080_1.json",
+"cited": "026_PMC7462354",
+"title": "Racial, Economic, and Health Inequality and COVID-19 Infection in the United States",
+"label": "CONTRADICT",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 1,
+"marker": "Abedi et al. (2020)",
+"sentence_markers": [
+"Abedi et al. (2020)"
+]
+}
+},
+{
+"pmcid": "PMC8158530",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8158530_1.json",
+"cited": "026_PMC7462354",
+"title": "Racial, Economic, and Health Inequality and COVID-19 Infection in the United States",
+"label": "IRRELEVANT",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 31
+}
+},
+{
+"pmcid": "PMC8173343",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8173343_1.json",
+"cited": "031_PMC7536538",
+"title": "Outcomes following SARS-CoV-2 infection in patients with chronic liver disease: An international registry study",
+"label": "MISQUOTE",
+"found": false,
+"right_ref": false,
+"citation": null
+},
+{
+"pmcid": "PMC8210049",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8210049_1.json",
+"cited": "038_PMC7124956",
+"title": "Use of Rapid Online Surveys to Assess People's Perceptions During Infectious Disease Outbreaks: A Cross-sectional Survey on COVID-19",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 66
+}
+},
+{
+"pmcid": "PMC8212884",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8212884_1.json",
+"cited": "026_PMC7462354",
+"title": "Racial, Economic, and Health Inequality and COVID-19 Infection in the United States",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 11
+}
+},
+{
+"pmcid": "PMC8212884",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8212884_2.json",
+"cited": "026_PMC7462354",
+"title": "Racial, Economic, and Health Inequality and COVID-19 Infection in the United States",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 11
+}
+},
+{
+"pmcid": "PMC8212884",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8212884_3.json",
+"cited": "026_PMC7462354",
+"title": "Racial, Economic, and Health Inequality and COVID-19 Infection in the United States",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 11
+}
+},
+{
+"pmcid": "PMC8224161",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8224161_1.json",
+"cited": "039_PMC7239666",
+"title": "Maintaining HIV care during the COVID-19 pandemic",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 1
+}
+},
+{
+"pmcid": "PMC8224161",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8224161_2.json",
+"cited": "039_PMC7239666",
+"title": "Maintaining HIV care during the COVID-19 pandemic",
+"label": "NOT_SUBSTANTIATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 1
+}
+},
+{
+"pmcid": "PMC8294832",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8294832_1.json",
+"cited": "038_PMC7124956",
+"title": "Use of Rapid Online Surveys to Assess People's Perceptions During Infectious Disease Outbreaks: A Cross-sectional Survey on COVID-19",
+"label": "IRRELEVANT",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 14
+}
+},
+{
+"pmcid": "PMC8297182",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8297182_1.json",
+"cited": "024_PMC7588823",
+"title": "Psychological distress and adaptation to the COVID-19 crisis in the United States",
+"label": "ETIQUETTE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 15
+}
+},
+{
+"pmcid": "PMC8297182",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8297182_2.json",
+"cited": "024_PMC7588823",
+"title": "Psychological distress and adaptation to the COVID-19 crisis in the United States",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 15
+}
+},
+{
+"pmcid": "PMC8297899",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8297899_1.json",
+"cited": "041_PMC7194244",
+"title": "COVID-19: a case for inhibiting IL-17?",
+"label": "CONTRADICT",
+"found": false,
+"right_ref": false,
+"citation": null
+},
+{
+"pmcid": "PMC8297899",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8297899_2.json",
+"cited": "041_PMC7194244",
+"title": "COVID-19: a case for inhibiting IL-17?",
+"label": "NOT_SUBSTANTIATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 52
+}
+},
+{
+"pmcid": "PMC8297933",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8297933_1.json",
+"cited": "027_PMC7775777",
+"title": "Test sensitivity is secondary to frequency and turnaround time for COVID-19 screening",
+"label": "CONTRADICT",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 5
+}
+},
+{
+"pmcid": "PMC8297933",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8297933_2.json",
+"cited": "027_PMC7775777",
+"title": "Test sensitivity is secondary to frequency and turnaround time for COVID-19 screening",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 5
+}
+},
+{
+"pmcid": "PMC8303537",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8303537_1.json",
+"cited": "027_PMC7775777",
+"title": "Test sensitivity is secondary to frequency and turnaround time for COVID-19 screening",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 3
+}
+},
+{
+"pmcid": "PMC8311292",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8311292_1.json",
+"cited": "026_PMC7462354",
+"title": "Racial, Economic, and Health Inequality and COVID-19 Infection in the United States",
+"label": "CONTRADICT",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 21
+}
+},
+{
+"pmcid": "PMC8315804",
+"split": "dev",
+"style": "author-year",
+"file": "PMC8315804_1.json",
+"cited": "027_PMC7775777",
+"title": "Test sensitivity is secondary to frequency and turnaround time for COVID-19 screening",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 29,
+"marker": "Larremore et al., 2021",
+"sentence_markers": [
+"Butler et al., 2021",
+"Dao Thi et al., 2020",
+"Larremore et al., 2021",
+"Yang et al., 2021b"
+]
+}
+},
+{
+"pmcid": "PMC8315804",
+"split": "dev",
+"style": "author-year",
+"file": "PMC8315804_2.json",
+"cited": "027_PMC7775777",
+"title": "Test sensitivity is secondary to frequency and turnaround time for COVID-19 screening",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 29,
+"marker": "Larremore et al., 2021",
+"sentence_markers": [
+"Butler et al., 2021",
+"Dao Thi et al., 2020",
+"Miyakawa et al., 2021",
+"Yang et al., 2021b",
+"Larremore et al., 2021",
+"Quilty et al., 2021"
+]
+}
+},
+{
+"pmcid": "PMC8319468",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8319468_1.json",
+"cited": "031_PMC7536538",
+"title": "Outcomes following SARS-CoV-2 infection in patients with chronic liver disease: An international registry study",
+"label": "ETIQUETTE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 12
+}
+},
+{
+"pmcid": "PMC8319468",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8319468_2.json",
+"cited": "031_PMC7536538",
+"title": "Outcomes following SARS-CoV-2 infection in patients with chronic liver disease: An international registry study",
+"label": "ETIQUETTE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 12
+}
+},
+{
+"pmcid": "PMC8320930",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8320930_1.json",
+"cited": "026_PMC7462354",
+"title": "Racial, Economic, and Health Inequality and COVID-19 Infection in the United States",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 13
+}
+},
+{
+"pmcid": "PMC8321236",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8321236_1.json",
+"cited": "027_PMC7775777",
+"title": "Test sensitivity is secondary to frequency and turnaround time for COVID-19 screening",
+"label": "IRRELEVANT",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 22
+}
+},
+{
+"pmcid": "PMC8353420",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8353420_1.json",
+"cited": "027_PMC7775777",
+"title": "Test sensitivity is secondary to frequency and turnaround time for COVID-19 screening",
+"label": "OVERSIMPLIFY",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 9
+}
+},
+{
+"pmcid": "PMC8353420",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8353420_2.json",
+"cited": "027_PMC7775777",
+"title": "Test sensitivity is secondary to frequency and turnaround time for COVID-19 screening",
+"label": "OVERSIMPLIFY",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 9
+}
+},
+{
+"pmcid": "PMC8353420",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8353420_3.json",
+"cited": "027_PMC7775777",
+"title": "Test sensitivity is secondary to frequency and turnaround time for COVID-19 screening",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 9
+}
+},
+{
+"pmcid": "PMC8370603",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8370603_1.json",
+"cited": "027_PMC7775777",
+"title": "Test sensitivity is secondary to frequency and turnaround time for COVID-19 screening",
+"label": "NOT_SUBSTANTIATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 5
+}
+},
+{
+"pmcid": "PMC8391450",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8391450_1.json",
+"cited": "027_PMC7775777",
+"title": "Test sensitivity is secondary to frequency and turnaround time for COVID-19 screening",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 35
+}
+},
+{
+"pmcid": "PMC8397209",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8397209_1.json",
+"cited": "041_PMC7194244",
+"title": "COVID-19: a case for inhibiting IL-17?",
+"label": "IRRELEVANT",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 62
+}
+},
+{
+"pmcid": "PMC8404307",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8404307_1.json",
+"cited": "027_PMC7775777",
+"title": "Test sensitivity is secondary to frequency and turnaround time for COVID-19 screening",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 34
+}
+},
+{
+"pmcid": "PMC8404307",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8404307_2.json",
+"cited": "027_PMC7775777",
+"title": "Test sensitivity is secondary to frequency and turnaround time for COVID-19 screening",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 34
+}
+},
+{
+"pmcid": "PMC8406460",
+"split": "dev",
+"style": "author-year",
+"file": "PMC8406460_1.json",
+"cited": "039_PMC7239666",
+"title": "Maintaining HIV care during the COVID-19 pandemic",
+"label": "IRRELEVANT",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 59
+}
+},
+{
+"pmcid": "PMC8411289",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8411289_1.json",
+"cited": "041_PMC7194244",
+"title": "COVID-19: a case for inhibiting IL-17?",
+"label": "INDIRECT",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 63
+}
+},
+{
+"pmcid": "PMC8412359",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8412359_1.json",
+"cited": "027_PMC7775777",
+"title": "Test sensitivity is secondary to frequency and turnaround time for COVID-19 screening",
+"label": "NOT_SUBSTANTIATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 14
+}
+},
+{
+"pmcid": "PMC8412359",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8412359_2.json",
+"cited": "027_PMC7775777",
+"title": "Test sensitivity is secondary to frequency and turnaround time for COVID-19 screening",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 14
+}
+},
+{
+"pmcid": "PMC8412359",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8412359_3.json",
+"cited": "027_PMC7775777",
+"title": "Test sensitivity is secondary to frequency and turnaround time for COVID-19 screening",
+"label": "CONTRADICT",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 14
+}
+},
+{
+"pmcid": "PMC8412359",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8412359_4.json",
+"cited": "027_PMC7775777",
+"title": "Test sensitivity is secondary to frequency and turnaround time for COVID-19 screening",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 14
+}
+},
+{
+"pmcid": "PMC8412359",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8412359_5.json",
+"cited": "027_PMC7775777",
+"title": "Test sensitivity is secondary to frequency and turnaround time for COVID-19 screening",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 14
+}
+},
+{
+"pmcid": "PMC8412359",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8412359_6.json",
+"cited": "027_PMC7775777",
+"title": "Test sensitivity is secondary to frequency and turnaround time for COVID-19 screening",
+"label": "CONTRADICT",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 14
+}
+},
+{
+"pmcid": "PMC8432816",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8432816_1.json",
+"cited": "039_PMC7239666",
+"title": "Maintaining HIV care during the COVID-19 pandemic",
+"label": "ETIQUETTE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 15
+}
+},
+{
+"pmcid": "PMC8432816",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8432816_2.json",
+"cited": "039_PMC7239666",
+"title": "Maintaining HIV care during the COVID-19 pandemic",
+"label": "ETIQUETTE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 15
+}
+},
+{
+"pmcid": "PMC8451997",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8451997_1.json",
+"cited": "038_PMC7124956",
+"title": "Use of Rapid Online Surveys to Assess People's Perceptions During Infectious Disease Outbreaks: A Cross-sectional Survey on COVID-19",
+"label": "ETIQUETTE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 3
+}
+},
+{
+"pmcid": "PMC8451997",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8451997_2.json",
+"cited": "038_PMC7124956",
+"title": "Use of Rapid Online Surveys to Assess People's Perceptions During Infectious Disease Outbreaks: A Cross-sectional Survey on COVID-19",
+"label": "IRRELEVANT",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 45
+}
+},
+{
+"pmcid": "PMC8470265",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8470265_1.json",
+"cited": "031_PMC7536538",
+"title": "Outcomes following SARS-CoV-2 infection in patients with chronic liver disease: An international registry study",
+"label": "ETIQUETTE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 8
+}
+},
+{
+"pmcid": "PMC8470798",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8470798_1.json",
+"cited": "026_PMC7462354",
+"title": "Racial, Economic, and Health Inequality and COVID-19 Infection in the United States",
+"label": "NOT_SUBSTANTIATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 49
+}
+},
+{
+"pmcid": "PMC8476851",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8476851_1.json",
+"cited": "024_PMC7588823",
+"title": "Psychological distress and adaptation to the COVID-19 crisis in the United States",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 41
+}
+},
+{
+"pmcid": "PMC8476851",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8476851_2.json",
+"cited": "024_PMC7588823",
+"title": "Psychological distress and adaptation to the COVID-19 crisis in the United States",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 41
+}
+},
+{
+"pmcid": "PMC8505703",
+"split": "dev",
+"style": "author-year",
+"file": "PMC8505703_1.json",
+"cited": "024_PMC7588823",
+"title": "Psychological distress and adaptation to the COVID-19 crisis in the United States",
+"label": "CONTRADICT",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 31,
+"marker": "Daly and Robinson, 2021b",
+"sentence_markers": [
+"Huang, 2020",
+"Achterberg et al., 2021",
+"Daly and Robinson, 2021b",
+"de Figueiredo et al., 2021",
+"Varma et al., 2021"
+]
+}
+},
+{
+"pmcid": "PMC8505703",
+"split": "dev",
+"style": "author-year",
+"file": "PMC8505703_2.json",
+"cited": "024_PMC7588823",
+"title": "Psychological distress and adaptation to the COVID-19 crisis in the United States",
+"label": "NOT_SUBSTANTIATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 31,
+"marker": "Daly and Robinson, 2021b",
+"sentence_markers": [
+"Pietrabissa and Simpson, 2020",
+"Daly and Robinson, 2021b",
+"Lavigne-Cerván et al., 2021",
+"Varma et al., 2021"
+]
+}
+},
+{
+"pmcid": "PMC8505703",
+"split": "dev",
+"style": "author-year",
+"file": "PMC8505703_3.json",
+"cited": "024_PMC7588823",
+"title": "Psychological distress and adaptation to the COVID-19 crisis in the United States",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 31,
+"marker": "Daly and Robinson, 2021b",
+"sentence_markers": [
+"Daly and Robinson, 2021b"
+]
+}
+},
+{
+"pmcid": "PMC8505703",
+"split": "dev",
+"style": "author-year",
+"file": "PMC8505703_4.json",
+"cited": "024_PMC7588823",
+"title": "Psychological distress and adaptation to the COVID-19 crisis in the United States",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 31,
+"marker": "Daly and Robinson, 2021b",
+"sentence_markers": [
+"Daly and Robinson, 2021b"
+]
+}
+},
+{
+"pmcid": "PMC8505703",
+"split": "dev",
+"style": "author-year",
+"file": "PMC8505703_5.json",
+"cited": "024_PMC7588823",
+"title": "Psychological distress and adaptation to the COVID-19 crisis in the United States",
+"label": "MISQUOTE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 31,
+"marker": "Daly and Robinson, 2021b",
+"sentence_markers": [
+"Daly and Robinson, 2021b"
+]
+}
+},
+{
+"pmcid": "PMC8505703",
+"split": "dev",
+"style": "author-year",
+"file": "PMC8505703_6.json",
+"cited": "024_PMC7588823",
+"title": "Psychological distress and adaptation to the COVID-19 crisis in the United States",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 31,
+"marker": "Daly and Robinson, 2021b",
+"sentence_markers": [
+"Daly and Robinson, 2021b"
+]
+}
+},
+{
+"pmcid": "PMC8515933",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8515933_1.json",
+"cited": "027_PMC7775777",
+"title": "Test sensitivity is secondary to frequency and turnaround time for COVID-19 screening",
+"label": "NOT_SUBSTANTIATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 21
+}
+},
+{
+"pmcid": "PMC8527857",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8527857_1.json",
+"cited": "027_PMC7775777",
+"title": "Test sensitivity is secondary to frequency and turnaround time for COVID-19 screening",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 49
+}
+},
+{
+"pmcid": "PMC8532505",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8532505_1.json",
+"cited": "038_PMC7124956",
+"title": "Use of Rapid Online Surveys to Assess People's Perceptions During Infectious Disease Outbreaks: A Cross-sectional Survey on COVID-19",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 25
+}
+},
+{
+"pmcid": "PMC8539259",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8539259_1.json",
+"cited": "039_PMC7239666",
+"title": "Maintaining HIV care during the COVID-19 pandemic",
+"label": "IRRELEVANT",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 45
+}
+},
+{
+"pmcid": "PMC8544628",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8544628_1.json",
+"cited": "027_PMC7775777",
+"title": "Test sensitivity is secondary to frequency and turnaround time for COVID-19 screening",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 12
+}
+},
+{
+"pmcid": "PMC8552669",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8552669_1.json",
+"cited": "031_PMC7536538",
+"title": "Outcomes following SARS-CoV-2 infection in patients with chronic liver disease: An international registry study",
+"label": "NOT_SUBSTANTIATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 7
+}
+},
+{
+"pmcid": "PMC8573081",
+"split": "dev",
+"style": "author-year",
+"file": "PMC8573081_1.json",
+"cited": "031_PMC7536538",
+"title": "Outcomes following SARS-CoV-2 infection in patients with chronic liver disease: An international registry study",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 78,
+"marker": "Marjot et al., 2020",
+"sentence_markers": [
+"Marjot et al., 2020"
+]
+}
+},
+{
+"pmcid": "PMC8585115",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8585115_1.json",
+"cited": "031_PMC7536538",
+"title": "Outcomes following SARS-CoV-2 infection in patients with chronic liver disease: An international registry study",
+"label": "ETIQUETTE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 37
+}
+},
+{
+"pmcid": "PMC8585115",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8585115_2.json",
+"cited": "031_PMC7536538",
+"title": "Outcomes following SARS-CoV-2 infection in patients with chronic liver disease: An international registry study",
+"label": "NOT_SUBSTANTIATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 37
+}
+},
+{
+"pmcid": "PMC8585115",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8585115_3.json",
+"cited": "031_PMC7536538",
+"title": "Outcomes following SARS-CoV-2 infection in patients with chronic liver disease: An international registry study",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 37
+}
+},
+{
+"pmcid": "PMC8594801",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8594801_1.json",
+"cited": "024_PMC7588823",
+"title": "Psychological distress and adaptation to the COVID-19 crisis in the United States",
+"label": "ETIQUETTE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 21
+}
+},
+{
+"pmcid": "PMC8594801",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8594801_2.json",
+"cited": "024_PMC7588823",
+"title": "Psychological distress and adaptation to the COVID-19 crisis in the United States",
+"label": "IRRELEVANT",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 21
+}
+},
+{
+"pmcid": "PMC8602885",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8602885_1.json",
+"cited": "039_PMC7239666",
+"title": "Maintaining HIV care during the COVID-19 pandemic",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 71
+}
+},
+{
+"pmcid": "PMC8604195",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8604195_1.json",
+"cited": "039_PMC7239666",
+"title": "Maintaining HIV care during the COVID-19 pandemic",
+"label": "ETIQUETTE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 10
+}
+},
+{
+"pmcid": "PMC8604195",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8604195_2.json",
+"cited": "039_PMC7239666",
+"title": "Maintaining HIV care during the COVID-19 pandemic",
+"label": "ETIQUETTE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 10
+}
+},
+{
+"pmcid": "PMC8604195",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8604195_3.json",
+"cited": "039_PMC7239666",
+"title": "Maintaining HIV care during the COVID-19 pandemic",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 10
+}
+},
+{
+"pmcid": "PMC8618448",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8618448_1.json",
+"cited": "039_PMC7239666",
+"title": "Maintaining HIV care during the COVID-19 pandemic",
+"label": "IRRELEVANT",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 14
+}
+},
+{
+"pmcid": "PMC8628335",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8628335_1.json",
+"cited": "026_PMC7462354",
+"title": "Racial, Economic, and Health Inequality and COVID-19 Infection in the United States",
+"label": "NOT_SUBSTANTIATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 11
+}
+},
+{
+"pmcid": "PMC8655474",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8655474_1.json",
+"cited": "039_PMC7239666",
+"title": "Maintaining HIV care during the COVID-19 pandemic",
+"label": "NOT_SUBSTANTIATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 5
+}
+},
+{
+"pmcid": "PMC8655681",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8655681_1.json",
+"cited": "027_PMC7775777",
+"title": "Test sensitivity is secondary to frequency and turnaround time for COVID-19 screening",
+"label": "IRRELEVANT",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 34
+}
+},
+{
+"pmcid": "PMC8685238",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8685238_1.json",
+"cited": "041_PMC7194244",
+"title": "COVID-19: a case for inhibiting IL-17?",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 30
+}
+},
+{
+"pmcid": "PMC8685238",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8685238_2.json",
+"cited": "041_PMC7194244",
+"title": "COVID-19: a case for inhibiting IL-17?",
+"label": "NOT_SUBSTANTIATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 30
+}
+},
+{
+"pmcid": "PMC8692030",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8692030_1.json",
+"cited": "027_PMC7775777",
+"title": "Test sensitivity is secondary to frequency and turnaround time for COVID-19 screening",
+"label": "CONTRADICT",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 53
+}
+},
+{
+"pmcid": "PMC8699616",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8699616_1.json",
+"cited": "031_PMC7536538",
+"title": "Outcomes following SARS-CoV-2 infection in patients with chronic liver disease: An international registry study",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 11
+}
+},
+{
+"pmcid": "PMC8701349",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8701349_1.json",
+"cited": "026_PMC7462354",
+"title": "Racial, Economic, and Health Inequality and COVID-19 Infection in the United States",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 64
+}
+},
+{
+"pmcid": "PMC8707628",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8707628_1.json",
+"cited": "027_PMC7775777",
+"title": "Test sensitivity is secondary to frequency and turnaround time for COVID-19 screening",
+"label": "IRRELEVANT",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 9
+}
+},
+{
+"pmcid": "PMC8716382",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8716382_1.json",
+"cited": "027_PMC7775777",
+"title": "Test sensitivity is secondary to frequency and turnaround time for COVID-19 screening",
+"label": "NOT_SUBSTANTIATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 158
+}
+},
+{
+"pmcid": "PMC8716382",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8716382_2.json",
+"cited": "027_PMC7775777",
+"title": "Test sensitivity is secondary to frequency and turnaround time for COVID-19 screening",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 158
+}
+},
+{
+"pmcid": "PMC8791089",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8791089_1.json",
+"cited": "039_PMC7239666",
+"title": "Maintaining HIV care during the COVID-19 pandemic",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 16
+}
+},
+{
+"pmcid": "PMC8809206",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8809206_1.json",
+"cited": "031_PMC7536538",
+"title": "Outcomes following SARS-CoV-2 infection in patients with chronic liver disease: An international registry study",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 20
+}
+},
+{
+"pmcid": "PMC8809206",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8809206_2.json",
+"cited": "031_PMC7536538",
+"title": "Outcomes following SARS-CoV-2 infection in patients with chronic liver disease: An international registry study",
+"label": "IRRELEVANT",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 20
+}
+},
+{
+"pmcid": "PMC8809206",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8809206_3.json",
+"cited": "031_PMC7536538",
+"title": "Outcomes following SARS-CoV-2 infection in patients with chronic liver disease: An international registry study",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 20
+}
+},
+{
+"pmcid": "PMC8812276",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8812276_1.json",
+"cited": "041_PMC7194244",
+"title": "COVID-19: a case for inhibiting IL-17?",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 38
+}
+},
+{
+"pmcid": "PMC8849501",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8849501_1.json",
+"cited": "024_PMC7588823",
+"title": "Psychological distress and adaptation to the COVID-19 crisis in the United States",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 36
+}
+},
+{
+"pmcid": "PMC8876976",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8876976_1.json",
+"cited": "031_PMC7536538",
+"title": "Outcomes following SARS-CoV-2 infection in patients with chronic liver disease: An international registry study",
+"label": "CONTRADICT",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 5
+}
+},
+{
+"pmcid": "PMC8877047",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8877047_1.json",
+"cited": "039_PMC7239666",
+"title": "Maintaining HIV care during the COVID-19 pandemic",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 15
+}
+},
+{
+"pmcid": "PMC8909748",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8909748_1.json",
+"cited": "026_PMC7462354",
+"title": "Racial, Economic, and Health Inequality and COVID-19 Infection in the United States",
+"label": "ETIQUETTE",
+"found": true,
+"right_ref": false,
+"citation": {
+"ref_number": 29
+}
+},
+{
+"pmcid": "PMC8914041",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8914041_1.json",
+"cited": "038_PMC7124956",
+"title": "Use of Rapid Online Surveys to Assess People's Perceptions During Infectious Disease Outbreaks: A Cross-sectional Survey on COVID-19",
+"label": "ETIQUETTE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 64
+}
+},
+{
+"pmcid": "PMC8949848",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8949848_1.json",
+"cited": "031_PMC7536538",
+"title": "Outcomes following SARS-CoV-2 infection in patients with chronic liver disease: An international registry study",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 11
+}
+},
+{
+"pmcid": "PMC8949848",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8949848_2.json",
+"cited": "031_PMC7536538",
+"title": "Outcomes following SARS-CoV-2 infection in patients with chronic liver disease: An international registry study",
+"label": "ETIQUETTE",
+"found": false,
+"right_ref": false,
+"citation": null
+},
+{
+"pmcid": "PMC8979149",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8979149_1.json",
+"cited": "024_PMC7588823",
+"title": "Psychological distress and adaptation to the COVID-19 crisis in the United States",
+"label": "ETIQUETTE",
+"found": false,
+"right_ref": false,
+"citation": null
+},
+{
+"pmcid": "PMC8991364",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8991364_1.json",
+"cited": "031_PMC7536538",
+"title": "Outcomes following SARS-CoV-2 infection in patients with chronic liver disease: An international registry study",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 20
+}
+},
+{
+"pmcid": "PMC8991364",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8991364_2.json",
+"cited": "031_PMC7536538",
+"title": "Outcomes following SARS-CoV-2 infection in patients with chronic liver disease: An international registry study",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 20
+}
+},
+{
+"pmcid": "PMC8991364",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8991364_3.json",
+"cited": "031_PMC7536538",
+"title": "Outcomes following SARS-CoV-2 infection in patients with chronic liver disease: An international registry study",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 20
+}
+},
+{
+"pmcid": "PMC8991364",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8991364_4.json",
+"cited": "031_PMC7536538",
+"title": "Outcomes following SARS-CoV-2 infection in patients with chronic liver disease: An international registry study",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 20
+}
+},
+{
+"pmcid": "PMC8991364",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8991364_5.json",
+"cited": "031_PMC7536538",
+"title": "Outcomes following SARS-CoV-2 infection in patients with chronic liver disease: An international registry study",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 20
+}
+},
+{
+"pmcid": "PMC8991364",
+"split": "dev",
+"style": "numbered",
+"file": "PMC8991364_6.json",
+"cited": "031_PMC7536538",
+"title": "Outcomes following SARS-CoV-2 infection in patients with chronic liver disease: An international registry study",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 20
+}
+},
+{
+"pmcid": "PMC9002235",
+"split": "dev",
+"style": "author-year",
+"file": "PMC9002235_1.json",
+"cited": "024_PMC7588823",
+"title": "Psychological distress and adaptation to the COVID-19 crisis in the United States",
+"label": "CONTRADICT",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 32,
+"marker": "Daly and Robinson (2021)",
+"sentence_markers": [
+"Daly and Robinson (2021)",
+"Rillera et al. (2021)"
+]
+}
+},
+{
+"pmcid": "PMC9002235",
+"split": "dev",
+"style": "author-year",
+"file": "PMC9002235_2.json",
+"cited": "024_PMC7588823",
+"title": "Psychological distress and adaptation to the COVID-19 crisis in the United States",
+"label": "CONTRADICT",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 32,
+"marker": "Daly and Robinson, 2021",
+"sentence_markers": [
+"Daly and Robinson, 2021",
+"Shakil et al., 2021",
+"Boobalan and Sulur, 2020",
+"Boobalan et al., 2021"
+]
+}
+},
+{
+"pmcid": "PMC9007232",
+"split": "dev",
+"style": "numbered",
+"file": "PMC9007232_1.json",
+"cited": "038_PMC7124956",
+"title": "Use of Rapid Online Surveys to Assess People's Perceptions During Infectious Disease Outbreaks: A Cross-sectional Survey on COVID-19",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 50
+}
+},
+{
+"pmcid": "PMC9010404",
+"split": "dev",
+"style": "author-year",
+"file": "PMC9010404_1.json",
+"cited": "041_PMC7194244",
+"title": "COVID-19: a case for inhibiting IL-17?",
+"label": "ETIQUETTE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 144,
+"marker": "Pacha et al., 2020",
+"sentence_markers": [
+"Reed et al., 2015",
+"Cotzomi-Ortega et al., 2020",
+"Ahn et al., 2019",
+"Pacha et al., 2020",
+"Rodrigues et al., 2020"
+]
+}
+},
+{
+"pmcid": "PMC9016530",
+"split": "dev",
+"style": "numbered",
+"file": "PMC9016530_1.json",
+"cited": "026_PMC7462354",
+"title": "Racial, Economic, and Health Inequality and COVID-19 Infection in the United States",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 4
+}
+},
+{
+"pmcid": "PMC9016530",
+"split": "dev",
+"style": "numbered",
+"file": "PMC9016530_2.json",
+"cited": "026_PMC7462354",
+"title": "Racial, Economic, and Health Inequality and COVID-19 Infection in the United States",
+"label": "ETIQUETTE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 4
+}
+},
+{
+"pmcid": "PMC9016530",
+"split": "dev",
+"style": "numbered",
+"file": "PMC9016530_3.json",
+"cited": "026_PMC7462354",
+"title": "Racial, Economic, and Health Inequality and COVID-19 Infection in the United States",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 4
+}
+},
+{
+"pmcid": "PMC9025828",
+"split": "dev",
+"style": "numbered",
+"file": "PMC9025828_1.json",
+"cited": "031_PMC7536538",
+"title": "Outcomes following SARS-CoV-2 infection in patients with chronic liver disease: An international registry study",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 107
+}
+},
+{
+"pmcid": "PMC9028425",
+"split": "dev",
+"style": "numbered",
+"file": "PMC9028425_1.json",
+"cited": "038_PMC7124956",
+"title": "Use of Rapid Online Surveys to Assess People's Perceptions During Infectious Disease Outbreaks: A Cross-sectional Survey on COVID-19",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 65
+}
+},
+{
+"pmcid": "PMC9028425",
+"split": "dev",
+"style": "numbered",
+"file": "PMC9028425_2.json",
+"cited": "038_PMC7124956",
+"title": "Use of Rapid Online Surveys to Assess People's Perceptions During Infectious Disease Outbreaks: A Cross-sectional Survey on COVID-19",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 65
+}
+},
+{
+"pmcid": "PMC9040160",
+"split": "dev",
+"style": "author-year",
+"file": "PMC9040160_1.json",
+"cited": "024_PMC7588823",
+"title": "Psychological distress and adaptation to the COVID-19 crisis in the United States",
+"label": "ACCURATE",
+"found": false,
+"right_ref": false,
+"citation": null
+},
+{
+"pmcid": "PMC9047667",
+"split": "dev",
+"style": "author-year",
+"file": "PMC9047667_1.json",
+"cited": "024_PMC7588823",
+"title": "Psychological distress and adaptation to the COVID-19 crisis in the United States",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 15,
+"marker": "Daly & Robinson, 2021",
+"sentence_markers": [
+"Daly & Robinson, 2021",
+"Rieth & Hagemann, 2021"
+]
+}
+},
+{
+"pmcid": "PMC9081431",
+"split": "dev",
+"style": "author-year",
+"file": "PMC9081431_1.json",
+"cited": "041_PMC7194244",
+"title": "COVID-19: a case for inhibiting IL-17?",
+"label": "INDIRECT",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 97,
+"marker": "Pacha et al., 2020",
+"sentence_markers": [
+"Pacha et al., 2020"
+]
+}
+},
+{
+"pmcid": "PMC9108345",
+"split": "dev",
+"style": "numbered",
+"file": "PMC9108345_1.json",
+"cited": "031_PMC7536538",
+"title": "Outcomes following SARS-CoV-2 infection in patients with chronic liver disease: An international registry study",
+"label": "NOT_SUBSTANTIATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 5
+}
+},
+{
+"pmcid": "PMC9108345",
+"split": "dev",
+"style": "numbered",
+"file": "PMC9108345_2.json",
+"cited": "031_PMC7536538",
+"title": "Outcomes following SARS-CoV-2 infection in patients with chronic liver disease: An international registry study",
+"label": "IRRELEVANT",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 5
+}
+},
+{
+"pmcid": "PMC9108345",
+"split": "dev",
+"style": "numbered",
+"file": "PMC9108345_3.json",
+"cited": "031_PMC7536538",
+"title": "Outcomes following SARS-CoV-2 infection in patients with chronic liver disease: An international registry study",
+"label": "OVERSIMPLIFY",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 5
+}
+},
+{
+"pmcid": "PMC9108345",
+"split": "dev",
+"style": "numbered",
+"file": "PMC9108345_4.json",
+"cited": "031_PMC7536538",
+"title": "Outcomes following SARS-CoV-2 infection in patients with chronic liver disease: An international registry study",
+"label": "NOT_SUBSTANTIATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 5
+}
+},
+{
+"pmcid": "PMC9172088",
+"split": "dev",
+"style": "numbered",
+"file": "PMC9172088_1.json",
+"cited": "026_PMC7462354",
+"title": "Racial, Economic, and Health Inequality and COVID-19 Infection in the United States",
+"label": "CONTRADICT",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 19
+}
+},
+{
+"pmcid": "PMC9172088",
+"split": "dev",
+"style": "numbered",
+"file": "PMC9172088_2.json",
+"cited": "026_PMC7462354",
+"title": "Racial, Economic, and Health Inequality and COVID-19 Infection in the United States",
+"label": "CONTRADICT",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 19
+}
+},
+{
+"pmcid": "PMC9186400",
+"split": "dev",
+"style": "numbered",
+"file": "PMC9186400_1.json",
+"cited": "026_PMC7462354",
+"title": "Racial, Economic, and Health Inequality and COVID-19 Infection in the United States",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 46
+}
+},
+{
+"pmcid": "PMC9218094",
+"split": "dev",
+"style": "numbered",
+"file": "PMC9218094_1.json",
+"cited": "024_PMC7588823",
+"title": "Psychological distress and adaptation to the COVID-19 crisis in the United States",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 13
+}
+},
+{
+"pmcid": "PMC9218094",
+"split": "dev",
+"style": "numbered",
+"file": "PMC9218094_2.json",
+"cited": "024_PMC7588823",
+"title": "Psychological distress and adaptation to the COVID-19 crisis in the United States",
+"label": "NOT_SUBSTANTIATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 13
+}
+},
+{
+"pmcid": "PMC9224599",
+"split": "dev",
+"style": "numbered",
+"file": "PMC9224599_1.json",
+"cited": "024_PMC7588823",
+"title": "Psychological distress and adaptation to the COVID-19 crisis in the United States",
+"label": "NOT_SUBSTANTIATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 27
+}
+},
+{
+"pmcid": "PMC9224599",
+"split": "dev",
+"style": "numbered",
+"file": "PMC9224599_2.json",
+"cited": "024_PMC7588823",
+"title": "Psychological distress and adaptation to the COVID-19 crisis in the United States",
+"label": "NOT_SUBSTANTIATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 27
+}
+},
+{
+"pmcid": "PMC9228463",
+"split": "dev",
+"style": "numbered",
+"file": "PMC9228463_1.json",
+"cited": "039_PMC7239666",
+"title": "Maintaining HIV care during the COVID-19 pandemic",
+"label": "IRRELEVANT",
+"found": false,
+"right_ref": false,
+"citation": null
+},
+{
+"pmcid": "PMC9235266",
+"split": "dev",
+"style": "numbered",
+"file": "PMC9235266_1.json",
+"cited": "026_PMC7462354",
+"title": "Racial, Economic, and Health Inequality and COVID-19 Infection in the United States",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 5
+}
+},
+{
+"pmcid": "PMC9243815",
+"split": "dev",
+"style": "numbered",
+"file": "PMC9243815_1.json",
+"cited": "031_PMC7536538",
+"title": "Outcomes following SARS-CoV-2 infection in patients with chronic liver disease: An international registry study",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 21
+}
+},
+{
+"pmcid": "PMC9243815",
+"split": "dev",
+"style": "numbered",
+"file": "PMC9243815_2.json",
+"cited": "031_PMC7536538",
+"title": "Outcomes following SARS-CoV-2 infection in patients with chronic liver disease: An international registry study",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 21
+}
+},
+{
+"pmcid": "PMC9243815",
+"split": "dev",
+"style": "numbered",
+"file": "PMC9243815_3.json",
+"cited": "031_PMC7536538",
+"title": "Outcomes following SARS-CoV-2 infection in patients with chronic liver disease: An international registry study",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 21
+}
+},
+{
+"pmcid": "PMC9243815",
+"split": "dev",
+"style": "numbered",
+"file": "PMC9243815_4.json",
+"cited": "031_PMC7536538",
+"title": "Outcomes following SARS-CoV-2 infection in patients with chronic liver disease: An international registry study",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 21
+}
+},
+{
+"pmcid": "PMC9243815",
+"split": "dev",
+"style": "numbered",
+"file": "PMC9243815_5.json",
+"cited": "031_PMC7536538",
+"title": "Outcomes following SARS-CoV-2 infection in patients with chronic liver disease: An international registry study",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 21
+}
+},
+{
+"pmcid": "PMC9243815",
+"split": "dev",
+"style": "numbered",
+"file": "PMC9243815_6.json",
+"cited": "031_PMC7536538",
+"title": "Outcomes following SARS-CoV-2 infection in patients with chronic liver disease: An international registry study",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 21
+}
+},
+{
+"pmcid": "PMC9253718",
+"split": "dev",
+"style": "numbered",
+"file": "PMC9253718_1.json",
+"cited": "038_PMC7124956",
+"title": "Use of Rapid Online Surveys to Assess People's Perceptions During Infectious Disease Outbreaks: A Cross-sectional Survey on COVID-19",
+"label": "ETIQUETTE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 1
+}
+},
+{
+"pmcid": "PMC9265594",
+"split": "dev",
+"style": "numbered",
+"file": "PMC9265594_1.json",
+"cited": "038_PMC7124956",
+"title": "Use of Rapid Online Surveys to Assess People's Perceptions During Infectious Disease Outbreaks: A Cross-sectional Survey on COVID-19",
+"label": "IRRELEVANT",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 51
+}
+},
+{
+"pmcid": "PMC9274960",
+"split": "dev",
+"style": "numbered",
+"file": "PMC9274960_1.json",
+"cited": "024_PMC7588823",
+"title": "Psychological distress and adaptation to the COVID-19 crisis in the United States",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 81
+}
+},
+{
+"pmcid": "PMC9281293",
+"split": "dev",
+"style": "numbered",
+"file": "PMC9281293_1.json",
+"cited": "041_PMC7194244",
+"title": "COVID-19: a case for inhibiting IL-17?",
+"label": "INDIRECT",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 43
+}
+},
+{
+"pmcid": "PMC9285672",
+"split": "dev",
+"style": "numbered",
+"file": "PMC9285672_1.json",
+"cited": "024_PMC7588823",
+"title": "Psychological distress and adaptation to the COVID-19 crisis in the United States",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 23
+}
+},
+{
+"pmcid": "PMC9307159",
+"split": "dev",
+"style": "numbered",
+"file": "PMC9307159_1.json",
+"cited": "024_PMC7588823",
+"title": "Psychological distress and adaptation to the COVID-19 crisis in the United States",
+"label": "ACCURATE",
+"found": false,
+"right_ref": false,
+"citation": null
+},
+{
+"pmcid": "PMC9338475",
+"split": "dev",
+"style": "numbered",
+"file": "PMC9338475_1.json",
+"cited": "026_PMC7462354",
+"title": "Racial, Economic, and Health Inequality and COVID-19 Infection in the United States",
+"label": "CONTRADICT",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 22
+}
+},
+{
+"pmcid": "PMC9361138",
+"split": "dev",
+"style": "numbered",
+"file": "PMC9361138_1.json",
+"cited": "039_PMC7239666",
+"title": "Maintaining HIV care during the COVID-19 pandemic",
+"label": "ETIQUETTE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 40
+}
+},
+{
+"pmcid": "PMC9361246",
+"split": "dev",
+"style": "numbered",
+"file": "PMC9361246_1.json",
+"cited": "026_PMC7462354",
+"title": "Racial, Economic, and Health Inequality and COVID-19 Infection in the United States",
+"label": "ETIQUETTE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 43
+}
+},
+{
+"pmcid": "PMC9366008",
+"split": "dev",
+"style": "numbered",
+"file": "PMC9366008_1.json",
+"cited": "024_PMC7588823",
+"title": "Psychological distress and adaptation to the COVID-19 crisis in the United States",
+"label": "CONTRADICT",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 7
+}
+},
+{
+"pmcid": "PMC9368904",
+"split": "dev",
+"style": "numbered",
+"file": "PMC9368904_1.json",
+"cited": "041_PMC7194244",
+"title": "COVID-19: a case for inhibiting IL-17?",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 29
+}
+},
+{
+"pmcid": "PMC9369221",
+"split": "dev",
+"style": "numbered",
+"file": "PMC9369221_1.json",
+"cited": "031_PMC7536538",
+"title": "Outcomes following SARS-CoV-2 infection in patients with chronic liver disease: An international registry study",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 7
+}
+},
+{
+"pmcid": "PMC9369221",
+"split": "dev",
+"style": "numbered",
+"file": "PMC9369221_2.json",
+"cited": "031_PMC7536538",
+"title": "Outcomes following SARS-CoV-2 infection in patients with chronic liver disease: An international registry study",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 7
+}
+},
+{
+"pmcid": "PMC9407891",
+"split": "dev",
+"style": "numbered",
+"file": "PMC9407891_1.json",
+"cited": "024_PMC7588823",
+"title": "Psychological distress and adaptation to the COVID-19 crisis in the United States",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 31
+}
+},
+{
+"pmcid": "PMC9407891",
+"split": "dev",
+"style": "numbered",
+"file": "PMC9407891_2.json",
+"cited": "024_PMC7588823",
+"title": "Psychological distress and adaptation to the COVID-19 crisis in the United States",
+"label": "IRRELEVANT",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 31
+}
+},
+{
+"pmcid": "PMC9413698",
+"split": "dev",
+"style": "author-year",
+"file": "PMC9413698_1.json",
+"cited": "026_PMC7462354",
+"title": "Racial, Economic, and Health Inequality and COVID-19 Infection in the United States",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 1,
+"marker": "Abedi et al. 2021",
+"sentence_markers": [
+"Abedi et al. 2021"
+]
+}
+},
+{
+"pmcid": "PMC9413698",
+"split": "dev",
+"style": "author-year",
+"file": "PMC9413698_2.json",
+"cited": "026_PMC7462354",
+"title": "Racial, Economic, and Health Inequality and COVID-19 Infection in the United States",
+"label": "CONTRADICT",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 1,
+"marker": "Abedi et al. (2021)",
+"sentence_markers": [
+"Abedi et al. (2021)"
+]
+}
+},
+{
+"pmcid": "PMC9427176",
+"split": "dev",
+"style": "numbered",
+"file": "PMC9427176_1.json",
+"cited": "038_PMC7124956",
+"title": "Use of Rapid Online Surveys to Assess People's Perceptions During Infectious Disease Outbreaks: A Cross-sectional Survey on COVID-19",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 64
+}
+},
+{
+"pmcid": "PMC9484674",
+"split": "dev",
+"style": "numbered",
+"file": "PMC9484674_1.json",
+"cited": "041_PMC7194244",
+"title": "COVID-19: a case for inhibiting IL-17?",
+"label": "ETIQUETTE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 78
+}
+},
+{
+"pmcid": "PMC9485649",
+"split": "dev",
+"style": "numbered",
+"file": "PMC9485649_1.json",
+"cited": "026_PMC7462354",
+"title": "Racial, Economic, and Health Inequality and COVID-19 Infection in the United States",
+"label": "ETIQUETTE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 38
+}
+},
+{
+"pmcid": "PMC9495664",
+"split": "dev",
+"style": "numbered",
+"file": "PMC9495664_1.json",
+"cited": "024_PMC7588823",
+"title": "Psychological distress and adaptation to the COVID-19 crisis in the United States",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 66
+}
+},
+{
+"pmcid": "PMC9500070",
+"split": "dev",
+"style": "numbered",
+"file": "PMC9500070_1.json",
+"cited": "026_PMC7462354",
+"title": "Racial, Economic, and Health Inequality and COVID-19 Infection in the United States",
+"label": "CONTRADICT",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 32
+}
+},
+{
+"pmcid": "PMC9504201",
+"split": "dev",
+"style": "numbered",
+"file": "PMC9504201_1.json",
+"cited": "039_PMC7239666",
+"title": "Maintaining HIV care during the COVID-19 pandemic",
+"label": "ETIQUETTE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 52
+}
+},
+{
+"pmcid": "PMC9521552",
+"split": "dev",
+"style": "numbered",
+"file": "PMC9521552_1.json",
+"cited": "041_PMC7194244",
+"title": "COVID-19: a case for inhibiting IL-17?",
+"label": "INDIRECT",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 31
+}
+},
+{
+"pmcid": "PMC9566640",
+"split": "dev",
+"style": "numbered",
+"file": "PMC9566640_1.json",
+"cited": "038_PMC7124956",
+"title": "Use of Rapid Online Surveys to Assess People's Perceptions During Infectious Disease Outbreaks: A Cross-sectional Survey on COVID-19",
+"label": "ACCURATE",
+"found": true,
+"right_ref": true,
+"citation": {
+"ref_number": 19
+}
+}
+]

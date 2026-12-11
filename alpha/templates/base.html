@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>{% block title %}CiteTriage{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+{% block head %}{% endblock %}
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="{{ url_for('home') }}">CiteTriage <span class="tag">alpha</span></a>
+  {% if session.ok %}<a class="quiet" href="{{ url_for('logout') }}">Log out</a>{% endif %}
+</header>
+<main>
+{% with messages = get_flashed_messages() %}{% for msg in messages %}<p class="flash">{{ msg }}</p>{% endfor %}{% endwith %}
+{% block body %}{% endblock %}
+</main>
+{% if paper_url or code_url %}<footer class="site small">
+  {% if paper_url %}<a href="{{ paper_url }}" target="_blank" rel="noopener">The paper: the method and its measurements</a>{% endif %}
+  {% if paper_url and code_url %} · {% endif %}
+  {% if code_url %}<a href="{{ code_url }}" target="_blank" rel="noopener">The code</a>{% endif %}
+</footer>{% endif %}
+<script>
+// A file dropped anywhere on an upload area ([data-drop]) goes to its file input; a drop that misses one does nothing
+// (the browser would otherwise open the file in place of the page).
+(function () {
+  var zones = document.querySelectorAll('[data-drop]');
+  if (!zones.length) return;
+  function files(e) { return e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types, 'Files') >= 0; }
+  ['dragover', 'drop'].forEach(function (ev) {
+    window.addEventListener(ev, function (e) { if (files(e)) e.preventDefault(); });
+  });
+  zones.forEach(function (zone) {
+    var input = zone.querySelector('input[type=file]');
+    if (!input) return;
+    zone.addEventListener('dragover', function (e) { if (files(e)) { e.dataTransfer.dropEffect = 'copy'; zone.classList.add('dragging'); } });
+    zone.addEventListener('dragleave', function (e) { if (!zone.contains(e.relatedTarget)) zone.classList.remove('dragging'); });
+    zone.addEventListener('drop', function (e) {
+      zone.classList.remove('dragging');
+      if (!files(e) || !e.dataTransfer.files.length) return;
+      e.preventDefault();
+      e.stopPropagation();
+      var one = new DataTransfer();   // the first file only: each input takes one
+      one.items.add(e.dataTransfer.files[0]);
+      input.files = one.files;
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+  });
+})();
+</script>
+</body>
+</html>

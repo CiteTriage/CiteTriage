@@ -1,0 +1,102 @@
+bioRxiv 10k coverage: 195 papers from jobs/biorxiv200_20261125; cuts (read_cut, read_cut_abstract): (0.3306, 0.3893) on 195
+subjects in the sample: Bioinformatics 32, Neuroscience 24, Genomics 15, Evolutionary Biology 15, Genetics 13, Biochemistry 10, Biophysics 10, Epidemiology 10, Microbiology 8, Cancer Biology 7, Plant Biology 7, Ecology 6, Developmental Biology 6, Systems Biology 5, Physiology 4, Cell Biology 4, Immunology 3, Molecular Biology 3, Scientific Communication 2, Pharmacology 2, Bioengineering 2, Animal Behavior and Cognition 2, Pathology 2, New Results 1, Clinical_Trials 1, Clinical Trials 1
+
+== all: 195 papers ==
+references 8332 (8595 printed entries): found 92.5% (with abstract 85.5%, no abstract 5.8%, web page 1.1%), not found 7.5%; per paper found median 96% (IQR 87-99%)
+full text 3068 = 39.8% of found, 36.8% of references
+citations 13392: scored 11347 (84.7%); of scored: full text 43.7%, abstract only 56.3%, web page 0.0%; per paper full-text share median 44% (IQR 30-60%)
+not checked (% of citations): ref_not_found 6.9%, no_abstract 4.9%, webpage_ref 0.9%, methods_citation 0.1%, not_a_sentence 1.1%, fragment 1.3%, error 0.0%
+CHECK at the cut: 8696 = 76.6% of scored (full text 73.9%, abstract only 78.8%, web page 100.0%); per paper median 77% (IQR 69-84%)
+scores, full text: n=4959 median 0.436 (Q1 0.325, Q3 0.553)
+scores, abstract only: n=6387 median 0.560 (Q1 0.413, Q3 0.708)
+scores, all scored: n=11347 median 0.498 (Q1 0.367, Q3 0.643)
+
+== Bioinformatics: 32 papers ==
+references 1058 (1186 printed entries): found 89.4% (with abstract 80.6%, no abstract 6.1%, web page 2.6%), not found 10.6%; per paper found median 96% (IQR 88-100%)
+full text 468 = 49.5% of found, 44.2% of references
+citations 1475: scored 1207 (81.8%); of scored: full text 52.9%, abstract only 47.1%, web page 0.0%; per paper full-text share median 57% (IQR 45-67%)
+not checked (% of citations): ref_not_found 9.1%, no_abstract 5.4%, webpage_ref 2.1%, methods_citation 0.2%, not_a_sentence 0.7%, fragment 0.6%
+CHECK at the cut: 853 = 70.7% of scored (full text 71.5%, abstract only 69.8%, web page -); per paper median 67% (IQR 63-84%)
+scores, full text: n=638 median 0.427 (Q1 0.312, Q3 0.549)
+scores, abstract only: n=569 median 0.503 (Q1 0.353, Q3 0.669)
+scores, all scored: n=1207 median 0.458 (Q1 0.331, Q3 0.606)
+
+== Neuroscience: 24 papers ==
+references 1246 (1220 printed entries): found 95.7% (with abstract 90.4%, no abstract 4.7%, web page 0.6%), not found 4.3%; per paper found median 97% (IQR 94-100%)
+full text 421 = 35.3% of found, 33.8% of references
+citations 2261: scored 1998 (88.4%); of scored: full text 38.5%, abstract only 61.5%, web page 0.0%; per paper full-text share median 37% (IQR 30-53%)
+not checked (% of citations): ref_not_found 4.2%, no_abstract 3.7%, webpage_ref 0.3%, methods_citation 0.3%, not_a_sentence 1.6%, fragment 1.5%
+CHECK at the cut: 1537 = 76.9% of scored (full text 72.4%, abstract only 79.7%, web page -); per paper median 78% (IQR 69-83%)
+scores, full text: n=769 median 0.422 (Q1 0.320, Q3 0.528)
+scores, abstract only: n=1229 median 0.558 (Q1 0.420, Q3 0.703)
+scores, all scored: n=1998 median 0.503 (Q1 0.369, Q3 0.639)
+
+== Genomics: 15 papers ==
+references 815 (817 printed entries): found 91.0% (with abstract 86.9%, no abstract 4.2%, web page 0.0%), not found 9.0%; per paper found median 89% (IQR 83-93%)
+full text 403 = 54.3% of found, 49.4% of references
+citations 1208: scored 1058 (87.6%); of scored: full text 59.6%, abstract only 40.4%, web page 0.0%; per paper full-text share median 62% (IQR 49-77%)
+not checked (% of citations): ref_not_found 7.4%, no_abstract 3.1%, methods_citation 0.4%, not_a_sentence 0.5%, fragment 0.9%, error 0.1%
+CHECK at the cut: 800 = 75.6% of scored (full text 75.4%, abstract only 75.9%, web page -); per paper median 76% (IQR 71-81%)
+scores, full text: n=631 median 0.454 (Q1 0.334, Q3 0.572)
+scores, abstract only: n=427 median 0.557 (Q1 0.394, Q3 0.711)
+scores, all scored: n=1058 median 0.495 (Q1 0.357, Q3 0.637)
+
+== Evolutionary Biology: 15 papers ==
+references 747 (787 printed entries): found 92.6% (with abstract 83.4%, no abstract 9.2%, web page 0.0%), not found 7.4%; per paper found median 97% (IQR 83-99%)
+full text 228 = 32.9% of found, 30.5% of references
+citations 1271: scored 1015 (79.9%); of scored: full text 36.8%, abstract only 63.2%, web page 0.0%; per paper full-text share median 34% (IQR 26-40%)
+not checked (% of citations): ref_not_found 8.4%, no_abstract 9.8%, methods_citation 0.2%, not_a_sentence 0.5%, fragment 1.3%
+CHECK at the cut: 792 = 78.0% of scored (full text 75.4%, abstract only 79.6%, web page -); per paper median 79% (IQR 72-82%)
+scores, full text: n=374 median 0.441 (Q1 0.332, Q3 0.565)
+scores, abstract only: n=641 median 0.561 (Q1 0.419, Q3 0.691)
+scores, all scored: n=1015 median 0.513 (Q1 0.383, Q3 0.645)
+
+== Genetics: 13 papers ==
+references 666 (702 printed entries): found 92.8% (with abstract 85.3%, no abstract 4.7%, web page 2.9%), not found 7.2%; per paper found median 92% (IQR 85-99%)
+full text 257 = 41.6% of found, 38.6% of references
+citations 979: scored 830 (84.8%); of scored: full text 46.3%, abstract only 53.7%, web page 0.0%; per paper full-text share median 41% (IQR 33-49%)
+not checked (% of citations): ref_not_found 7.3%, no_abstract 3.4%, webpage_ref 2.0%, not_a_sentence 1.3%, fragment 1.1%, error 0.1%
+CHECK at the cut: 643 = 77.5% of scored (full text 80.2%, abstract only 75.1%, web page -); per paper median 74% (IQR 69-84%)
+scores, full text: n=384 median 0.456 (Q1 0.349, Q3 0.578)
+scores, abstract only: n=446 median 0.558 (Q1 0.389, Q3 0.703)
+scores, all scored: n=830 median 0.496 (Q1 0.369, Q3 0.658)
+
+== Biochemistry: 10 papers ==
+references 393 (412 printed entries): found 93.9% (with abstract 87.8%, no abstract 6.1%, web page 0.0%), not found 6.1%; per paper found median 95% (IQR 90-97%)
+full text 121 = 32.8% of found, 30.8% of references
+citations 766: scored 669 (87.3%); of scored: full text 40.8%, abstract only 59.2%, web page 0.0%; per paper full-text share median 31% (IQR 25-48%)
+not checked (% of citations): ref_not_found 6.8%, no_abstract 4.3%, not_a_sentence 1.4%, fragment 0.1%
+CHECK at the cut: 517 = 77.3% of scored (full text 68.5%, abstract only 83.3%, web page -); per paper median 74% (IQR 61-85%)
+scores, full text: n=273 median 0.429 (Q1 0.303, Q3 0.530)
+scores, abstract only: n=396 median 0.617 (Q1 0.464, Q3 0.761)
+scores, all scored: n=669 median 0.520 (Q1 0.374, Q3 0.688)
+
+== Biophysics: 10 papers ==
+references 377 (312 printed entries): found 92.6% (with abstract 85.7%, no abstract 6.4%, web page 0.5%), not found 7.4%; per paper found median 95% (IQR 84-99%)
+full text 147 = 42.1% of found, 39.0% of references
+citations 659: scored 550 (83.5%); of scored: full text 49.1%, abstract only 50.7%, web page 0.2%; per paper full-text share median 49% (IQR 37-54%)
+not checked (% of citations): ref_not_found 8.6%, no_abstract 4.9%, webpage_ref 0.2%, methods_citation 0.2%, not_a_sentence 1.5%, fragment 1.1%, error 0.2%
+CHECK at the cut: 440 = 80.0% of scored (full text 78.1%, abstract only 81.7%, web page 100.0%); per paper median 82% (IQR 75-95%)
+scores, full text: n=270 median 0.435 (Q1 0.339, Q3 0.550)
+scores, abstract only: n=279 median 0.596 (Q1 0.441, Q3 0.723)
+scores, all scored: n=550 median 0.509 (Q1 0.371, Q3 0.654)
+
+== Epidemiology: 10 papers ==
+references 243 (253 printed entries): found 88.9% (with abstract 76.5%, no abstract 7.8%, web page 4.5%), not found 11.1%; per paper found median 90% (IQR 83-95%)
+full text 90 = 41.7% of found, 37.0% of references
+citations 469: scored 325 (69.3%); of scored: full text 45.8%, abstract only 54.2%, web page 0.0%; per paper full-text share median 55% (IQR 29-68%)
+not checked (% of citations): ref_not_found 10.2%, no_abstract 6.8%, webpage_ref 4.1%, not_a_sentence 6.2%, fragment 3.2%, error 0.2%
+CHECK at the cut: 232 = 71.4% of scored (full text 65.1%, abstract only 76.7%, web page -); per paper median 71% (IQR 58-77%)
+scores, full text: n=149 median 0.405 (Q1 0.278, Q3 0.530)
+scores, abstract only: n=176 median 0.557 (Q1 0.399, Q3 0.746)
+scores, all scored: n=325 median 0.484 (Q1 0.325, Q3 0.633)
+
+== other: 66 papers ==
+references 2787 (2906 printed entries): found 92.5% (with abstract 85.9%, no abstract 5.6%, web page 1.0%), not found 7.5%; per paper found median 96% (IQR 86-100%)
+full text 933 = 36.2% of found, 33.5% of references
+citations 4304: scored 3695 (85.9%); of scored: full text 39.8%, abstract only 60.2%, web page 0.0%; per paper full-text share median 42% (IQR 18-55%)
+not checked (% of citations): ref_not_found 6.3%, no_abstract 4.8%, webpage_ref 0.8%, methods_citation 0.0%, not_a_sentence 0.7%, fragment 1.5%
+CHECK at the cut: 2882 = 78.0% of scored (full text 74.0%, abstract only 80.6%, web page -); per paper median 81% (IQR 74-84%)
+scores, full text: n=1471 median 0.436 (Q1 0.327, Q3 0.557)
+scores, abstract only: n=2224 median 0.559 (Q1 0.422, Q3 0.709)
+scores, all scored: n=3695 median 0.506 (Q1 0.375, Q3 0.649)

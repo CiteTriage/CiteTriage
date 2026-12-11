@@ -1,0 +1,32 @@
+# Model weights and the llama.cpp build
+llms/
+*.gguf
+
+# Papers and anything made from them
+*.pdf
+jobs/
+library/
+out_body.txt
+out_references.txt
+out_citations.json
+
+# Datasets downloaded for the paper's runs (not redistributed)
+datasets/
+
+# Cross-run HTTP cache
+http_cache.sqlite*
+
+# Contact address and the optional OpenAlex key
+contact_email.txt
+openalex_key.txt
+
+# Web page: the shared password and the session key
+alpha/password.txt
+alpha/secret.key
+
+# Python, logs
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.log

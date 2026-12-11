@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block body %}
+<section class="card narrow">
+  <h1>CiteTriage</h1>
+  <p>This is a test version for invited readers. Enter the password you were given.</p>
+  <form method="post" action="{{ url_for('login') }}">
+    <input type="password" name="password" autocomplete="current-password" autofocus required aria-label="Password">
+    <button type="submit">Enter</button>
+  </form>
+  {% if error %}<p class="error">{{ error }}</p>{% endif %}
+</section>
+{% endblock %}

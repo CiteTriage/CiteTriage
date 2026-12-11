@@ -1,0 +1,77 @@
+{
+ "model": "llms/screen/d3mini/vllm-d3-mini-Q4_K_M.gguf",
+ "features": [
+  "overstates"
+ ],
+ "ask": [
+  "overstates"
+ ],
+ "claim_only": false,
+ "fragment_min": 0.85,
+ "fit_dir": "jobs/overnight_20261101/e2e results_entry_*.json",
+ "read_cut": 0.3306,
+ "read_cut_note": "On 2203 human-labelled citations, CHECK held 67% of them and 90% of the bad ones (factual errors 89%, citation form 92%). Those labels are noisy. ",
+ "read_cut_abstract": 0.3893,
+ "score_bands": [
+  [
+   0.0,
+   0.2,
+   263,
+   0.04
+  ],
+  [
+   0.2,
+   0.33,
+   466,
+   0.15
+  ],
+  [
+   0.33,
+   0.5,
+   693,
+   0.3
+  ],
+  [
+   0.5,
+   0.6,
+   359,
+   0.59
+  ],
+  [
+   0.6,
+   0.7,
+   222,
+   0.67
+  ],
+  [
+   0.7,
+   0.8,
+   129,
+   0.77
+  ],
+  [
+   0.8,
+   0.9,
+   54,
+   0.87
+  ],
+  [
+   0.9,
+   1.0,
+   17,
+   0.82
+  ]
+ ],
+ "score_bands_bad": 0.37,
+ "entry": true,
+ "calibration": [
+  -0.2252,
+  1.5485
+ ],
+ "calibration_abstract": [
+  -0.7167,
+  0.8933
+ ],
+ "calibration_bad": 0.37,
+ "calibration_fit": "jobs/e2e_20261110 results_*.json; abstract only also results_abs_*.json"
+}

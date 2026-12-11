@@ -1,0 +1,246 @@
+---
+title: "Supplementary material"
+subtitle: "Ranking inaccurate citations with a small decision model"
+author:
+  - name: Mikko Varonen
+date: today
+bibliography: refs.bib
+format:
+  typst:
+    toc: true
+    papersize: a4
+    margin: { x: 2.2cm, y: 2.2cm }
+  docx: default
+  html: default
+---
+
+<!--
+HOW TO READ THIS FILE
+- The supplement holds what the main text points to, and nothing else. Every section, and every result within one,
+  needs a pointer from the main text; if the pointer goes, the material goes. Sections need not be balanced in length.
+  Pointers now: S1 from Methods (pipeline) and Discussion (abstract-only share); S2 from Methods (prompt, rubric,
+  calibration, cut-off); S3 from Results (Ranking) and Limitations (SciCiteVal cut-off); S4 from Results (Other models)
+  and Figure 3.
+- Style as in paper.qmd: journal prose, no bold, no dates or names of who decided what. Tables are fine here.
+- Material is moved here from paper.qmd, TRIED.md and docs/history/, not rewritten from memory; numbers keep their
+  source in paper/NUMBERS.md.
+- Not here, on purpose: the development history (TRIED.md and docs/history/ hold it), the user test until it has run,
+  and the planned-experiments table (ROADMAP's job).
+Build:  quarto render paper/supplement.qmd --to typst
+-->
+
+# S1 Extraction and fetching
+
+The extraction was measured on bioRxiv 10k [@ecer2020biorxiv10k], whose preprints each come with a JATS XML file made by
+hand by bioRxiv. Each PDF went through the same steps as in a normal check. The XML, read by the tool's own JATS parser,
+gives the true reference entries and the true pairs of reference and citing sentence, in prose only and with citation
+ranges expanded. Both sides go through the same sentence splitter, so the score measures only what is lost in reading
+the PDF. An extracted entry counts as found when its words match those of an XML entry (Dice coefficient 0.5 or more,
+one to one). A citation counts as found when its reference is the matched entry and its sentence shares the content
+words of the XML sentence (Dice 0.6 or more). The extraction's faults were found and fixed on the test split, so the
+test split served as a development set, and the 2,000 preprints of the validation split were held out. Twelve of them
+took over 600 s to convert and were left out. On the other 1,988, the reference entries scored precision 97.1%, recall
+94.8% and F1 95.9, and the citations precision 86.4%, recall 87.4% and F1 86.9: 86.8 on the 1,301 numbered preprints and
+86.9 on the 687 author--year ones. No reference list was found in 30 preprints.
+
+The fetching was measured on 195 preprints drawn at random from the test split. Of their 8,332 references, 92.5% were
+found: 85.5% with an abstract, 5.8% indexed without one and 1.1% as a web page (per-preprint median 96%). A full text
+was found for 36.8% of all references, which is 39.8% of those found. Of the 13,392 citations, 84.7% were scored, 43.7%
+of them with the full text and 56.3% on the abstract alone (per-preprint median share with the full text 44%). The
+other citations were not checked: 6.9% cite a reference that was not found, 4.9% one without an abstract, and 3.4% are
+citations of web pages, methods citations, fragments or text that is not a sentence.
+
+# S2 Model input and prompts
+
+For each citation, the model gets one prompt through the llama.cpp server and gives its probability of yes to the
+question at its end. The prompt is given below word for word, with the parts filled in for each citation in braces:
+
+```
+TASK: check whether a cited reference supports the sentence that cites it.
+
+CITING SENTENCE (the reference under review is number {ref}; ignore the other citation markers):
+"{claim}"
+
+REFERENCE {ref}:
+{entry}
+
+REFERENCE TEXT (abstract or retrieved page for reference {ref}):
+{reference text}
+```
+
+`{ref}` is 1 whenever the reference's marker is found in the sentence, since its marker group becomes `[1]`. `{claim}` is
+the citing sentence, marked and cut as described below, `{entry}` the reference's entry as the citing paper prints it,
+and `{reference text}` the abstract followed by the retrieved passages. The question is:
+
+> Does the sentence claim something stronger, broader or more specific than what the reference text shows?
+
+The score is the model's probability of yes.
+
+The generative models (main text, "Other models") were given the same citing sentence, entry and reference text,
+with the rubric below in place of the task line and the question:
+
+```
+TASK: judge whether a citation is accurate, that is, whether the cited reference supports what the citing sentence
+cites it for.
+
+The citation is ACCURATE when the citing sentence is consistent with what the reference reports. A finding the
+reference itself attributes to earlier work still counts as accurate.
+
+The citation is INACCURATE when any of these holds:
+- CONTRADICT: the citing sentence contradicts a statement made in the reference.
+- NOT_SUBSTANTIATE: the reference fails to substantiate all statements the sentence cites it for.
+- IRRELEVANT: there is no information in the reference relevant to the citation.
+- OVERSIMPLIFY: the findings of the reference are oversimplified or overgeneralized.
+- MISQUOTE: numbers or percentages are misquoted.
+- ETIQUETTE: it is unclear what is being cited from the reference (often when several references are cited
+  together).
+
+The reference text below is the reference's abstract and, when its full text was found, up to ten passages from it
+that are closest to the sentence; the rest of the paper is not shown.
+
+[citing sentence, entry and reference text as above]
+
+Reply with your probability, in percent, that this citation is INACCURATE: one integer from 0 to 100, and nothing
+else.
+```
+
+The six kinds of inaccurate citation are Citation-Integrity's labels, with its annotators' definitions. In the prompt,
+each item is on one line.
+
+In the citing sentence, the cited reference's marker group becomes `[1]` and the other groups `[2]`, `[3]` and so on.
+The sentence is cut after the `[1]` group unless the marker follows the subject or fewer than four words would follow.
+Full text under 2,000 characters is not used. The cut-off, below which citations are listed as no problem found, is
+set so that 10% of the labelled inaccurate citations fall below it: 0.331 for citations read with passages and 0.389
+for citations read on the abstract alone, which score higher.
+
+The report shows a probability in place of the raw score. With $x$ the log-odds of the raw score, a logistic fit of the
+labels on the 2,222 citations read with passages gives $\mathrm{logit}(p) = 1.549x - 0.225$, and a second fit, on the
+2,205 citations read on the abstract alone, nearly all with the passages hidden, gives $\mathrm{logit}(p) = 0.893x - 0.717$.
+A raw score of 0.8 becomes 0.87 with passages and 0.63 on the abstract alone. For the comparison with the labels in the main
+text, the fits were made again without each citation's own cited paper, in five folds of the 80 cited papers over 20
+random groupings.
+
+# S3 Benchmark sets
+
+SciCiteVal [@liu2026sciciteval] tests the score outside biomedicine, on artificial errors. It holds 302 correct citation
+contexts; 302 incorrect ones, each a correct context with a number changed, its meaning reversed, unmentioned information added, a concept changed
+or its wording replaced by tortured phrases, with the same evidence passage; and
+430 unrelated ones, each a real citation paired with an unrelated paper's text. The model, question, server settings and
+cut-off are the pipeline's. The input is the context with its own numeric markers removed and `[1]` added at its end,
+the evidence passage as the reference text, and no reference entry, since the set gives none. The evidence passage is
+given, so CiteTriage's retrieval is not part of the test, and the contexts are paragraphs where CiteTriage normally reads
+one sentence. The errors were written for the set, so the results show how far the score carries, and they do not measure
+accuracy on real citations.
+
+: d3-mini's score on SciCiteVal: AUC against the 302 correct contexts, with 95% intervals by evidence passage, and the share flagged at the cut-off, 0.33. {#tbl-sciciteval}
+
+| Class | n | AUC vs Correct | Flagged at the cut-off |
+|---|---|---|---|
+| Incorrect, all | 302 | 0.781 (0.750--0.810) | 79% |
+| Change Number | 42 | 0.890 (0.843--0.933) | 95% |
+| Opposite | 58 | 0.891 (0.837--0.928) | 93% |
+| Add Unmentioned Information | 20 | 0.796 (0.707--0.874) | 75% |
+| Change Concept | 143 | 0.772 (0.732--0.808) | 78% |
+| Tortured Phrases | 39 | 0.523 (0.452--0.604) | 51% |
+| Unrelated | 430 | 0.997 (0.995--0.999) | 100% |
+| Correct (false flags) | 302 | | 40% |
+
+The score separates unrelated text almost perfectly and changed numbers and negations well. It does worse on changed
+concepts and does not separate tortured phrases at all (AUC 0.52); we have not read those 39 contexts to see whether
+they change the meaning. RefVerifier also ran the first 100 rows (50 correct, 50 incorrect) with the evidence given. On
+them our AUC is 0.807, and our cut-off catches 40 of 50 incorrect contexts for 16 false flags. RefVerifier gives a
+verdict for each item, so it can be compared with our ranking only at its own numbers of false flags. Counting "Not Supported" as a flag, it
+catches 20 of 50 for 3 false flags; counting anything short of "Supported", 49 of 50 for 30. At the same numbers of
+false flags we catch 15 and 48 of 50. On 50 items the two cannot be told apart. The cut-off was set to pass 10% of
+inaccurate biomedical citations, and on SciCiteVal it flags 40% of the correct contexts, so it would need to be set
+again for another field.
+
+SciFact [@wadden2020fact] is biomedical, with claims written by annotators against a cited abstract. We scored all 340
+pairs of claim and cited abstract for its 300 development claims. A pair is Supported if the abstract holds evidence for
+the claim, Refuted if it holds evidence against it, and NEI (not enough information) if it holds neither. The input is
+the claim with `[1]` added at its end, the abstract as the reference text and the paper's title as the reference entry,
+scored as CiteTriage scores a citation. The cut-off is the abstract-only one, 0.39, since the input is an abstract. Each
+claim is a single statement written for the set, so the SciFact results do not measure accuracy on real citations
+either.
+
+: d3-mini's score on SciFact dev: AUC against the Supported pairs, with 95% intervals by claim, and the share flagged at the abstract-only cut-off, 0.39. {#tbl-scifact}
+
+| Class | n | AUC vs Supported | Flagged at the cut-off |
+|---|---|---|---|
+| Refuted | 71 | 0.907 (0.864--0.944) | 93% |
+| NEI | 131 | 0.937 (0.907--0.963) | 97% |
+| Refuted and NEI | 202 | 0.927 (0.897--0.953) | 96% |
+| Supported (false flags) | 138 | | 28% |
+
+RefVerifier ran the first 100 items (45 Supported, 55 Refuted or NEI). On them our AUC is 0.934, and the cut-off
+catches 54 of 55 for 8 false flags. Counting "Not Supported" and "NEI" as flags, RefVerifier catches 53 of 55 for 5
+false flags with the gold evidence sentences as input, and 51 of 55 for 5 with the passages it finds itself; at 5 false
+flags we catch 50 of 55. Counting anything short of "Supported", it catches 54 or 55 of 55 for 31 and 33 false flags,
+as we do at the same counts. On 55 items the two cannot be told apart, with the whole abstract as our input. SciFact is
+the easier of the two sets, since each claim is a single statement and the abstract either holds the evidence or
+plainly does not.
+
+SCitance [@alvarez2024scitance] is built like SciFact, but from real citing sentences. The Supported claims are citing
+sentences as written, and the Refuted ones are negations of them written by GPT-3.5, so its inaccurate citations are a
+language model's negations; RefVerifier notes that such explicit negation cues inflate its scores. The 649 claims of its
+three splits give 682 pairs of claim and cited abstract (251 Supported, 251 Refuted, 180 NEI), scored as for SciFact
+but with no reference entry, since the set's title field holds the abstract's first sentence.
+
+: d3-mini's score on SCitance: AUC against the Supported pairs, with 95% intervals by claim, and the share flagged at the abstract-only cut-off, 0.39. {#tbl-scitance}
+
+| Class | n | AUC vs Supported | Flagged at the cut-off |
+|---|---|---|---|
+| Refuted (LLM negations) | 251 | 0.814 (0.777--0.849) | 93% |
+| NEI | 180 | 0.848 (0.809--0.882) | 96% |
+| Refuted and NEI | 431 | 0.828 (0.793--0.861) | 94% |
+| Supported (false flags) | 251 | | 55% |
+
+The three splits agree (AUC 0.80 dev, 0.83 train, 0.84 test). The AUC is lower than on SciFact, 0.83 against 0.93, and
+the cut-off flags more than half of the correct citing sentences. A citing sentence often says more than the one claim
+the abstract supports, so the model reads more of them as going beyond the abstract. RefVerifier ran 100 items of the
+test split (35 Supported, 65 Refuted or NEI). On them our AUC is 0.836, and the cut-off catches 62 of 65 for 22 false
+flags. Counting "Not Supported" and "NEI" as flags, RefVerifier catches 51 to 57 of 65 for 11 to 14 false flags,
+depending on whether it reads the gold evidence or the passages it finds; at those numbers of false flags we catch 54 to
+58. Counting anything short of "Supported", it catches 64 or 65 of 65 for 30 or 31 false flags, and we catch 64. On
+SCitance too, the two cannot be told apart.
+
+RefVerifier also ran 100 citations of Citation-Integrity's test split, reading the passages it finds or the whole cited
+paper. Ninety of them are among the test citations CiteTriage extracted and scored once (30 labelled inaccurate); on
+them our AUC is 0.764. We compared each RefVerifier setting with as many citations taken from the top of our ranking as
+it flags. Counting "Not Supported" and "NEI" as flags, RefVerifier flags 21 to 43 and catches 12 to 20 of the 30, and
+our ranking catches 16 to 25. Counting anything short of "Supported", it flags 62 to 78 and catches 28 or 29, and we
+catch 26. On 90 citations the two cannot be told apart.
+
+# S4 Other models
+
+@tbl-models gives every model's AUC on the labelled citations, its change against d3-mini paired on the same citations,
+and its time or cost per citation, as drawn in the main text's Figure 3.
+
+: Every model on the 2,225 labelled citations (Sonnet 5.5: 2,224): AUC and the change against d3-mini, with 95%
+intervals from resampling the 80 cited papers. Time: seconds per citation on the author's graphics card; KnowLine 4B and
+GLiDE 9B ran in their makers' code and were timed on 100 other citations. Cost: dollars per citation at list price.
+d3-edge and d3-lite rank irrelevant citations last. {#tbl-models}
+
+| Model | Kind | AUC | Change against d3-mini | Time or cost per citation |
+|---|---|---|---|---|
+| d3-edge (0.6B) | decision | 0.348 (0.324--0.373) | -0.455 (-0.493 to -0.418) | 0.03 s |
+| d3-lite (0.8B) | decision | 0.327 (0.303--0.350) | -0.476 (-0.513 to -0.439) | 0.05 s |
+| d3-nano (2.2B) | decision | 0.649 (0.625--0.673) | -0.154 (-0.181 to -0.127) | 0.08 s |
+| d3-mini (4.5B, shipped) | decision | 0.803 (0.784--0.823) | | 0.18 s |
+| KnowLine 4B | decision | 0.797 (0.778--0.816) | -0.005 (-0.018 to +0.007) | 0.8 s |
+| d3-flash (8.4B) | decision | 0.809 (0.789--0.829) | +0.006 (-0.004 to +0.017) | 0.28 s |
+| GLiDE 9B | decision | 0.815 (0.798--0.834) | +0.013 (+0.001 to +0.025) | 2.1 s |
+| d3 27B | decision | 0.832 (0.815--0.849) | +0.029 (+0.016 to +0.041) | 1.08 s |
+| GLiDE 27B | decision | 0.826 (0.808--0.842) | +0.023 (+0.006 to +0.038) | \$0.00004 |
+| Qwen3.8-27B, reasoning off | generative | 0.749 (0.728--0.771) | -0.054 (-0.075 to -0.034) | 1.7 s |
+| Qwen3.8-27B, low effort | generative | 0.806 (0.791--0.822) | +0.004 (-0.014 to +0.020) | 18.7 s |
+| Qwen3.8-2.4T-A95B, low effort | generative | 0.818 (0.800--0.836) | +0.015 (-0.004 to +0.034) | \$0.0061 |
+| Claude Sonnet 5.5, high effort | generative | 0.820 (0.802--0.840) | +0.017 (-0.002 to +0.038) | \$0.0085 |
+
+The d3 27B, the model with the largest gain, was also read once on the held-out test split: AUC 0.815, 0.043 (0.013
+to 0.072) above d3-mini on the same 555 citations.
+
+# References
+
+::: {#refs}
+:::

@@ -1,0 +1,70 @@
+scoring 1988 of 2000 papers (the rest have no cached Markdown)
+scored in 60 s
+
+1988 papers scored, 0 errors
+
+== all: 1988 papers, no reference list found on 30
+  references        P  97.1  R  94.8  F1  95.9  (tp 96393, gold 101716, ours 99221)  median F1 98.3
+  citations strict  P  86.4  R  87.4  F1  86.9  (tp 132185, gold 151293, ours 153057)  median F1 93.2
+  citations loose   P  89.2  R  90.2  F1  89.7  (tp 136528, gold 151293, ours 153057)  median F1 95.3
+  GROBID-style      P  84.7  R  88.7  F1  86.6  (tp 129587, gold 146060, ours 153057)  median F1 91.9
+  DOIs: 19854 of 22976 XML DOIs on a matched entry with the same DOI
+
+== numbered: 1301 papers, no reference list found on 18
+  references        P  96.9  R  94.7  F1  95.8  (tp 59703, gold 63052, ours 61591)  median F1 98.5
+  citations strict  P  85.1  R  88.7  F1  86.8  (tp 83236, gold 93859, ours 97821)  median F1 94.0
+  citations loose   P  88.4  R  92.1  F1  90.2  (tp 86469, gold 93859, ours 97821)  median F1 96.0
+  GROBID-style      P  78.7  R  89.1  F1  83.6  (tp 77010, gold 86387, ours 97821)  median F1 89.7
+  DOIs: 12429 of 14373 XML DOIs on a matched entry with the same DOI
+
+== author-year: 687 papers, no reference list found on 12
+  references        P  97.5  R  94.9  F1  96.2  (tp 36690, gold 38664, ours 37630)  median F1 97.9
+  citations strict  P  88.6  R  85.2  F1  86.9  (tp 48949, gold 57434, ours 55236)  median F1 91.5
+  citations loose   P  90.6  R  87.2  F1  88.9  (tp 50059, gold 57434, ours 55236)  median F1 93.9
+  GROBID-style      P  95.2  R  88.1  F1  91.5  (tp 52577, gold 59673, ours 55236)  median F1 95.4
+  DOIs: 7425 of 8603 XML DOIs on a matched entry with the same DOI
+
+ground truth: 101716 refs, 151293 (ref, sentence) citations through the JATS path, 140129 prose bibr links, 146060 bibr links in all
+
+reference losses:
+     1502  ours: matches no XML entry
+     1382  xml: no reference list found
+     1173  xml: partly in an entry
+     1017  xml: missing
+     1008  ours: holds one XML entry, too long (taken by another or text)
+      926  xml: merged into another entry
+      825  xml: split over entries
+      201  ours: part of one XML entry (split)
+      117  ours: several XML entries in one
+
+citations missed (ground truth, strict):
+     7304  sentence in our body, citation not extracted
+     3201  right reference, sentence text differs
+     2831  sentence found, other reference (ref not matched)
+     2140  no reference list found
+     2015  reference not matched, sentence not found
+      945  sentence not in our body
+      672  sentence found, other reference
+
+our citations not strictly matched:
+    15311  sentence not in ground truth
+     4343  sentence matched, other reference
+     1218  our reference not matched
+
+no reference list: 30 papers (split {'none': 30}); 2140 gt citations; heading forms (papers):
+      2  '**REF and links**'
+      2  '_9_ **REF**'
+      2  '9 **REF**'
+      1  '###### 9B9_T REF sequence (kbp)'
+      1  '**Gene Locus or Symbol** **UniProt REF**'
+      1  '9! **REF!**'
+      1  '**REF** 9'
+      1  '# 9 REF'
+      1  '### REF'
+      1  '9 9. REF'
+      1  '# REF 9'
+      1  '9 9 9 REF'
+      1  '9 **REF:**'
+  15 with no line naming references
+
+lowest citation F1: 003558v1 0, 003723v1 0, 016931v1 0, 018804v1 0, 030668v1 0, 032276v1 0, 033456v1 0, 051318v1 0

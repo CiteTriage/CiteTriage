@@ -1,0 +1,16 @@
+{"hash": "b5dac68e6a4b8436d2738e40efa06535ca101f390c5ff1c126d5c5ae13020fa3", "raw": "0", "p": 0.0, "in": 1533, "out": 208, "think": 892, "finish": "stop", "s": 45.27}
+{"hash": "c906dadbdf61150383adc47871206f41bd374532d3d72c2eeeae49cf68120478", "raw": "5", "p": 0.05, "in": 1284, "out": 321, "think": 1343, "finish": "stop", "s": 63.18}
+{"hash": "445e8dd38e8cbf98bc62026783de20988360c4296e038ea4182598b3cf9ba2cf", "raw": "0", "p": 0.0, "in": 1368, "out": 532, "think": 2320, "finish": "stop", "s": 92.0}
+{"hash": "d4ca24faccc98b2db88f9e4db7fa073094129d503ec319375ff10efeb0a95b90", "raw": "90", "p": 0.9, "in": 1176, "out": 1394, "think": 6062, "finish": "stop", "s": 172.52}
+{"hash": "bece2f00385afb561b1d3dcc2373a7dfcef23371a56586e65a0cf6302399eaa7", "raw": "95", "p": 0.95, "in": 1231, "out": 1343, "think": 5512, "finish": "stop", "s": 183.91}
+{"hash": "76f7a6c2639e459abfa40b546e286698ea7c5fd76b7e207ff331dda6d93ad344", "raw": "85", "p": 0.85, "in": 1259, "out": 3129, "think": 14807, "finish": "stop", "s": 456.25}
+{"hash": "e000c02a7295a7768a83212810fc1daf9c3e403bf4fccacb59d5720318ba6c7b", "raw": "0", "p": 0.0, "in": 1502, "out": 1177, "think": 4239, "finish": "stop", "s": 152.81}
+{"hash": "32591ae440134f71adaa14c3e9fbe7a864e7e37d67ed4770d41fb7ae00cf1a5c", "raw": "5", "p": 0.05, "in": 1157, "out": 1464, "think": 6700, "finish": "stop", "s": 200.29}
+{"hash": "8bc50ffe90997c4cb0d2be62143dd68d9452b3bdad3ae5b73bccd29971dbbcda", "raw": "", "p": null, "in": 1465, "out": 6727, "think": 29428, "finish": "length", "s": 229.45}
+{"hash": "1c3b99aaf4b57c8fd214ab510fc2b48054f9be91f8029f0dc4e1ced0df83de7a", "raw": "", "p": null, "in": 1383, "out": 6807, "think": 27045, "finish": "length", "s": 450.4}
+{"hash": "8bc50ffe90997c4cb0d2be62143dd68d9452b3bdad3ae5b73bccd29971dbbcda", "raw": "5", "p": 0.05, "in": 1465, "out": 1097, "think": 5344, "finish": "stop", "s": 34.32}
+{"hash": "1c3b99aaf4b57c8fd214ab510fc2b48054f9be91f8029f0dc4e1ced0df83de7a", "raw": "90", "p": 0.9, "in": 1383, "out": 3022, "think": 12582, "finish": "stop", "s": 84.21}
+{"hash": "4dffaf383179c1316deee70a5e8bdd273abc385bf4bbfe4a424553ec3ce80195", "raw": "", "p": null, "in": 1218, "out": 6972, "think": 32756, "finish": "length", "s": 189.96}
+{"hash": "66f5983f6ed3ce122c3d845cfdf5c655f9021bdd8d202c9276ae23c0e9fa07b3", "raw": "100", "p": 1.0, "in": 1647, "out": 286, "think": 1360, "finish": "stop", "s": 9.35}
+{"hash": "b08f99b06ad49ea46241dc3b14fc0d75aec434f4d87b5d6c89d7bd69cd33cd4c", "raw": "", "p": null, "in": 2952, "out": 5240, "think": 15396, "finish": "length", "s": 143.96}
+{"hash": "707ac1022dd4784b98be7285eb05b8b1cb1cedd6d88577a0a447af9b3be6cc0d", "raw": "100", "p": 1.0, "in": 1325, "out": 1956, "think": 8813, "finish": "stop", "s": 55.67}

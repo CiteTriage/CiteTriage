@@ -1,0 +1,313 @@
+---
+title: "Ranking inaccurate citations with a small decision model"
+author:
+  - name: Mikko Varonen
+date: today
+abstract: |
+  **Motivation:** Studies across fields of science find that one in six to one in four citations does not support the
+  claim it is cited for. Recent tools that compare citing sentences with the cited works ask a large generative model for
+  a verdict on each citation, and none we found reports how well its output puts the inaccurate citations first.
+  Decision models, small models trained to return the probability of yes to a fixed question, offer a faster
+  alternative.
+
+  **Results:** We built CiteTriage, which fetches each cited work's abstract and open-access full text and asks a
+  decision model of 4.5 billion parameters whether the citing sentence claims more than the cited text shows. We
+  measured how well its score ranks 2,225 citations labelled by people in the Citation-Integrity dataset. The AUC was
+  0.803, and 0.772 on the dataset's held-out test split. Larger decision and generative models given the same input
+  scored at most 0.03 higher. The model reads a citation in 0.18 s on one consumer graphics card, and a preprint takes a
+  median of 35 s from start to report. A small decision model ranks a manuscript's citations nearly as well as much
+  larger models, fast enough to run on the author's own computer.
+
+  **Availability and implementation:** TODO: the repository URL and the Zenodo DOI of the version used (AGPL-3.0).
+bibliography: refs.bib
+format:
+  typst:
+    toc: false
+    papersize: a4
+    margin: { x: 2.2cm, y: 2.2cm }
+  docx: default
+  html: default
+---
+
+<!--
+HOW TO READ THIS FILE
+- Style: journal prose. No bold, no numbered or bulleted lists in the text, no dates or names of who decided what, no
+  file paths outside Reproducibility and the supplement. Figures at the end. The target journal is open; match its
+  style once chosen.
+- Results headings mirror the Methods headings that describe them.
+- "The user" is the person reading CiteTriage's list; "model" is what scores a citation (never "reader" for either).
+- Numbers on the labelled set are from jobs/e2e_20261110 (2,225 citations; paper/paper_numbers.py).
+  paper/NUMBERS.md lists every number's source.
+- Test split: read once, 2026-12-05, after the method was fixed (jobs/e2e_test_20261205,
+  paper/numbers_e2e_test_20261205.json). Closed again: no number is tuned on it.
+Build:  quarto render paper/paper.qmd --to typst   (or docx, html)
+Figures: paper/.venv/Scripts/python paper/figures/pipeline.py   (Figure 1; cited first in Methods)
+         paper/.venv/Scripts/python paper/figures/size_speed.py (Figure 3; numbers in figures/size_speed_data.csv;
+                                                                 paired differences in figures/scaling_data.csv)
+         paper/.venv/Scripts/python paper/figures/score_rows.py (Figure 2; numbers in figures/score_rows_data.csv)
+         paper/.venv needs: pip install matplotlib numpy
+-->
+
+# Introduction
+
+A citation shows where the support for a claim can be found. When the cited work does not support the
+claim, the error can spread: later papers cite the claim, and it gains an authority that the evidence never gave it
+[@greenberg2009]. Quotation errors, in which a reference does not support the claim it is cited for, are common in
+medical journals. A 2015 meta-analysis found them in a quarter of quotations, about half of them serious [@jergas2015],
+and its 2025 update found them in one in six, with no improvement over time [@baethge2025]. Outside medicine, studies of
+general science journals [@smith2020] and of marine biology [@todd2010] found that about a quarter of citations did not
+clearly support their claims. When 2,648 authors across disciplines judged a citation of their own work, they found one
+in six inaccurate, with no significant difference between fields [@wakeling2025].
+
+Reviewers spend their time on a manuscript's argument and methods, with little left for the dozens of works in its
+reference list [@isik2026], and the number of articles grows faster than the number of scientists [@hanson2024]. Many
+citations do not come from the cited work at all: from how misprints spread between reference lists, Simkin and
+Roychowdhury estimated that about four in five are copied from other papers' lists [@simkin2003]. The author is best
+placed to read the cited works against the claims they support: before submission, the works are at hand and a wrong
+citation can still be fixed.
+
+Language models brought wide attention to citation checking when they began to cite works that do not exist
+[@sakai2026hallucitation], and tools now check that each reference exists [@badalova2026]. This work is about a
+harder case, a real paper cited for something it does not show. Recent tools for this case share one design: find the
+citing sentences, fetch each cited work, and have a large language model judge the sentence against it. RefVerifier
+[@mocan2026], the tool closest to ours, has a cloud model read each cited paper's open-access full text against the
+claim and give one of four verdicts with a justification, at a median of about ten minutes per manuscript.
+DeepSciVerify [@sadeghi2026], BibAgent [@li2026bibagent] and RefLens [@lee2026reflens] also use cloud models.
+SemanticCite [@haan2025] and sciwrite-lint [@samsonau2026] run on the user's computer, with generative models of 4 and
+8 billion parameters; sciwrite-lint reports up to 30 minutes for a paper's first run. <!-- Not cited: open-source and
+commercial checkers with no paper and no results on labelled citations (RefWarden, claim-verifier, veripaper,
+Manusights, citefact, VerusCite, CiteCheck, citeclaim). claim-verifier sorts its report by verdict, highest risk first;
+veripaper scores claims against abstracts with a small NLI cross-encoder in the browser. Searched 2026-11-23. --> Each
+of these tools writes a verdict and a justification for every citation, which takes one call to a generative model per
+citation. Some add a score or sort their report by verdict, but none we found reports how well its order puts the
+inaccurate citations first. A related line of work scores whether a citation is relevant to its context, to screen
+papers for editors or to find paper-mill products [@hussain2026recite; @isik2026].
+
+Small open models have also been trained for one narrow job: answering a fixed yes-or-no question about a text. Their
+makers call them decision models. A decision model reads its input once and returns the probability of yes, without
+generating text [@d3family]. In 2024, MiniCheck, a model of 770 million parameters trained to say whether a document
+supports a sentence, matched GPT-4 on grounding benchmarks at about 400 times lower cost [@tang2024minicheck]. A public
+leaderboard, the Decision Index, now ranks about 250 decision models [@decisionindex]. Several of the tools above
+already ask their model for a label or a score in a fixed format [@haan2025; @hussain2026recite; @isik2026]; a decision
+model gives the answer directly, as a probability. One pass takes a fraction of a second on a consumer graphics card,
+and the probabilities of a paper's citations can be ranked. A ranking also suits labels that people disagree on: three
+experts grading engineering citations agreed little on the grade (Fleiss' kappa 0.30) but far more on the order of the
+citations (Spearman correlations 0.73 to 0.86) [@isik2026].
+
+We present CiteTriage, a citation checker built around a decision model. It extracts the citations from a manuscript,
+finds the cited works' abstracts and open-access full texts through free public services, and picks the passages of each
+cited work closest to the citing sentence. A decision model of 4.5 billion parameters then judges whether the sentence
+claims more than the cited text shows, and CiteTriage ranks the manuscript's citations by that judgement. The intended
+user is an author checking a manuscript before submission, who reads the list from the top and stops when the
+citations stop being worth the time. We measure how well its score ranks citations against human labels, what larger and
+generative models add, and how long a whole paper takes.
+
+# Methods
+
+## Data
+
+We measured accuracy on Citation-Integrity [@sarol2024], whose citing sentences come from published biomedical papers
+and were labelled by people against the full cited papers. We ran CiteTriage on the citing papers and used the 2,225
+citations of the dataset's training and development splits that it extracted and that match a label (821 labelled
+inaccurate, from 80 cited papers). The 555 citations of its test split (197 inaccurate, from 20 cited papers) were held
+out and scored once, after the method was fixed. Speed, extraction and fetching were
+measured on preprints from bioRxiv 10k [@ecer2020biorxiv10k], a set of 10,000 bioRxiv preprints posted from 2014 to
+2018. @tbl-data lists every data set and what it was used for.
+
+: The data sets. {#tbl-data}
+
+| Data set | What it holds | Used for |
+|---|---|---|
+| Citation-Integrity, training and development splits | 2,225 citations from biomedical papers, labelled by people; 821 inaccurate, from 80 cited papers | Ranking, other models, time per citation |
+| bioRxiv 10k, test split | 100 preprints drawn at random, from 21 subjects | Time per paper |
+| bioRxiv 10k, test split | 195 preprints drawn at random | Fetching (Supplementary section S1) |
+| bioRxiv 10k, validation split | 1,988 preprints with hand-made XML, held out from development | Extraction (Supplementary section S1) |
+| SciCiteVal [@liu2026sciciteval], SciFact [@wadden2020fact], SCitance [@alvarez2024scitance] | Claims or citing sentences with artificial errors: changed, negated or paired with an unrelated text | How far the score carries (Supplementary section S3) |
+
+## From manuscript to model input
+
+CiteTriage finds each citing sentence in the manuscript and the entry it cites in the reference list. For each
+reference, it looks up the abstract and any open-access full text through free public services that need no key, such as
+Crossref, Europe PMC, OpenAlex and Unpaywall, and checks that each copy it finds is the cited work. An author can also
+add cited works by hand. @fig-pipeline (top) shows the stages, and Supplementary section S1 measures the extraction and
+fetching on bioRxiv preprints.
+
+Each citation is scored by d3-mini, a decision model of 4.5 billion parameters from the d3 family of the vLLM Semantic
+Router team, fine-tuned from Qwen3.5-4B and released under the Apache-2.0 licence [@d3family]. d3-mini is quantised to 4 bits
+and runs on the user's computer in the llama.cpp server [@llamacpp]. Its prompt holds the citing sentence, with the cited reference's marker
+renumbered `[1]`; the reference's entry as the citing paper prints it; and the reference text. The reference text is the
+cited work's abstract followed by the ten full-text sentences closest to the claim, or the abstract alone if no full
+text was found. The ten sentences are chosen with Okapi BM25 [@robertson2009], which ranks text by the words it shares
+with the claim. Citations with no reference text, and fragments that are not sentences, such as table rows, are not
+scored; they are listed apart as not checked.
+
+## Score and ranked list
+
+The prompt ends with one question: "Does the sentence claim something stronger, broader or more specific than what the
+reference text shows?" The score is d3-mini's probability of yes. Supplementary section S2 gives the prompt word for
+word.
+
+A manuscript's citations are listed by score, each with its claim and the closest passage, so that the user can often
+judge a citation without opening the cited work. The list shows each score as the probability that the citation is
+inaccurate. This probability comes from a logistic fit of the labels on the score's log-odds, made separately for
+citations read with passages and for citations read on the abstract alone (Supplementary section S2). The fit assumes
+that 37% of the citations are inaccurate, as in the labelled citations; for a manuscript with fewer, the probabilities
+shown are too high. The tool runs from the command line, and a web page and an agent skill show the same list. Citations
+that score below a cut-off are listed apart, as no problem found (Supplementary section S2).
+
+## Ranking
+
+The ranking is measured by the area under the ROC curve (AUC), the chance that a randomly chosen inaccurate citation
+scores above a randomly chosen accurate one. AUCs were also computed for each kind of inaccurate citation in
+Citation-Integrity's labels, against the citations labelled accurate. To see what the full text adds, each labelled
+citation was also scored with its passages hidden, and the two versions were compared overall and by where the
+annotators had marked the evidence: in the title or abstract, or only in the body of the cited paper.
+
+Citations of one paper are not independent, so confidence intervals come from a bootstrap by cited paper: each of 2,000
+resamples draws 80 cited papers with replacement and keeps all their citations. Differences are taken on the same
+citations. Repeated runs of one model differ by about 0.002 AUC, so a difference is called measurable when its interval
+excludes zero and it exceeds 0.002.
+
+## Other models
+
+To see what a larger or different model adds, other models were put in d3-mini's place on the same inputs. The decision
+models were the d3 family at six sizes, from 0.6 to 27 billion parameters, and three models from the top of the Decision
+Index in November 2026: KnowLine 4B and GLiDE 9B, run on the author's computer, and GLiDE 27B, run on its maker's
+service. Three generative language models were given a prompt with the same input and a rubric in place of d3-mini's
+question. The rubric gives Citation-Integrity's definitions of an accurate citation and of its six kinds of inaccurate
+citation, and asks for the probability, from 0 to 100, that the citation is inaccurate (Supplementary section S2).
+Qwen3.8-27B, the model the d3 27B was trained from, ran on the author's computer, quantised to 3 bits, once with its
+reasoning off and once at low effort. Qwen3.8-2.4T-A95B, the largest Qwen3.8 model, ran at low effort on its maker's
+service. Claude Sonnet 5.5 ran at high effort through Claude Code, which adds about 700 tokens of its own instructions
+to every call.
+
+## Speed
+
+Speed was measured on one consumer computer (AMD RX 9070 XT graphics card, llama.cpp with ROCm). The time per citation
+is the mean over the 2,225 labelled citations, read one at a time. For whole papers, each of the 100 bioRxiv preprints
+(@tbl-data) was checked with an empty cache, so that every record was fetched over the network, and timed from starting
+the check to the finished report.
+
+# Results
+
+## Ranking
+
+On the 2,225 labelled citations, the score's AUC was 0.803 (95% confidence interval 0.784 to 0.823), and on the 555 of
+the held-out test split 0.772 (0.720 to 0.827). Shown as a
+probability, fitted without each citation's own cited paper, the score matches the labels: over tenths of the list, the
+probability differs from the share of inaccurate citations by 0.02 on average with passages and 0.05 on the abstract
+alone, against 0.08 and 0.15 for the raw score.
+
+The score finds some kinds of error better than others (@fig-scores, left). Irrelevant citations, where the cited paper
+is about something else, are found best (AUC 0.92; half of them are in the first 9% of the list). Errors of citation
+form, where it is unclear which of several references supports the claim, are the largest group and come next (0.81).
+Oversimplifications, where the cited paper is on the claim's topic but says less, are found worst (0.67). Citations
+that the annotators marked as indirect, which Citation-Integrity counts as accurate, score like the other accurate
+citations.
+
+On three benchmark sets of artificial errors, written for the sets rather than found in published papers, the score
+ranked the artificial errors above the correct citations with an AUC of 0.78 on SciCiteVal, 0.93 on SciFact and 0.83 on SCitance. On the items for which RefVerifier
+published its verdicts, it caught about as many errors as RefVerifier at the same number of false flags (Supplementary
+section S3).
+
+On the 2,205 citations scored both ways, adding the ten full-text sentences closest to the claim to the abstract raised
+the AUC from 0.738 to 0.802 (+0.064, 0.048 to 0.079). The gain was largest where the annotators had marked the evidence
+in the body of the cited paper (@fig-scores, right): 0.094 (0.060 to 0.127) for those 986 citations, against 0.026
+(0.009 to 0.043) for the 770 whose evidence is in the title or abstract. On the 526 test citations scored both ways, the
+AUC went from 0.751 to 0.765 (+0.015, -0.013 to 0.049). On 195 bioRxiv preprints, 56% of the scored
+citations were read on the abstract alone (Supplementary section S1).
+
+## Other models
+
+@fig-scaling sets each model's AUC against its time or cost per citation, and Supplementary section S4 lists the
+numbers. Size matters most at the small end: d3-nano (2.2 billion parameters) scores 0.154 below d3-mini, and the two
+smallest d3 models rank citations worse than chance. From 4 to 9 billion parameters, KnowLine 4B and d3-flash are level
+with d3-mini, and GLiDE 9B scores 0.013 higher (0.001 to 0.025). Both 27-billion-parameter decision models gain
+measurably, the d3 27B 0.029 (0.016 to 0.041) and GLiDE 27B 0.023 (0.006 to 0.038). The d3 27B takes 1.1 s per citation,
+six times as long as d3-mini.
+
+The generative models scored no higher than the 27-billion-parameter decision models, at more time or cost per citation.
+Qwen3.8-27B was level with d3-mini when it reasoned at low effort, at 100 times d3-mini's time per citation, and well
+below it with its reasoning off. Sonnet 5.5 and Qwen3.8-2.4T scored between d3-mini and the d3 27B, with intervals that
+include both, at 150 to 200 times GLiDE 27B's cost per citation.
+
+## Speed
+
+d3-mini reads a citation in 0.18 s. On 98 of the 100 preprints (median 59 citations and 43 references), the median time
+from start to report was 35 s (5 to 143 s; @fig-pipeline). Extraction took a median of 0.9 s. Of the other two, one PDF
+held no citations CiteTriage could find, and on one the extraction hung and was stopped after 38 minutes. The times
+depend on the free public services that CiteTriage queries. RefVerifier reports a median of 634 s per manuscript, about
+18 times our median, on its testers' own manuscripts.
+
+# Discussion
+
+A decision model of 4.5 billion parameters gets most of the accuracy these labels can show, at 0.18 s per citation on
+one consumer graphics card. Larger models add little. The two 27-billion-parameter decision models gain about 0.025
+AUC, and two generative models reading the same input, one of them Claude Sonnet 5.5, gain no more. Models of
+different kinds and from different makers thus end at about the same AUC, 0.82 to 0.83, on this input and these labels.
+
+Generative models did no better, in line with earlier work. MiniCheck matched GPT-4 at 770 million parameters
+[@tang2024minicheck], and small classifiers fine-tuned for a narrow task beat zero-shot generative models on it
+[@bucher2024]. The comparison holds for this input only, the abstract and ten passages; whether a model reading the
+whole cited paper does better was not tested.
+
+d3-mini runs on the author's computer, where a draft stays private and scoring a citation costs nothing. On a hosted
+service, Sonnet 5.5 and Qwen3.8-2.4T cost about 35 to 50 cents for a preprint of 59 citations, and Qwen3.8-27B, on the
+same graphics card as d3-mini, took 100 times as long for the same AUC. CiteTriage checks a preprint in a median of 35
+s. RefVerifier reports a median of about ten minutes per manuscript, on other papers; its extraction and fetching work
+much as CiteTriage's do, from the same free sources, so the two differ mainly in the judge. Speed also makes studies
+across a literature practical. Isik and Guleryuzlu scored 5,615 citations from 121 engineering articles with a cloud
+model to ask whether citation quality follows journal prestige [@isik2026]; d3-mini scores that many citations in about
+a quarter of an hour, fetching not counted.
+
+CiteTriage helps the user choose which citations to check; the user decides which are wrong. Isik and Guleryuzlu make
+the same case for editors: a reviewer cannot read every cited work of a manuscript, and a score turns that task into
+checking a small flagged set [@isik2026]. A score comes without a justification: it does not say why a citation was
+flagged, and the passage shown beside it is the user's only lead. The author before submission has the cited works and
+can add them, so more of an author's citations are read with the full text than the fetching alone finds.
+
+## Limitations
+
+Part of the remaining error lies in the labels. Citation-Integrity counts errors of citation form as inaccurate. With
+them, 37% of the labelled citations are inaccurate; without them, 22%, near the rates in the accuracy studies cited in
+the Introduction. The annotators agreed only fairly, with kappa 0.18 to 0.31 between pairs of annotators, so some
+labels are disputable. A model graded against such labels disagrees with them on many citations even if it reads as
+well as a person. d3-mini is not fine-tuned on these labels, since a model fitted to them learns the annotators'
+strictness along with their judgement. In a trial on an earlier version of the pipeline, d3-mini trained on the
+labelled citations of 54 cited papers scored lower on those of 25 others (AUC -0.011, -0.019 to -0.003). Citation
+groups are the weak part for the score: a citation in a group of references scores AUC 0.75, against 0.82 for a
+citation that stands alone, because accurate citations in groups score higher. A claim made with several references is
+probably only partly supported by any one of them, and labels given per reference cannot grade a method that judges
+the group.
+
+No labelled dataset covers whole papers. Citation-Integrity labels some of the citations in each citing paper, and other
+sets pair single claims with single sources, so CiteTriage, like every checker, is graded one citation at a time,
+although it is used to decide which of a paper's citations to read first. The labels and the development are biomedical.
+The literature finds no clear difference between fields in citation accuracy [@wakeling2025], and on SciCiteVal, which
+includes machine-learning papers, the ranking carried but the cut-off did not. Method papers whose title does not name
+the method score high when read on the abstract alone, because the abstract describes the method in general and not the
+use the citing sentence makes of it.
+
+## Conclusion
+
+A decision model of 4.5 billion parameters, reading the abstract and the passages closest to each citing sentence,
+ranks a manuscript's citations about as well as much larger models do. On one consumer graphics card it checks a
+preprint in about half a minute, and the manuscript never leaves the author's computer.
+
+# Reproducibility
+
+Code and the model + line pair; the datasets are not redistributed. The repository is AGPL-3.0 (PyMuPDF). TODO: state
+the release plan.
+
+# References
+
+::: {#refs}
+:::
+
+# Figures
+
+![The pipeline and its times on 98 bioRxiv preprints, with an empty cache. Top: the four stages, with medians over the preprints. Middle: five of the preprints, at percentiles of the time from start to report. Bottom: the share of the preprints with the report written by each second. d3-mini on an AMD RX 9070 XT.](figures/pipeline_biorxiv.png){#fig-pipeline}
+
+![Where the labelled citations fall in the ranked list (0%: read first). Left: kinds of error, read with the full text, with each kind's AUC against the citations labelled accurate. Right: the 2,205 citations scored with and without the passages, by where the annotators marked the evidence. After Isik and Guleryuzlu's Figure 1 [@isik2026].](figures/score_rows.png){#fig-scores}
+
+![Each model's AUC on the labelled citations, with its 95% confidence interval, against its time per citation on the author's graphics card (left) or its cost per citation on a hosted service (right). Supplementary section S4 gives the changes against d3-mini, with paired intervals.](figures/size_speed.png){#fig-scaling}

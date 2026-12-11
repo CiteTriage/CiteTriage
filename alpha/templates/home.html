@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block body %}
+<section class="card" data-drop>
+  <h1>Check the citations of a paper</h1>
+  <p>CiteTriage lists a manuscript's citations with the ones most likely to claim more than the cited paper shows
+     first, so you know which to re-read. You decide which are wrong.</p>
+  <form method="post" action="{{ url_for('upload') }}" enctype="multipart/form-data" class="upload">
+    <label class="file">Paper (PDF or .docx, up to {{ max_mb }} MB)<input type="file" name="paper" accept=".pdf,.docx,.xml,.md,.txt" required>
+      <span class="quiet small">or drop the file anywhere here</span></label>
+    <label>Your name or a nickname <span class="quiet">(optional, so the organiser knows whose paper it is)</span>
+      <input type="text" name="nickname" maxlength="60"></label>
+    <button type="submit">Check this paper</button>
+  </form>
+  <p class="quiet small">A check takes about half a second per cited paper. The paper is kept on the organiser's
+     computer until you delete its report, and only its reference list is looked up online. Works best on biomedical
+     papers.</p>
+</section>
+
+{% if dev %}<p class="small"><a href="{{ url_for('dev_jobs') }}">Every job folder under jobs/</a> (dev copy)</p>{% endif %}
+
+{% if jobs %}
+<section class="card">
+  <h2>Your checks</h2>
+  <ul class="jobs">
+  {% for j in jobs %}
+    <li><a href="{{ url_for('job', jid=j.id) }}">{{ j.filename }}</a> <span class="quiet small">{{ j.created|when }}</span>
+      <span class="state state-{{ j.state }}">{{ {'queued': 'waiting', 'running': 'running', 'done': 'ready', 'failed': 'failed'}[j.state] }}</span></li>
+  {% endfor %}
+  </ul>
+  <p class="quiet small">Listed for this browser only. Keep a report's address to open it elsewhere.</p>
+</section>
+{% endif %}
+{% endblock %}

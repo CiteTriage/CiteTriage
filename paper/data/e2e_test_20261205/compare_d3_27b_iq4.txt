@@ -1,0 +1,7 @@
+555 citations in both (0 d3-mini only, 0 GLiDE only), 197 bad, 20 cited papers
+AUC: GLiDE 0.815, d3-mini 0.772, difference +0.043 (+0.013 to +0.072)
+read at 10% bad passed: GLiDE 67%, d3-mini 69%, difference -1.8 points (-8.520 to +3.614)
+cuts at 10% bad passed: GLiDE 0.185, d3-mini 0.349; Pearson r 0.86
+rank average with d3-mini: AUC 0.803, difference +0.031 (+0.015 to +0.048); read 65%
+  test  n  555: GLiDE 0.815, d3-mini 0.772, +0.043
+cited papers with both labels: 19, GLiDE better on 10, worse on 8

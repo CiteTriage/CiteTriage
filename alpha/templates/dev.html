@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Job folders · CiteTriage{% endblock %}
+{% block body %}
+<section class="card">
+  <h1>Job folders</h1>
+  <p class="quiet small">Every folder under jobs/ with a report, newest first, opened read-only: as a reader sees it, or in the developer view (each card's inputs and answers, the paper's timings and fetch misses). Dev copy only.</p>
+  <ul class="jobs">
+  {% for r in rows %}
+    <li><a href="{{ url_for('dev_job', rel=r.rel) }}">{{ r.rel }}</a> <span class="small">· <a href="{{ url_for('dev_debug', rel=r.rel) }}">developer view</a></span>
+      <span class="quiet small">{{ r.paper }}</span></li>
+  {% endfor %}
+  </ul>
+</section>
+{% endblock %}

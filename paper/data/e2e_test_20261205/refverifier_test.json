@@ -1,0 +1,51 @@
+{
+ "job": "jobs\\e2e_test_20261205",
+ "setups": [
+  {
+   "setup": "gpt-5.6-terra medium, retrieved",
+   "mode": "lenient",
+   "items": 90,
+   "bad": 30,
+   "read": 21,
+   "refverifier_caught": 12,
+   "ours_caught": 16
+  },
+  {
+   "setup": "gpt-5.4-nano low, retrieved",
+   "mode": "lenient",
+   "items": 90,
+   "bad": 30,
+   "read": 43,
+   "refverifier_caught": 20,
+   "ours_caught": 25
+  },
+  {
+   "setup": "gpt-5.6-terra medium, retrieved",
+   "mode": "strict",
+   "items": 90,
+   "bad": 30,
+   "read": 78,
+   "refverifier_caught": 29,
+   "ours_caught": 26
+  },
+  {
+   "setup": "gpt-5.4-mini, whole paper",
+   "mode": "strict",
+   "items": 90,
+   "bad": 30,
+   "read": 70,
+   "refverifier_caught": 29,
+   "ours_caught": 26
+  },
+  {
+   "setup": "Nemotron, whole paper",
+   "mode": "strict",
+   "items": 90,
+   "bad": 30,
+   "read": 62,
+   "refverifier_caught": 28,
+   "ours_caught": 26
+  }
+ ],
+ "auc_on_items": 0.7644444444444445
+}
