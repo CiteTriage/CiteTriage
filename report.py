@@ -37,6 +37,7 @@ NOT_CHECKED_REASON = {"ref_not_found": "reference not found", "no_abstract": "no
                       "not_a_sentence": "not a sentence (a table cell, fragment or author line)",
                       "fragment": "not a sentence by the model's reading (a table row, list item, author line or sentence half)",
                       "error": "error", "not_run": "not run in this job"}
+PDF_HELPS = ("no_abstract", "ref_not_found")  # not checked, but a PDF saved in library/ lets them be scored
 COMPACT_MAX = 10  # CHECK lines per page of the compact output, whole claim and passage, about 1.2k tokens
 OPEN_LIST_MAX = 12  # references with links at the end of the compact output
 NO_LIST = "No reference list was found in the paper text."  # the compact output and report.md say it the same way
@@ -192,8 +193,8 @@ def _score_note(config: dict) -> str:
     else the pair's bands on the labelled set; empty for jobs from before the bands."""
     cal = _calibration(config)
     if cal:
-        return ("Scores are the chance the citation is inaccurate, for a paper with as many inaccurate citations as the "
-                f"human-labelled set ({100 * cal['calibration_bad']:.0f}%).")
+        return ("Each score is the estimated probability that the citation is inaccurate, calibrated on the "
+                "human-labelled citations of the Citation-Integrity dataset.")
     bands = config.get("score_bands")
     if not bands:
         return ""
@@ -377,13 +378,14 @@ def _reading_links(job_dir: Path, input_data: dict, ref_number: int) -> list:
 
 
 def _library_hint(job_dir: Path, input_data: dict, ref_number: int) -> str:
-    """Where to save a copy the reader got by hand, for the next run to find: library/<doi>.pdf (empty without a DOI)."""
-    doi = _ref_doi(job_dir, input_data, ref_number)
+    """Where to save a copy the reader got by hand, for the next run to find: library/<name>.pdf (library_name: the DOI,
+    else a hash of the printed entry)."""
+    name = library_name(_ref_doi(job_dir, input_data, ref_number), _entry(input_data, ref_number).get("ref_text"))
     rejected = library_rejected(job_dir, ref_number)
     if rejected:
         return (f"the file saved as library/{rejected['file']} is not this paper (neither its DOI nor its title on the "
                 f"first pages), so it was not read: replace it")
-    return f"a copy you get: save as library/{library_name(doi)}.pdf" if doi else ""
+    return f"a copy you get: save as library/{name}.pdf" if name else ""
 
 
 def library_rejected(job_dir: Path, ref_number: int):
@@ -625,12 +627,12 @@ def compact(job_dir: Path, start: int = 0) -> str:
     top = "CHECK"
     if total and len(groups["NOT_CHECKED"]) == total:   # nothing scored: no ranking to read
         reason = Counter(r.get("skip_reason") for r in groups["NOT_CHECKED"]).most_common(1)[0]
-        return (f"{Path(input_data.get('source_pdf') or 'unknown').name}: {total} citations, none could be checked "
+        return (f"{_paper_name(config, input_data)}: {total} citations, none could be checked "
                 f"(all NOT CHECKED; most often {reason[0]}, {reason[1]} times)."
                 + ("" if input_data.get("refs") else f" {NO_LIST}")
                 + f"\nThe tool did not work on this paper, so there is no ranking. Stop and tell the user; do not read the "
                   f"citations as a substitute. Details: python report.py {job_dir}\n")
-    lines = [f"{Path(input_data.get('source_pdf') or 'unknown').name}: {total} citations, "
+    lines = [f"{_paper_name(config, input_data)}: {total} citations, "
              + ", ".join(f"{label[k]} {len(groups[k])}" + (f" ({sum(map(_abstract_only, groups[k]))} on the abstract only)"
                                                           if k == top and any(map(_abstract_only, groups[k])) else "")
                          for k in _shown(read_cut)),
@@ -704,10 +706,10 @@ def _also_cited(r: dict, groups: dict) -> list:
 
 def _open_refs(check: list, not_checked: list) -> list:
     """The references whose full text could change the report, as (ref, flagged on the abstract, not checked): its
-    citations in CHECK on the abstract only, and those not checked for want of an abstract (the abstract and the full
-    text both missed; a PDF lets them be scored). Most such citations first, then the highest score."""
+    citations in CHECK on the abstract only, and those not checked for want of an abstract or of the reference itself
+    (PDF_HELPS: a PDF lets them be scored). Most such citations first, then the highest score."""
     flagged = Counter(r["ref_number"] for r in check if _abstract_only(r))
-    unchecked = Counter(r["ref_number"] for r in not_checked if r.get("skip_reason") == "no_abstract")
+    unchecked = Counter(r["ref_number"] for r in not_checked if r.get("skip_reason") in PDF_HELPS)
     best = {}
     for r in check:
         best.setdefault(r["ref_number"], _value(r))   # CHECK is highest score first within each half
@@ -894,7 +896,9 @@ def agent_report(job_dir: Path, verdict: str, k: int = AGENT_K) -> str:
 
 
 def _paper_name(config: dict, input_data: dict) -> str:
-    return Path(input_data.get("source_pdf") or config.get("input_file") or "unknown").name
+    """The paper as the summaries name it: a file's name, or a DOI whole (its last part alone names nothing)."""
+    source = input_data.get("source_pdf") or config.get("input_file") or "unknown"
+    return source if re.match(r"(doi:|https?://(dx\.)?doi\.org/)?10\.\d+/", source, re.I) else Path(source).name
 
 
 def generate(job_dir: Path) -> str:

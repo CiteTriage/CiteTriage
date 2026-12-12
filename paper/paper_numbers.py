@@ -31,7 +31,8 @@ TAG, PAIR = os.environ.get("PAPER_TAG", ""), os.environ.get("PAPER_PAIR", "verdi
 SPLITS = tuple(os.environ.get("PAPER_SPLITS", "dev,train").split(","))
 P = json.load(open(ROOT / PAIR, encoding="utf-8"))
 CUT, CUT_ABS = P["read_cut"], P["read_cut_abstract"]
-out = {"job": str(JOB.relative_to(ROOT)), "splits": list(SPLITS), "pair": PAIR, "tag": TAG, "cut": CUT, "cut_abstract": CUT_ABS}
+out = {"job": JOB.name,   # the run, wherever it is read from (jobs/ or paper/data/)
+       "splits": list(SPLITS), "pair": PAIR, "tag": TAG, "cut": CUT, "cut_abstract": CUT_ABS}
 
 
 def own_cut(s, y):

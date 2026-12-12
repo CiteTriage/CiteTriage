@@ -508,7 +508,7 @@ def test_localhost_errors_redone_on_127():   # jobs from before the default URL 
 
 def test_resume_rereads_a_reference_saved_in_library_since(monkeypatch, tmp_path):
     lib = tmp_path / "library"; lib.mkdir(); job = tmp_path / "job"; (job / "refs").mkdir(parents=True); (job / "fulltext").mkdir()
-    monkeypatch.setattr(verify_citations, "library_files", lambda doi: sorted(lib.glob(doi.replace("/", "_") + ".*")))
+    monkeypatch.setattr(verify_citations, "library_files", lambda doi, ref_text=None: sorted(lib.glob(doi.replace("/", "_") + ".*")) if doi else [])
     (job / "refs" / "001.json").write_text(json.dumps({"status": "found", "doi": "10.1/a"}))
     refs = {"2": {"doi": "10.1/b"}}
     assert not verify_citations._new_in_library(1, job, refs, "unpaywall")
@@ -749,7 +749,7 @@ def test_report_shows_chances_and_sorts_the_mixed_list_by_them(tmp_path, read_cu
     results = [_scored(0, 0.7, source="abstract", evidence=[]), _scored(1, 0.6), _scored(2, 0.95)]
     job = _job(tmp_path, results)
     md = report.generate(job)
-    note = "Scores are the chance the citation is inaccurate, for a paper with as many inaccurate citations as the human-labelled set (37%)."
+    note = "Each score is the estimated probability that the citation is inaccurate, calibrated on the human-labelled citations of the Citation-Integrity dataset."
     assert note in md and "Share bad by score" not in md and "the cutoff is 96% (87% on the abstract only)" in md
     passed = md[md.index("## NO PROBLEM FOUND"):]
     assert passed.index("Citation 2 · Ref [2] · score 60%") < passed.index("Citation 1 · Ref [1] · score 51%")   # raw 0.6 < 0.7
@@ -883,3 +883,25 @@ def test_question_from_pair(monkeypatch):
     monkeypatch.setattr(verdict, "_params", {**verdict.params(), "questions": {"overstates": "Other wording?"}})
     assert verdict.question("overstates") == "Other wording?"
     assert verdict.question("methods") == verdict.NOUL["methods"]
+
+
+def test_reference_not_found_is_scored_on_a_pdf_saved_for_its_printed_entry(monkeypatch, tmp_path):
+    import fetch_full_text
+    monkeypatch.setattr(fetch_full_text, "LIBRARY", tmp_path)
+    monkeypatch.setattr(verify_citations, "library_files", fetch_full_text.library_files)
+    monkeypatch.setattr(verify_citations.verdict, "params", lambda: {})
+    job = tmp_path / "job"; (job / "fulltext").mkdir(parents=True)
+    entry = "Corman VM, Landt O. Detection of 2019 novel coronavirus (2019-nCoV) by real-time RT-PCR. Euro Surveill. 2020."
+    refs = {"21": {"doi": None, "ref_text": entry}}
+    citation = {"ref_number": 21, "claim": "The genes were amplified by the protocol of Corman and colleagues [21]."}
+    assert verify_citations.verify_citation(0, citation, job, refs, {"status": "not_found"})["skip_reason"] == "ref_not_found"
+    name = fetch_full_text.library_name(None, entry)
+    assert name.startswith("ref-") and name == fetch_full_text.library_name(None, "  " + entry.upper() + " ")   # stable
+    (tmp_path / (name + ".txt")).write_text("Detection of 2019 novel coronavirus (2019-nCoV) by real-time RT-PCR\n"
+                                            + "The genes were amplified with these primers and probes. " * 60, encoding="utf-8")
+    asked = {}
+    monkeypatch.setattr(verify_citations.verdict, "kev_ask", lambda inp, url, also=(): asked.update(inp) or {"overstates": 0.2})
+    monkeypatch.setattr(verify_citations.verdict, "score", lambda answers, how: answers["overstates"])
+    r = verify_citations.verify_citation(0, citation, job, refs, {"status": "not_found"})
+    assert not r["skipped"] and r["source"] == "full_text" and r["full_text_source"] == "library" and asked["abstract"]
+    assert fetch_full_text.library_name(None, None) is None and fetch_full_text.library_files(None, "") == []

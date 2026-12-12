@@ -58,12 +58,12 @@ def test_your_pdfs_tab_shows_before_and_now(tmp_path):
         {"citation_index": 0, "ref_number": 1, "claim": "A [1].", "verdict": "SCORED", "flag_score": 0.1, "source": "abstract+full_text",
          "skipped": False, "evidence": [], "before_library": {"flag_score": 0.9, "source": "abstract", "skipped": False, "skip_reason": None}}))
     v = server.report_view(job)
-    assert [(c["number"], c["before"], c["now"]) for c in v["rechecked"]] == [(1, "0.90 in Abstract only", "0.10 in No problem found")]
-    assert v["passed"][0]["rows"][0]["before"] == "0.90 in Abstract only"   # also in its usual tab
+    assert [(c["number"], c["before"], c["now"]) for c in v["rechecked"]] == [(1, "0.90 in Flagged: abstract only", "0.10 in Not flagged")]
+    assert v["passed"][0]["rows"][0]["before"] == "0.90 in Flagged: abstract only"   # also in its usual tab
     with server.app.test_request_context():
         page = server.render_template("job.html", m={"filename": "p.pdf", "state": "done", "runs": 1}, v=v, progress="",
                                       elapsed=0, survey="", shown=5, base="/r/x", readonly=True)
-    assert 'data-tab="yourpdfs"' in page and "Before: 0.90 in Abstract only · now: 0.10 in No problem found" in page
+    assert 'data-tab="yourpdfs"' in page and "Before: 0.90 in Flagged: abstract only · now: 0.10 in Not flagged" in page
 
 
 def test_one_card_per_sentence(tmp_path):
@@ -80,12 +80,12 @@ def test_one_card_per_sentence(tmp_path):
     v = server.report_view(job)
     # the sentence is in the tab of its highest score, with all its CHECK references; the one below the cut is named
     assert [[r["ref"] for r in s["rows"]] for s in v["full"]] == [[2, 1, 3]] and [len(s["rows"]) for s in v["abstract"]] == [1]
-    assert v["full"][0]["elsewhere"] == "[4] 0.10 in No problem found" and v["full"][0]["together"] == 3
+    assert v["full"][0]["elsewhere"] == "[4] (0.10, under Not flagged)" and v["full"][0]["together"] == 3
     with server.app.test_request_context():
         page = server.render_template("job.html", m={"filename": "p.pdf", "state": "done", "runs": 1}, v=v, progress="",
                                       elapsed=0, survey="", shown=5, base="/r/x", readonly=True)
-    assert page.count(claim) == 2   # once in Full text, once in No problem found
-    assert "3 references here, highest score first." in page
+    assert page.count(claim) == 2   # once in Full text, once in Not flagged
+    assert "Also cited in this sentence: [4] (0.10, under Not flagged)." in page
 
 
 def test_a_rejected_pdf_is_named(tmp_path):

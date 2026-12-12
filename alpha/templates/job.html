@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% block title %}{{ m.filename }} · CiteTriage{% endblock %}
+{% block toplinks %}{% if v and not v.nothing_scored %}<button type="button" class="link toplink" popovertarget="about">How to read</button>{% endif %}{% endblock %}
 {% block head %}{% if progress %}<meta http-equiv="refresh" content="5">{% endif %}{% endblock %}
 
 {# The developer view (dev copy only): a citation's inputs and answers, as label/value rows #}
@@ -8,43 +9,50 @@
   <dl>{% for k, val in rows %}<dt>{{ k }}</dt><dd>{{ val }}</dd>{% endfor %}</dl>
 </details>{% endif %}{% endmacro %}
 
-{% macro row(c, claim=true, now=false) %}
-<div class="row">
-  <div class="score {% if c.value >= 0.7 %}hi{% elif c.value >= 0.5 %}mid{% else %}lo{% endif %}" title="{% if v.bad %}Chance this citation is inaccurate{% else %}Score: higher means check this first{% endif %}">{{ c.score }}</div>
+{# The sentence a card is about, marked as coming from the reader's own paper #}
+{% macro sentencebox(claim) %}
+<div class="sentence"><p class="label">In the paper you uploaded</p><p>{{ claim }}</p></div>
+{% endmacro %}
+
+{# One cited paper of a sentence: score, title, the cited paper's abstract (filled in by the script below), notes, its
+   other citations as links, and the full-text passages in a fold #}
+{% macro row(c, now=false, anchor=true) %}
+<div class="row"{% if anchor %} id="c{{ c.number }}"{% endif %}>
+  <div class="score {% if c.value >= 0.7 %}hi{% elif c.value >= 0.5 %}mid{% else %}lo{% endif %}" tabindex="0" data-tip="{% if v.bad %}Probability the citation is inaccurate{% else %}Higher: more likely inaccurate{% endif %}">{{ c.score }}</div>
   <div class="body">
-    <p class="meta">Citation {{ c.number }} · Ref [{{ c.ref }}] <span class="ref-title">{{ c.title }}</span></p>
-    {% if claim %}<blockquote>{{ c.claim }}</blockquote>{% endif %}
-    {% if c.passage %}<p class="passage"><span class="label">Closest passage</span> {{ c.passage }}</p>{% endif %}
+    <p class="ref"><span class="quiet">[{{ c.ref }}]</span> {{ c.title }}</p>
+    {% if c.mismatch %}<p class="mismatch small">The paper found may not be the one your reference list names: {{ c.mismatch }}</p>
+    {% elif c.entry %}<p class="entry small quiet" title="{{ c.entry }}">In your reference list: {{ c.entry }}</p>{% endif %}
+    {% if c.has_abstract %}<div class="abstract" data-abstract="{{ c.ref }}"><p class="label">Abstract</p><p class="text"></p></div>
+    {% else %}<p class="quiet small">No abstract was found for the cited paper.</p>{% endif %}
     {% if c.before %}<p class="before small"><span class="badge">rechecked with your PDF</span> Before: {{ c.before }}{% if now %} · now: {{ c.now }}{% endif %}</p>{% endif %}
-    {% if c.checked_on or c.missing or c.flagged %}
+    {% if c.checked_on or c.missing or c.flagged or c.cited_with %}
     <p class="notes">
       {% if c.checked_on %}<span class="badge">{{ c.checked_on }}</span>{% endif %}
-      {% if c.missing %}<span class="badge">not in the text read: {{ c.missing|join(', ') }}</span>{% endif %}
+      {% if c.cited_with %}<span class="badge">cited together with {{ c.cited_with }} other paper{{ 's' if c.cited_with > 1 }}</span>{% endif %}
+      {% if c.missing %}<span class="badge">numbers not found in the cited paper: {{ c.missing|join(', ') }}</span>{% endif %}
       {% if c.flagged %}<span class="badge warn">reference {{ c.flagged }}</span>{% endif %}
     </p>
     {% endif %}
-    {% if c.also %}<p class="also small">Other citations of [{{ c.ref }}]: {{ c.also }}</p>{% endif %}
+    {% if c.also %}<p class="also small">[{{ c.ref }}] is also cited in {{ c.also.count }} other sentence{{ 's' if c.also.count > 1 }} of your paper:
+      {% for a in c.also.links %}<a href="#c{{ a.n }}" data-jump>{{ a.label }}</a>{{ ', ' if not loop.last }}{% endfor %}{% if c.also.more %} and {{ c.also.more }} more{% endif %}</p>{% endif %}
     {{ devrows(c.dev) }}
-    <details class="read" data-read="{{ base }}/read/{{ c.number }}">
-      <summary>What the model read</summary>
+    {% if c.full %}<details class="read" data-read="{{ base }}/read/{{ c.number }}">
+      <summary>Passages from the full text closest to this sentence</summary>
       <p class="quiet small">Loading…</p>
-    </details>
+    </details>{% endif %}
   </div>
 </div>
 {% endmacro %}
 
-{# One card per sentence: the sentence once, then each reference it cites in this tab, highest score first #}
+{# One card per sentence: the sentence once, then each paper it cites in this tab, highest score first #}
 {% macro sentence(s, i) %}
 <article class="cite"{% if i >= shown %} hidden{% endif %}>
-  {% if s.rows|length > 1 %}<blockquote>{{ s.claim }}</blockquote>{% endif %}
-  {% if s.rows|length > 1 or s.together or s.elsewhere %}
-  <p class="also small">{% if s.rows|length > 1 %}{{ s.rows|length }} references here, highest score first. {% endif %}
-    {%- if s.together %}Cited in one marker with {{ s.together }} other{{ 's' if s.together > 1 }}: it may be unclear which supports which part. {% endif %}
-    {%- if s.elsewhere %}Also cited in this sentence: {{ s.elsewhere }}{% endif %}</p>
-  {% endif %}
-  {% for c in s.rows[:3] %}{{ row(c, s.rows|length == 1) }}{% endfor %}
-  {% if s.rows|length > 3 %}<details class="more"><summary>{{ s.rows|length - 3 }} more references in this sentence</summary>
-    {% for c in s.rows[3:] %}{{ row(c, false) }}{% endfor %}</details>{% endif %}
+  {{ sentencebox(s.claim) }}
+  {% if s.elsewhere %}<p class="also small">Also cited in this sentence: {{ s.elsewhere }}.</p>{% endif %}
+  {% for c in s.rows[:3] %}{{ row(c) }}{% endfor %}
+  {% if s.rows|length > 3 %}<details class="more"><summary>{{ s.rows|length - 3 }} more papers this sentence cites</summary>
+    {% for c in s.rows[3:] %}{{ row(c) }}{% endfor %}</details>{% endif %}
 </article>
 {% endmacro %}
 
@@ -54,8 +62,8 @@
 
 {% block body %}
 <section class="head">
-  <p class="back small">{% if readonly %}<a href="{{ url_for('dev_jobs') }}">← Every job folder</a>
-    {%- if rel %} · {% if v and v.dev %}<a href="{{ url_for('dev_job', rel=rel) }}">the page as a reader sees it</a>{% else %}<a href="{{ url_for('dev_debug', rel=rel) }}">developer view</a>{% endif %}{% endif %}{% else %}<a href="{{ url_for('home') }}">← Your papers · check another paper</a>{% endif %}</p>
+  <p class="back small">{% if readonly %}<a href="{{ url_for('dev_jobs') }}">← All jobs (dev)</a>
+    {%- if rel %} · {% if v and v.dev %}<a href="{{ url_for('dev_job', rel=rel) }}">the page as a reader sees it</a>{% else %}<a href="{{ url_for('dev_debug', rel=rel) }}">developer view</a>{% endif %}{% endif %}{% else %}<a href="{{ url_for('home') }}">← Your papers</a>{% endif %}</p>
   <h1>{{ m.filename }}</h1>
   {% if m.created %}<p class="quiet small">Uploaded {{ m.created|when }}</p>{% endif %}
   {% if progress %}
@@ -92,15 +100,14 @@
   The tool does not work on this paper yet; thanks for trying it.</p>
 </section>
 {% elif v %}
-{% if v.bad %}<p class="howto small quiet">Each percentage is the chance that the citation is inaccurate, for a paper with as many inaccurate citations as our human-labelled set ({{ v.bad }}%). "No problem found" is below the cut-off, which is not a pass.</p>
-{% else %}<p class="howto small quiet">Scores run from 0 to 1, highest first. "No problem found" is below the cut-off, which is not a pass.</p>{% endif %}
 <nav class="tabs" role="tablist">
-  <button type="button" role="tab" data-tab="full" title="To check, read on the full text">Full text <span class="count" title="sentences">{{ v.full|length }}</span></button>
-  <button type="button" role="tab" data-tab="abstract" title="To check, read on the abstract only">Abstract only <span class="count" title="sentences">{{ v.abstract|length }}</span></button>
-  {% if v.passed %}<button type="button" role="tab" data-tab="passed">No problem found <span class="count">{{ v.passed|length }}</span></button>{% endif %}
-  {% if v.not_checked %}<button type="button" role="tab" data-tab="unchecked">Not checked <span class="count">{{ v.not_checked|length }}</span></button>{% endif %}
-  {% if v.open_refs %}<button type="button" role="tab" data-tab="fulltext">Full text to get <span class="count">{{ v.open_refs|length }}</span></button>{% endif %}
-  {% if v.rechecked or v.rechecked_unscored or v.rejected %}<button type="button" role="tab" data-tab="yourpdfs" title="Citations checked again with the PDFs you added">Your PDFs <span class="count">{{ v.rechecked|length + v.rechecked_unscored|length }}</span></button>{% endif %}
+  <button type="button" role="tab" data-tab="full" data-tip="Likely inaccurate. Judged on the cited paper's full text.">Flagged: full text <span class="count">{{ v.full|length }}</span></button>
+  <button type="button" role="tab" data-tab="abstract" data-tip="Likely inaccurate. No open-access full text found, so judged on the abstract.">Flagged: abstract only <span class="count">{{ v.abstract|length }}</span></button>
+  <span class="side">
+  {% if v.passed %}<button type="button" role="tab" data-tab="passed" data-tip="Scored below the threshold for flagging.">Not flagged <span class="count">{{ v.passed|length }}</span></button>{% endif %}
+  {% if v.open_refs or v.not_checked %}<button type="button" role="tab" data-tab="notfull" data-tip="Checked on the abstract only, or not checked. Add the PDFs you have to check them on the full text.">Not fully checked <span class="count">{{ v.not_full }}</span></button>{% endif %}
+  {% if v.rechecked or v.rechecked_unscored or v.rejected %}<button type="button" role="tab" data-tab="yourpdfs" data-tip="Citations checked again with the PDFs you added.">Your PDFs <span class="count">{{ v.rechecked|length + v.rechecked_unscored|length }}</span></button>{% endif %}
+  </span>
 </nav>
 
 <section class="panel" id="full" role="tabpanel">
@@ -113,51 +120,74 @@
   {{ more(v.abstract) }}
 </section>
 
-{% if v.open_refs %}
-<section class="panel" id="fulltext" role="tabpanel" hidden>
-  <p class="small quiet">Their PDFs would let the checker read the whole paper. Attach the ones you can get (or drop each on its reference), then press the button; only their citations are checked again. A PDF that is not that paper is refused.</p>
+{% if v.open_refs or v.not_checked %}
+<section class="panel" id="notfull" role="tabpanel" hidden>
+  {% if v.open_refs %}
+  <p class="lead">We could not get the full text of these papers from public sources, and for some not the abstract
+     either. Add the PDFs you have so that we can check their citations.</p>
   <form method="post" action="{{ base }}/pdfs" enctype="multipart/form-data">
     <ol class="open">
     {% for r in v.open_refs %}
-      <li{% if r.doi and not readonly %} data-drop{% endif %}><p><b>[{{ r.n }}]</b> {{ r.title }} <span class="quiet small">· {{ r.stake }} citation{{ 's' if r.stake > 1 }}</span></p>
+      <li{% if r.key and not readonly %} data-drop{% endif %}><p><b>[{{ r.n }}]</b> {{ r.title }}</p>
         {% if r.rejected %}<p class="small"><span class="badge">the PDF you added is not this paper</span></p>{% endif %}
+        {% if r.flagged %}<p class="small">Flagged on the abstract:
+          {% for a in r.flagged %}<a href="#c{{ a.n }}" data-jump>{{ a.label }}</a>{{ ', ' if not loop.last }}{% endfor %}</p>{% endif %}
+        {% for c in r.unchecked %}<p class="small unchecked" id="c{{ c.n }}"><span class="quiet">Not checked, {{ c.why }}:</span> {{ c.claim }}</p>{{ devrows(c.dev) }}{% endfor %}
         <p class="links small">{% for label, url in r.links %}<a href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ label }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</p>
-        {% if readonly %}{% elif r.doi %}<input type="file" name="ref_{{ r.n }}" accept="application/pdf,.pdf" aria-label="PDF for reference {{ r.n }}">
-        {% else %}<p class="quiet small">No DOI found for this reference, so a PDF cannot be matched to it.</p>{% endif %}</li>
+        {% if readonly %}{% elif r.key %}<input type="file" name="ref_{{ r.n }}" accept="application/pdf,.pdf" aria-label="PDF for reference {{ r.n }}">
+        {% endif %}</li>
     {% endfor %}
     </ol>
     {% if not readonly %}<button type="submit" {% if progress %}disabled{% endif %}>Check again with these PDFs</button>{% endif %}
   </form>
+  {% endif %}
+  {% if v.not_checked %}
+  <h3>Not checked, and a PDF would not help</h3>
+  <p class="small quiet">A table row or other text that is not a sentence, a citation of a method or data source, or a web
+     page.</p>
+  <ul class="plain">{% for s in v.not_checked %}
+    <li>{% for c in s.rows %}<p class="meta" id="c{{ c.number }}">[{{ c.ref }}] <span class="ref-title">{{ c.title }}</span> · <i>{{ c.reason }}</i></p>{% endfor %}
+      <p>{{ s.claim }}</p>{% for c in s.rows %}{{ devrows(c.dev) }}{% endfor %}</li>{% endfor %}</ul>
+  {% endif %}
 </section>
 {% endif %}
 
 {% if v.rechecked or v.rechecked_unscored or v.rejected %}
 <section class="panel" id="yourpdfs" role="tabpanel" hidden>
-  {% for r in v.rejected %}<p class="card failed small">The PDF you added for <b>[{{ r.n }}]</b> {{ r.title }} is not this paper: neither its DOI nor its title is on its first pages, so it was not read. Add the right one in Full text to get.</p>{% endfor %}
+  {% for r in v.rejected %}<p class="card failed small">The PDF you added for <b>[{{ r.n }}]</b> {{ r.title }} is not this paper: neither its DOI nor its title is on its first pages, so it was not read. Add the right one under Not fully checked.</p>{% endfor %}
   <p class="small quiet">The citations of the references you added a PDF for, checked again on it: what they scored before and where they are now. They are also in their usual tab.</p>
-  {% for c in v.rechecked %}<article class="cite">{{ row(c, true, true) }}</article>{% endfor %}
+  {% for c in v.rechecked %}<article class="cite">{{ sentencebox(c.claim) }}{{ row(c, now=true, anchor=false) }}</article>{% endfor %}
   {% if v.rechecked_unscored %}<ul class="plain">{% for c in v.rechecked_unscored %}
-    <li><p class="meta">Citation {{ c.number }} · Ref [{{ c.ref }}] <span class="ref-title">{{ c.title }}</span></p>
+    <li><p class="meta">[{{ c.ref }}] <span class="ref-title">{{ c.title }}</span></p>
       <p class="before small"><span class="badge">rechecked with your PDF</span> Before: {{ c.before }} · now: {{ c.now }}</p>
       <p>{{ c.claim }}</p></li>{% endfor %}</ul>{% endif %}
 </section>
 {% endif %}
-
-{% if v.not_checked %}
-<section class="panel" id="unchecked" role="tabpanel" hidden>
-  <ul class="plain">{% for s in v.not_checked %}
-    <li>{% for c in s.rows %}<p class="meta">Citation {{ c.number }} · Ref [{{ c.ref }}] <span class="ref-title">{{ c.title }}</span> · <i>{{ c.reason }}</i></p>{% endfor %}
-      <p>{{ s.claim }}</p>{% for c in s.rows %}{{ devrows(c.dev) }}{% endfor %}</li>{% endfor %}</ul>
-</section>
-{% endif %}
-
 {% if v.passed %}
 <section class="panel" id="passed" role="tabpanel" hidden>
-  <p class="small quiet">Scored below the cut, highest score first. No flag was raised, which does not make a citation right: some bad ones are here.</p>
+  <p class="small quiet">Below the threshold for flagging, highest first.</p>
   {% for c in v.passed %}{{ sentence(c, loop.index0) }}{% endfor %}
   {{ more(v.passed) }}
 </section>
 {% endif %}
+{% endif %}
+
+{% if v and not v.nothing_scored %}
+<div id="about" popover class="about">
+  <h2>How to read the report</h2>
+  <p>Each percentage is the estimated probability that the citation is inaccurate, calibrated on citations labelled by
+     life sciences students in the Citation-Integrity dataset.</p>
+  <p>A high score can be caused by various reasons:</p>
+  <ul>
+    <li>It is unclear what statement the citation is trying to support, typical for sentences citing multiple papers.</li>
+    <li>The cited paper is about something else.</li>
+    <li>The cited paper supports only part of the sentence.</li>
+    <li>The cited paper says the opposite.</li>
+    <li>A number or details differ.</li>
+    <li>The citation is referring to something in the full text of the cited paper, and only the abstract was read.</li>
+  </ul>
+  <button type="button" class="link" popovertarget="about" popovertargetaction="hide">Close</button>
+</div>
 {% endif %}
 
 <footer class="actions">
@@ -169,6 +199,7 @@
   {% endif %}
 </footer>
 
+<script type="application/json" id="abstracts">{{ (v.abstracts if v and v.abstracts else {})|tojson }}</script>
 <script>
 (function () {
   var tabs = document.querySelectorAll('[data-tab]');
@@ -193,16 +224,39 @@
       d.dataset.loaded = '1';
       fetch(d.dataset.read).then(function (r) { return r.json(); }).then(function (x) {
         d.querySelector('p.quiet').remove();
-        if (x.context) { d.appendChild(el('h4', 'The sentence before, read with the claim')); d.appendChild(el('p', x.context)); }
-        if (x.entry) { d.appendChild(el('h4', 'Reference entry')); d.appendChild(el('p', x.entry)); }
-        if (x.abstract) { d.appendChild(el('h4', 'Abstract')); d.appendChild(el('p', x.abstract)); }
-        if (x.passages.length) {
-          d.appendChild(el('h4', 'Full-text passages closest to the claim'));
-          var ul = document.createElement('ul');
-          x.passages.forEach(function (p) { ul.appendChild(el('li', p)); });
-          d.appendChild(ul);
-        }
+        var ul = document.createElement('ul');
+        x.passages.forEach(function (p) { ul.appendChild(el('li', p)); });
+        d.appendChild(ul);
+        if (x.context) { d.appendChild(el('h4', 'The sentence before, also read')); d.appendChild(el('p', x.context)); }
       }).catch(function () { d.querySelector('p.quiet').textContent = 'Could not load it; reload the page.'; delete d.dataset.loaded; });
+    });
+  });
+  // The cited papers' abstracts, sent once each, three lines shown until opened
+  var abstracts = JSON.parse(document.getElementById('abstracts').textContent);
+  document.querySelectorAll('[data-abstract]').forEach(function (a) {
+    var text = abstracts[a.dataset.abstract] || '';
+    a.querySelector('.text').textContent = text;
+    if (text.length > 300) {
+      var b = el('button', 'Show all');
+      b.type = 'button'; b.className = 'link';
+      b.addEventListener('click', function () { b.textContent = a.classList.toggle('open') ? 'Show less' : 'Show all'; });
+      a.appendChild(b);
+    }
+  });
+  // A link to another citation's card: open its tab, show the card, scroll to it
+  document.querySelectorAll('[data-jump]').forEach(function (l) {
+    l.addEventListener('click', function (e) {
+      var t = document.getElementById(l.getAttribute('href').slice(1));
+      if (!t) return;
+      e.preventDefault();
+      show(t.closest('[role=tabpanel]').id, true);
+      var card = t.closest('.cite');
+      if (card) card.hidden = false;
+      var fold = t.closest('details');
+      if (fold) fold.open = true;
+      (card || t).scrollIntoView({ behavior: 'smooth', block: 'start' });   // the card's top: its sentence in view
+      t.classList.add('flash-target');
+      setTimeout(function () { t.classList.remove('flash-target'); }, 1600);
     });
   });
   document.querySelectorAll('[data-more]').forEach(function (b) {

@@ -5,8 +5,9 @@ Authors have their paper as .docx: no line or page breaks to undo, and a citatio
 EndNote) name the reference behind each citation. Read with the standard library: pandoc and mammoth read the fields
 but drop the printed bibliography, and the printed entry is what the decision model is shown.
 
-- With citation-manager fields: each citation becomes [n], numbered by first citation whatever the style (author-year
-  papers come out numbered, as from JATS), and each reference is its printed bibliography entry, or one written from
+- With citation-manager fields: each citation becomes [n], numbered by first citation (author-year papers come out
+  numbered, as from JATS), or by the printed number when the bibliography is numbered (numbers typed beside the fields
+  then point at the right entry), and each reference is its printed bibliography entry, or one written from
   the field's record when the bibliography is not there, ending in the record's DOI link.
 - Without: Markdown (headings, list numbers, superscript markers as [n], endnotes as the reference list) onto the
   Markdown path, as a PDF's text.
@@ -532,10 +533,18 @@ def _with_fields(reader: _Reader) -> ExtractedPaper:
             if isinstance(p, list):
                 for item in p:
                     records.setdefault(item["_key"], item)
-    printed = [re.match(r"\s*\[?(\d{1,4})[\].)]?\s+(.*)", t) or (None, t) for t in
+    printed = [(m[1], m[2]) if (m := re.match(r"\s*\[?(\d{1,4})[\].)]?\s+(.*)", t)) else (None, t) for t in
                (_text(p, {}) for p in reader.paras if p["bib"]) if t and not _BIB_HEADING.fullmatch(t)]
-    entries = [m[2] if m[0] else m[1] for m in printed]
-    numbered = {int(m[1]): i for i, m in enumerate(printed) if m[0]}   # a numbered style prints in first-citation order
+    if any(n for n, _ in printed):   # numbered: a paragraph without a number continues the entry before ("(Finnish" / "version)")
+        joined = []
+        for n, e in printed:
+            if n is None and joined:
+                joined[-1] = (joined[-1][0], joined[-1][1] + " " + e)
+            else:
+                joined.append((n, e))
+        printed = joined
+    entries = [e for _, e in printed]
+    numbered = {int(n): i for i, (n, _) in enumerate(printed) if n}   # a numbered style prints in first-citation order
     if not numbered:   # a paragraph with neither an author nor a year goes on the entry before ("Equation Modeling, 4(3)")
         joined = []
         for e in entries:
@@ -547,6 +556,7 @@ def _with_fields(reader: _Reader) -> ExtractedPaper:
     keys = [_author_year_key(e) for e in entries]
     unused = list(range(len(entries)))
     works, alias, text_of = {}, {}, {}            # work key -> record, record key -> work key, work -> (entry, DOI)
+    entry_of = {}                                 # work key -> index of its printed entry
     for key, item in records.items():             # first-citation order
         doi = _doi(item)
         title = _words(item.get("title") or "").split()
@@ -561,13 +571,14 @@ def _with_fields(reader: _Reader) -> ExtractedPaper:
             continue
         works[key], alias[key] = item, key
         n = len(works)
-        if hit is None and numbered.get(n) in unused:
-            hit = numbered[n]
         if hit is None and surname.strip():   # the one entry left with the first author's surname and the year
             fits = [i for i in unused if keys[i] and keys[i].surname == surname and keys[i].year == _year(item)]
             hit = fits[0] if len(fits) == 1 else None
+        if hit is None and numbered.get(n) in unused:   # by position last: a draft's list need not be in field order
+            hit = numbered[n]
         if hit is not None:
             unused.remove(hit)
+            entry_of[key] = hit
         text_of[key] = (entries[hit] if hit is not None else _composed_entry(item), doi)
     # Entries no field names stay in the list: cited by typed text (below) or by nothing
     units = list(works) + [f"printed:{i}" for i in unused]
@@ -579,10 +590,17 @@ def _with_fields(reader: _Reader) -> ExtractedPaper:
     texts = [_typed_citations(_text(p, token_of), index, tokens) if index and not p["bib"] else _text(p, token_of)
              for p in reader.paras]
     numbers = {}                                  # token -> number, by first citation; entries nothing cites last
-    for t in re.findall(_TOKENS, "".join(texts)) + tokens:
-        numbers.setdefault(t, len(numbers) + 1)
+    if numbered:   # a numbered list keeps its printed numbers: citations typed as numbers beside the fields ("(9, 10)")
+        printed_n = {i: int(n) for i, (n, _) in enumerate(printed) if n}   # name them; first citation is not that order
+        for u, t in zip(units, tokens):                                      # when the typed ones come first (a draft)
+            i = int(u.split(":")[1]) if u.startswith("printed:") else entry_of.get(u)
+            if i in printed_n:
+                numbers[t] = printed_n[i]
+    for t in re.findall(_TOKENS, "".join(texts)) + tokens:   # records with no printed entry: after the list
+        if t not in numbers:
+            numbers[t] = max(numbers.values(), default=0) + 1
     refs = []
-    for t, n in numbers.items():
+    for t, n in sorted(numbers.items(), key=lambda x: x[1]):
         entry, doi = text_of[units[ord(t) - _TOKEN]]
         line = _link_dois(f"{n}. {entry}")
         if doi and "doi.org/" not in line:

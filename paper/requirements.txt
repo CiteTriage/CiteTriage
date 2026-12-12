@@ -1,1 +1,1 @@
-matplotlib
+matplotlib==3.11.2   # the version the figures were drawn with: byte-identical output

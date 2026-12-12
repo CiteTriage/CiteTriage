@@ -33,8 +33,13 @@ KEV_MODEL = str(Path(__file__).parent / "llms" / "screen" / "d3mini" / "vllm-d3-
 READOUT_MODEL = str(Path(__file__).parent / "llms" / "screen" / "d3nano" / "vllm-d3-nano-Q8_0.gguf")  # verdict_readout.json is fitted on its vectors
 # Pinned to the revisions whose files the cuts were fitted on (CLAUDE.md "Files in llms/"): main now serves re-uploads
 # with one more header key and other hashes.
-DOWNLOADS = {"vllm-d3-mini-Q4_K_M.gguf": ("3.7 GB", "https://huggingface.co/ggml-org/vllm-d3-mini-GGUF/resolve/e7230e2309c186c80182fbeed6fef70680b20c64/vllm-d3-mini-Q4_K_M.gguf"),
-             "vllm-d3-nano-Q8_0.gguf": ("2.6 GB", "https://huggingface.co/ggml-org/vllm-d3-nano-GGUF/resolve/50dea2057df10c4b393559a155ab3bf0bc7532c6/vllm-d3-nano-Q8_0.gguf")}
+# The model files the cuts were fitted on: size, the download pinned to a revision, and the file's SHA-256, which
+# model_server checks before it starts a server on a file of that name (the repositories' main branches now hold
+# re-converted files with other hashes)
+DOWNLOADS = {"vllm-d3-mini-Q4_K_M.gguf": ("3.7 GB", "https://huggingface.co/ggml-org/vllm-d3-mini-GGUF/resolve/e7230e2309c186c80182fbeed6fef70680b20c64/vllm-d3-mini-Q4_K_M.gguf",
+                                          "ab3d4378c268f7f3238a63607af40c0cb516e4482278b01c2f48e9d0698ce522"),
+             "vllm-d3-nano-Q8_0.gguf": ("2.6 GB", "https://huggingface.co/ggml-org/vllm-d3-nano-GGUF/resolve/50dea2057df10c4b393559a155ab3bf0bc7532c6/vllm-d3-nano-Q8_0.gguf",
+                                        "4867d306fd22aec8c5ebd1851b7f1074f480702655e8000ceedf0c47c6a6f337")}
 KEV_SERVER_ARGS = ("--parallel", "4", "-c", "32768", "-b", "8192", "-ub", "8192")  # bidirectional: -ub >= input tokens
 READOUT_SERVER_ARGS = ("--embedding", "--pooling", "last")  # /embeddings gives the hidden state; /v1/systemone still works
 SCORERS = ("stock", "readout")

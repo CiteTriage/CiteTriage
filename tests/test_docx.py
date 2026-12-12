@@ -217,6 +217,30 @@ class TestWithFields:
         assert found == [(1, "Statins lower LDL cholesterol in older adults.[1]")] and len(refs) == 1
         assert refs[1].doi == "10.1000/smith.2019"
 
+    def test_numbered_list_keeps_its_printed_numbers(self, tmp_path):
+        # A draft (alpha upload, 2026-12-11): the Introduction's citations typed as numbers ("(1)"), EndNote fields only
+        # from Methods on. Numbered by first field citation, Smith became [1] and the typed "(1)" pointed at him; and an
+        # entry wrapped onto a second paragraph ("(Finnish" / "version)") was read as an entry of its own.
+        rec = ("<EndNote><Cite><Author>Smith</Author><Year>2019</Year><RecNum>12</RecNum><record><rec-number>12</rec-number>"
+               '<foreign-keys><key app="EN" db-id="x9">12</key></foreign-keys>'
+               "<contributors><authors><author>Smith, Jane</author></authors></contributors>"
+               "<titles><title>Statins lower LDL cholesterol in older adults</title></titles>"
+               "<dates><year>2019</year></dates></record></Cite></EndNote>")
+        cite = ('<w:r><w:fldChar w:fldCharType="begin"/></w:r>'
+                f'<w:r><w:instrText xml:space="preserve"> ADDIN EN.CITE {escape(rec)}</w:instrText></w:r>'
+                '<w:r><w:fldChar w:fldCharType="separate"/></w:r>' + r("(2)") + '<w:r><w:fldChar w:fldCharType="end"/></w:r>')
+        reflist = ('<w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText> ADDIN EN.REFLIST </w:instrText></w:r>'
+                   '<w:r><w:fldChar w:fldCharType="separate"/></w:r>')
+        body = (p(r("Exercise lowers blood pressure in adults with hypertension (1)."))
+                + p(r("Statins lower LDL cholesterol in older adults "), cite, r("."))
+                + p(reflist, r("1.\tJones AB. Exercise and blood pressure: a randomised trial. BMJ 2020."))
+                + p(r("2.\tSmith J. Statins lower LDL cholesterol in older adults (Finnish"))
+                + p(r("version). Heart 2019;3:1-9."), '<w:r><w:fldChar w:fldCharType="end"/></w:r>'))
+        found, refs = cites(extract_paper(docx(tmp_path / "a.docx", body)))
+        assert sorted(n for n, _ in found) == [1, 2] and len(refs) == 2
+        assert dict(found)[1].startswith("Exercise") and dict(found)[2].startswith("Statins")
+        assert refs[1].ref_text.startswith("Jones AB.") and refs[2].ref_text.endswith("(Finnish version). Heart 2019;3:1-9.")
+
     def test_a_few_fields_rest_typed_read_plain(self, tmp_path):
         # One citation inserted with Mendeley, the rest and the list typed: the plain read keeps them all
         instr = " ADDIN CSL_CITATION " + json.dumps({"citationItems": [

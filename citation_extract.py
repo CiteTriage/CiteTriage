@@ -771,8 +771,8 @@ def extract_to_json(target: str, out_path: str = "out_citations.json") -> dict:
     print(f"Extracting text from: {target}")
     t0 = time.time()
     paper = extract_paper(target)
-    print(f"  pdf→text:  {time.time()-t0:.1f}s")
-    print(f"Pages: {paper.page_count} | Body: {len(paper.body)} chars | "
+    print(f"  paper→text:  {time.time()-t0:.1f}s")   # for a PMCID, DOI or URL, the download too
+    print((f"Pages: {paper.page_count} | " if paper.page_count else "") + f"Body: {len(paper.body)} chars | "
           f"References found: {bool(paper.references_raw)}")
 
     t0 = time.time()

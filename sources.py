@@ -599,6 +599,13 @@ def pmc_fulltext_xml(pmcid: str) -> Optional[str]:
     Europe PMC's fullTextXML is not asked after a miss (Mikko, 2026-11-26): over 263 traced jobs it gave 2 texts in
     1,814 calls, 882 of them timeouts; in the 30 cold bioRxiv runs of 2026-11-26, 119 timeouts of 15 s, 9 answers 500,
     no text, and the wait of the last reference fetched in 14 of the 30."""
+    xml = pmc_jats(pmcid)
+    return _jats_text(xml) if xml else None
+
+
+def pmc_jats(pmcid: str) -> Optional[str]:
+    """The JATS XML of the latest version of a PMC article in PMC's open-data bucket; None if it does not hold it or
+    does not answer."""
     try:
         listing = requests.get(PMC_BUCKET, params={"list-type": "2", "prefix": pmcid + ".", "max-keys": "200"}, timeout=15)
         listing.raise_for_status()
@@ -608,7 +615,7 @@ def pmc_fulltext_xml(pmcid: str) -> Optional[str]:
         key = max(keys, key=lambda k: int(k.split("/")[0].split(".")[1]))
         resp = requests.get(f"{PMC_BUCKET}/{key}", timeout=30)
         resp.raise_for_status()
-        return _jats_text(resp.text)
+        return resp.text
     except Exception:
         return None
 

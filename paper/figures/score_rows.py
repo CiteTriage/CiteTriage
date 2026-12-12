@@ -19,6 +19,7 @@ import sys
 from pathlib import Path
 
 import matplotlib.pyplot as plt
+plt.rcParams["svg.hashsalt"] = "citetriage"   # SVG ids and no date: the same file every run
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -124,7 +125,7 @@ fig.legend(h, ["Labelled accurate", "Labelled inaccurate"], loc="upper center", 
            fontsize=8.5, bbox_to_anchor=(0.5, 1.03))
 fig.text(0.5, -0.04, "Box: the middle half of a group's places in the list; tick: the median; line: 10th to 90th percentile.",
          ha="center", fontsize=8, color=MUTED)
-fig.savefig(OUT / "score_rows.png", dpi=220, bbox_inches="tight"); fig.savefig(OUT / "score_rows.svg", bbox_inches="tight")
+fig.savefig(OUT / "score_rows.png", dpi=220, bbox_inches="tight"); fig.savefig(OUT / "score_rows.svg", bbox_inches="tight", metadata={"Date": None})
 with open(OUT / "score_rows_data.csv", "w", newline="", encoding="utf-8") as f:
     w = csv.DictWriter(f, fieldnames=list(out[0])); w.writeheader(); w.writerows(out)
 print("cut places: full text (2,225)", round(cut1, 3), "| full text (2,205)", round(cut_f, 3), "| abstract only", round(cut_a, 3))

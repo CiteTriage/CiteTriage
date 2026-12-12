@@ -223,6 +223,13 @@ def _link_label(label: str, url: str) -> str:
     return {"search": "Scholar search", "DOI, free to read": "DOI (free to read)"}.get(label, label)
 
 
+def _shown_entry(text: str) -> str:
+    """A reference entry as the page shows it: Markdown links as their text (URLs may hold "(23)"), emphasis marks out."""
+    text = re.sub(r"\[([^\[\]]*)\]\((?:https?:|doi:)\S*?\)(?=[\s.,;]|$)", r"\1", text)
+    text = re.sub(r"\]\(https?:\S*?\)(?=[\s.,;]|$)|\]\(https?:\S*$", "", text)   # also one cut off at 150 characters
+    return " ".join(re.sub(r"\*+|(?<!\w)_|_(?!\w)", "", text).split())
+
+
 def report_view(job_dir: Path, dev: bool = False) -> dict:
     """Everything the report page shows, from the job's files, through report.py's own grouping and cuts. dev (the dev
     copy's developer view): each citation's inputs and answers, and the paper's timings and fetch misses."""
@@ -232,9 +239,22 @@ def report_view(job_dir: Path, dev: bool = False) -> dict:
     titles, records = {}, {}
     notices = {n: what for n, _, what in report.flagged_refs(job_dir, input_data)}   # retracted, correction notice
 
+    def printed(n):
+        """The reference as the paper's list prints it, for the line under the found title (entry), or for a warning
+        when the entry does not hold most of the found title's words: the paper found may not be the one listed
+        (mismatch). Neither when nothing was found: the title shown is then the entry itself."""
+        entry = report._entry(input_data, n)
+        text = _shown_entry(entry.get("ref_text") or "")
+        found = report._fetched(job_dir, n).get("title") or ""
+        found = "" if found.strip("[]. ").lower() == "not available" else found   # PubMed's placeholder title
+        words = set(re.findall(r"[a-z]{3,}", found.lower()))
+        letters = re.sub(r"[^a-z]", "", text.lower())   # words run together or split ("crossfire", "Cross Fire") still match
+        same = not words or sum(w in letters for w in words) >= 0.8 * len(words)
+        return {"entry": text if found and same else "", "mismatch": text if found and text and not same else ""}
+
     def title(n):
         if n not in titles:
-            titles[n] = report._ref_name(job_dir, input_data, n)
+            titles[n] = _shown_entry(report._ref_name(job_dir, input_data, n))
         return titles[n]
 
     # Above the cut, highest score first, in two lists (full text, abstract only); below it, NO PROBLEM FOUND
@@ -243,13 +263,13 @@ def report_view(job_dir: Path, dev: bool = False) -> dict:
         by_ref[r["ref_number"]].append(r)
 
     def also(r):
-        """The paper's other citations of the same reference: a reader with it open checks them too."""
+        """The paper's other citations of the same reference (one per sentence), highest score first, each a link to its
+        card: a reader with the paper open checks them too. ALSO_MAX scored ones by name, then a count."""
         others = [x for x in by_ref[r["ref_number"]] if x is not r]
         rated = [x for x in others if x.get("flag_score") is not None and not x.get("skipped")]
-        parts = [f"{x['citation_index'] + 1} ({report._score_of(x)})" for x in rated[:ALSO_MAX]]
-        parts += [f"{len(rated) - ALSO_MAX} more"] if len(rated) > ALSO_MAX else []
-        unchecked = [str(x["citation_index"] + 1) for x in others if x not in rated]
-        return " · ".join(parts + ([f"not checked {', '.join(unchecked)}"] if unchecked else []))
+        links = [{"n": x["citation_index"] + 1, "label": report._score_of(x)} for x in rated[:ALSO_MAX]]
+        links += [{"n": x["citation_index"] + 1, "label": "not checked"} for x in others if x not in rated]
+        return {"count": len(others), "links": links, "more": max(0, len(rated) - ALSO_MAX)} if others else None
 
     def where(x):
         """The tab a result sits in, as the page names them."""
@@ -257,8 +277,17 @@ def report_view(job_dir: Path, dev: bool = False) -> dict:
         if k == "NOT_CHECKED":
             reason = (x.get("skip_reason") or "not scored").split(":")[0]
             return f"Not checked ({report.NOT_CHECKED_REASON.get(reason, reason)})"
-        tab = "No problem found" if k == "NO_PROBLEM" else "Abstract only" if report._abstract_only(x) else "Full text"
+        tab = "Not flagged" if k == "NO_PROBLEM" else "Flagged: abstract only" if report._abstract_only(x) else "Flagged: full text"
         return f"{report._score_of(x)} in {tab}"
+
+    def beside(x):
+        """Another reference of the sentence, as the card names it: '[5] (12%, under Not flagged)'."""
+        k = report._outcome(x, config.get("read_cut"), config.get("read_cut_abstract"))
+        if k == "NOT_CHECKED":
+            reason = (x.get("skip_reason") or "not scored").split(":")[0]
+            return f"[{x['ref_number']}] (not checked: {report.NOT_CHECKED_REASON.get(reason, reason)})"
+        tab = "Not flagged" if k == "NO_PROBLEM" else "Flagged: abstract only" if report._abstract_only(x) else "Flagged: full text"
+        return f"[{x['ref_number']}] ({report._score_of(x)}, under {tab})"
 
     def item(r, first):
         evidence = r.get("evidence") or []
@@ -269,9 +298,20 @@ def report_view(job_dir: Path, dev: bool = False) -> dict:
                 "cited_with": r.get("cited_with") or 0,
                 "missing": r["missing_numbers"] if report._figure_missing(r) else [],
                 "flagged": notices.get(r["ref_number"], ""),
-                "also": also(r) if first else "",
+                "also": also(r) if first else None,
+                "has_abstract": has_abstract(r["ref_number"]), **printed(r["ref_number"]),
+                "full": bool(r.get("retrieved") or r.get("evidence")) and not report._abstract_only(r),
                 "before": where(r["before_library"]) if r.get("before_library") else "", "now": where(r),
                 "dev": _dev_citation(job_dir, input_data, r, records) if dev else None}
+
+    abstracts = {}   # the cited papers' abstracts, once each, filled into the cards by the page's script
+
+    def has_abstract(n):
+        if n not in abstracts:
+            ref = report._fetched(job_dir, n)
+            text = ref.get("abstract") if ref.get("content_type") != "webpage" else None
+            abstracts[n] = " ".join(text.split()) if text else None
+        return bool(abstracts[n])
 
     sentence_of = defaultdict(list)   # every citation of a sentence, whatever its tab
     for r in results:
@@ -291,15 +331,28 @@ def report_view(job_dir: Path, dev: bool = False) -> dict:
             elsewhere = [x for x in sorted(sentence_of[claim], key=lambda x: -report._value(x) if x.get("flag_score") is not None else 9) if id(x) not in here]
             out.append({"claim": claim, "rows": rows, "value": rows[0]["value"],
                         "together": max(r["cited_with"] for r in rows),
-                        "elsewhere": " · ".join(f"[{x['ref_number']}] {where(x)}" for x in elsewhere)})
+                        "elsewhere": ", ".join(beside(x) for x in elsewhere)})
         return out
 
     check = report._check_sentences(groups["CHECK"])
     calibration = report._calibration(config)
+    def reason(r):
+        return report.NOT_CHECKED_REASON.get((r.get("skip_reason") or "not scored").split(":")[0], r.get("skip_reason") or "not scored")
+
+    # Not fully checked: the references whose PDF would change the report (report._open_refs), each with its citations
+    # flagged on the abstract (links to their cards) and its sentences not checked for want of an abstract; then the
+    # citations not checked for reasons a PDF does not fix (not found, not a sentence, a methods citation)
     open_refs = []
     for n, flagged, unchecked in report._open_refs(groups["CHECK"], groups["NOT_CHECKED"]):
-        open_refs.append({"n": n, "title": title(n), "stake": flagged + unchecked,
-                          "links": [(_link_label(label, url), url) for label, url in report._reading_links(job_dir, input_data, n)], "doi": report._ref_doi(job_dir, input_data, n),
+        mine = by_ref[n]
+        open_refs.append({"n": n, "title": title(n), "what": report._open_what(flagged, unchecked),
+                          "flagged": [{"n": x["citation_index"] + 1, "label": report._score_of(x)} for x in mine
+                                      if x in groups["CHECK"] and report._abstract_only(x)],
+                          "unchecked": [{"n": x["citation_index"] + 1, "claim": " ".join(x.get("claim", "").split()),
+                                         "why": "not found" if x.get("skip_reason") == "ref_not_found" else "no abstract",
+                                         "dev": _dev_citation(job_dir, input_data, x, records) if dev else None}
+                                        for x in mine if x.get("skip_reason") in report.PDF_HELPS],
+                          "links": [(_link_label(label, url), url) for label, url in report._reading_links(job_dir, input_data, n)], "key": library_name(report._ref_doi(job_dir, input_data, n), report._entry(input_data, n).get("ref_text")),
                           "rejected": bool(report.library_rejected(job_dir, n))})
     return {
         "total": total,
@@ -310,10 +363,12 @@ def report_view(job_dir: Path, dev: bool = False) -> dict:
         "passed": listed(report._by_sentence(groups["NO_PROBLEM"])),
         "not_checked": [{"claim": " ".join(s[0].get("claim", "").split()),
                          "rows": [{"number": r["citation_index"] + 1, "ref": r["ref_number"], "title": title(r["ref_number"]),
-                                   "reason": report.NOT_CHECKED_REASON.get((r.get("skip_reason") or "not scored").split(":")[0],
-                                                                           r.get("skip_reason") or "not scored"),
-                                   "dev": _dev_citation(job_dir, input_data, r, records) if dev else None} for r in s]}
-                        for s in report._by_sentence(groups["NOT_CHECKED"])],
+                                   "reason": reason(r), "dev": _dev_citation(job_dir, input_data, r, records) if dev else None}
+                                  for r in s if r.get("skip_reason") not in report.PDF_HELPS]}
+                        for s in report._by_sentence(groups["NOT_CHECKED"])
+                        if any(r.get("skip_reason") not in report.PDF_HELPS for r in s)],
+        # the tab's count: citations flagged on the abstract only, and every citation not checked
+        "not_full": sum(map(report._abstract_only, groups["CHECK"])) + len(groups["NOT_CHECKED"]),
         "open_refs": open_refs,
         "rejected": [{"n": int(n), "title": title(int(n))} for n in input_data.get("refs", {})
                      if report.library_rejected(job_dir, int(n))],
@@ -323,6 +378,7 @@ def report_view(job_dir: Path, dev: bool = False) -> dict:
                                for r in report._rechecked(groups["NOT_CHECKED"])],
         "nothing_scored": bool(total) and len(groups["NOT_CHECKED"]) == total, "has_refs": bool(input_data.get("refs")),
         "dev": _dev_paper(job_dir, input_data, results, title, records) if dev else None,
+        "abstracts": {str(k): a for k, a in abstracts.items() if a},
     }
 
 
@@ -539,7 +595,8 @@ def add_pdfs(jid):
     for key, f in request.files.items():
         n = int(key.removeprefix("ref_")) if key.startswith("ref_") and key[4:].isdigit() else None
         doi = report._ref_doi(job_dir, input_data, n) if n else None
-        if not f or not f.filename or not doi:
+        name = library_name(doi, report._entry(input_data, n).get("ref_text")) if n else None   # no DOI: the printed entry
+        if not f or not f.filename or not name:
             continue
         if not _is_pdf(f):
             bad.append(f.filename)
@@ -550,7 +607,7 @@ def add_pdfs(jid):
             log.info("reference PDF %s for [%d] refused: %s", jid, n, why)
             continue
         (WORK / jid / "library").mkdir(exist_ok=True)
-        f.save(WORK / jid / "library" / f"{library_name(doi)}.pdf")
+        f.save(WORK / jid / "library" / f"{name}.pdf")
         saved += 1
     for msg in refused:
         flash(msg)
@@ -558,7 +615,7 @@ def add_pdfs(jid):
         flash("Not PDFs, left out: " + ", ".join(bad))
     if not saved:
         flash("No PDFs added.")
-        return redirect(url_for("job", jid=jid) + "#fulltext")
+        return redirect(url_for("job", jid=jid) + "#notfull")
     m["kind"] = "rerun"
     _enqueue(m)
     log.info("reference PDFs %s: %d added", jid, saved)
@@ -676,9 +733,11 @@ def main():
     port 8001 (CITECHECK_PORT), no password, uploads in jobs/alpha_dev, alpha/server_dev.log; /dev lists every job
     folder under jobs/ and opens it read-only, as a reader sees it or in the developer view (/dev/debug/...). Stop it with `curl -X POST http://127.0.0.1:8001/dev/quit`."""
     global PASSWORD, DEV, WORK, PORT
-    parser = argparse.ArgumentParser(description="The alpha-test web page.")
-    parser.add_argument("--dev", action="store_true", help="local development copy (see main())")
-    parser.add_argument("--open", action="store_true", help="open the page in the browser once it is up (start_dev.bat)")
+    parser = argparse.ArgumentParser(description="The web page. Port 8000 (8001 with --dev), or CITECHECK_PORT; "
+                                                 "stop it with Ctrl+C.")
+    parser.add_argument("--dev", action="store_true", help="a copy on this computer only: no password, port 8001, "
+                                                           "uploads in jobs/alpha_dev, /dev lists every job folder")
+    parser.add_argument("--open", action="store_true", help="open the page in the browser once it is up")
     args = parser.parse_args()
     DEV = args.dev
     if DEV:
@@ -693,7 +752,7 @@ def main():
     WORK.mkdir(parents=True, exist_ok=True)
     _resume_queue()
     threading.Thread(target=_worker, daemon=True).start()
-    print(f"citecheck alpha{' (dev)' if DEV else ''} on http://127.0.0.1:{PORT} (jobs in {WORK})", flush=True)
+    print(f"CiteTriage web page{' (dev)' if DEV else ''} on http://127.0.0.1:{PORT} (jobs in {WORK})", flush=True)
     if args.open:
         import webbrowser
         threading.Timer(1.0, webbrowser.open, (f"http://127.0.0.1:{PORT}/",)).start()

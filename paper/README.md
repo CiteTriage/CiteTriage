@@ -22,7 +22,8 @@ PIPELINE_RUN=biorxiv python paper/figures/pipeline.py   # Figure 1, from pipelin
 ```
 
 Each script writes its numbers next to its figure (`paper/figures/*_data.csv`); they match the files in this
-repository.
+repository. The commands that set a variable are in bash form; in PowerShell set it first, `$env:PAPER_SPLITS="test"`
+(and `Remove-Item Env:PAPER_SPLITS` after), or run them in Git Bash.
 
 `paper/data/` has the same layout as the runs' own folders (`jobs/<run>/`), so a script's report step also runs on it:
 copy `paper/data/<run>` to `jobs/<run>`.

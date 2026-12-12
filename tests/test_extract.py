@@ -1039,3 +1039,27 @@ class TestLayoutJoin:
     def test_page_break_joined(self):
         lines = [(line, {}) for line in self._wrap(self.TEXT)]
         assert self._join([lines[:3], lines[3:]]) == [" ".join(self._wrap(self.TEXT))]
+
+
+def test_europepmc_timeout_is_tried_twice_then_said_plainly(monkeypatch):
+    import requests
+    calls = []
+
+    def slow(*a, **k):
+        calls.append(a[0])
+        raise requests.exceptions.ReadTimeout("read timed out")
+    monkeypatch.setattr(pdf_extract.requests, "get", slow)
+    monkeypatch.setattr(pdf_extract, "_openalex_pmcid", lambda doi: None)   # OpenAlex names no PMCID: Europe PMC's search
+    monkeypatch.setattr(pdf_extract.time, "sleep", lambda s: None)
+    with pytest.raises(SystemExit) as e:
+        pdf_extract._identifier_jats("10.1371/journal.pmed.0020124")
+    assert len(calls) == 2 and "did not answer" in str(e.value) and "ReadTimeout" in str(e.value)
+
+
+def test_identifier_goes_by_openalex_and_the_pmc_bucket(monkeypatch):
+    import sources
+    monkeypatch.setattr(sources, "openalex_work", lambda doi: {"ids": {"pmcid": "https://www.ncbi.nlm.nih.gov/pmc/articles/1182327"}})
+    asked = []
+    monkeypatch.setattr(sources, "pmc_jats", lambda pmcid: asked.append(pmcid) or "<article/>")
+    monkeypatch.setattr(pdf_extract, "_europepmc_get", lambda *a, **k: pytest.fail("Europe PMC asked"))
+    assert pdf_extract._identifier_jats("10.1371/journal.pmed.0020124") == "<article/>" and asked == ["PMC1182327"]

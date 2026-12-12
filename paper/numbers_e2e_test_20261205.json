@@ -1,5 +1,5 @@
 {
- "job": "jobs\\e2e_test_20261205",
+ "job": "e2e_test_20261205",
  "splits": [
   "test"
  ],

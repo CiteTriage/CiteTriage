@@ -6,8 +6,8 @@ description: Check whether the citations in a research paper (PDF, Markdown, JAT
 # cite-check
 
 The tool ranks citations; it does not decide. A high score means "read this", not "wrong". The score (a percent) is
-the chance the citation is inaccurate: the model's P(yes) that the claim says more than the cited text, calibrated on
-human labels, for a paper with as many inaccurate citations as the labelled set (the summary gives its share; real
+the estimated probability that the citation is inaccurate: the model's P(yes) that the claim says more than the cited text, calibrated on
+human labels, for a paper with as many inaccurate citations as the labelled set (37%; real
 papers have fewer). It sets the reading order and lets you stop on a budget (see below); it is
 not evidence. Your job is the second pass: for each citation you read, decide from the text whether it is actually
 wrong, and quote the passage that shows it.

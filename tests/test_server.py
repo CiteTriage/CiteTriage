@@ -177,6 +177,28 @@ def test_paths_found(machine, monkeypatch):
     assert found[0].lower() == str(binary).lower() and found[1] == str(model)
 
 
+def test_model_hash_checked_once(tmp_path, monkeypatch):
+    import hashlib
+    model = tmp_path / "vllm-d3-mini-Q4_K_M.gguf"
+    model.write_bytes(b"weights")
+    size, url, _ = ms.verdict.DOWNLOADS[model.name]
+    monkeypatch.setitem(ms.verdict.DOWNLOADS, model.name, (size, url, hashlib.sha256(b"weights").hexdigest()))
+    ms.check_model_hash(str(model))
+    assert (tmp_path / (model.name + ".sha256")).is_file()
+    monkeypatch.setattr(hashlib, "sha256", None)   # the record beside it: not hashed again
+    ms.check_model_hash(str(model))
+
+
+def test_wrong_model_file_says_what_to_do(tmp_path, capsys):
+    model = tmp_path / "vllm-d3-mini-Q4_K_M.gguf"
+    model.write_bytes(b"half a download")
+    with pytest.raises(SystemExit) as e:
+        ms.check_model_hash(str(model))
+    assert "not the one CiteTriage was fitted on" in str(e.value) and "e7230e23" in str(e.value)
+    assert not (tmp_path / (model.name + ".sha256")).exists()
+    ms.check_model_hash(str(tmp_path / "other.gguf"))   # a file of another name is not checked
+
+
 class FakeServer:
     """What subprocess.Popen returns for llama-server; exits at once if returncode is set."""
     def __init__(self, returncode=None):

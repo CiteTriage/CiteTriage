@@ -13,6 +13,7 @@ Usage (standalone testing):
 
 import fitz  # pymupdf
 import json
+import hashlib
 import os
 import re
 import unicodedata
@@ -33,13 +34,21 @@ from fetch_papers import _is_error_page
 LIBRARY = Path(os.environ.get("CITECHECK_LIBRARY") or Path(__file__).resolve().parent / "library")   # another folder for experiments
 
 
-def library_name(doi: str) -> str:
-    return re.sub(r"[^a-z0-9.()-]", "_", doi.lower())
+def library_name(doi: Optional[str], ref_text: Optional[str] = None) -> Optional[str]:
+    """The library/ file name (no extension) for a reference: its DOI, lowercased, each character outside a-z 0-9 . ( ) -
+    as _; without a DOI, "ref-" and a hash of its entry as printed (a reference the fetch did not identify can still
+    take a PDF, checked on its printed title). None with neither."""
+    if doi:
+        return re.sub(r"[^a-z0-9.()-]", "_", doi.lower())
+    if ref_text and ref_text.strip():
+        return "ref-" + hashlib.sha1(" ".join(ref_text.lower().split()).encode("utf-8")).hexdigest()[:10]
+    return None
 
 
-def library_files(doi: str) -> list:
-    """The library files saved for a DOI, PDF first."""
-    return [p for p in (LIBRARY / (library_name(doi) + ext) for ext in (".pdf", ".txt", ".md")) if p.exists()]
+def library_files(doi: Optional[str], ref_text: Optional[str] = None) -> list:
+    """The library files saved for a reference (library_name), PDF first."""
+    name = library_name(doi, ref_text)
+    return [p for p in (LIBRARY / (name + ext) for ext in (".pdf", ".txt", ".md")) if p.exists()] if name else []
 
 
 _STOP = {"a", "an", "and", "as", "at", "by", "for", "from", "in", "into", "of", "on", "or", "the", "to", "with", "without"}
@@ -130,12 +139,12 @@ def not_the_paper(text: str, doi: str = None, title: str = None, abstract: str =
     return None
 
 
-def _library_text(doi: str, titles: list = ()) -> tuple:
+def _library_text(doi: Optional[str], titles: list = (), ref_text: Optional[str] = None) -> tuple:
     """(text, rejected) for the library file of a DOI: the text if it is the reference (is_the_reference on its first two
     pages, or its first 6,000 characters), else rejected = {file, size} of the file that is not. (None, None) if there
     is no file or it holds no text. Without any title only the DOI can confirm it; with neither, it is taken."""
     rejected = None
-    for path in library_files(doi):
+    for path in library_files(doi, ref_text):
         try:
             if path.suffix == ".pdf":
                 with fitz.open(path) as doc:
@@ -149,7 +158,7 @@ def _library_text(doi: str, titles: list = ()) -> tuple:
         if len(text.strip()) <= 500:
             continue
         if any(titles) and not is_the_reference(head, doi, titles):
-            print(f"      [ft] library file {path.name} does not look like {doi} (no DOI or title on its first pages): not used")
+            print(f"      [ft] library file {path.name} does not look like {doi or titles[0] or path.stem} (no DOI or title on its first pages): not used")
             rejected = rejected or {"file": path.name, "size": path.stat().st_size}
             continue
         return text.strip()[:sources.FULLTEXT_CHAR_LIMIT], None
@@ -295,9 +304,9 @@ def fetch_fulltext_deterministic(ref_entry: dict) -> Optional[dict]:
             refused.append({"source": source, **({"url": url} if url else {}), "why": why})
         return not why
 
-    if doi and not ref_entry.get("library_checked"):
+    if (doi or ref_text) and not ref_entry.get("library_checked"):
         from fetch_papers import _extract_title_from_ref
-        text, rejected = _library_text(doi, [ref_entry.get("title"), _extract_title_from_ref(ref_text or "")])
+        text, rejected = _library_text(doi, [ref_entry.get("title"), _extract_title_from_ref(ref_text or "")], ref_text)
         if text:
             return {"status": "found", "content_type": "full_text", "doi": doi, "title": None, "text": text,
                     "source": "library", "path": "deterministic", "ref_number": ref_number}

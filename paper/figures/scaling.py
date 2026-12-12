@@ -74,6 +74,7 @@ if __name__ == "__main__":
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
+    plt.rcParams["svg.hashsalt"] = "citetriage"   # SVG ids and no date: the same file every run
     fig, axes = plt.subplots(1, 2, figsize=(8.6, 3.6), sharey=True)
     labels = ["%s (%sB)" % (r["model"], ("%.1f" % r["params_b"]).rstrip("0").rstrip(".")) for r in out]
     for ax, (d, lo, hi, scale, xl) in zip(axes, [("delta", "lo", "hi", 1, "Change in AUC"),
@@ -87,5 +88,5 @@ if __name__ == "__main__":
     fig.suptitle("Against d3-mini (4.5B), paired, 2,225 labelled citations; bars: 95% interval over cited papers", fontsize=8)
     fig.tight_layout()
     for ext in ("png", "svg"):
-        fig.savefig(ROOT / ("paper/figures/scaling%s.%s" % (TAG, ext)), dpi=200)
+        fig.savefig(ROOT / ("paper/figures/scaling%s.%s" % (TAG, ext)), dpi=200, metadata={"Date": None} if ext == "svg" else None)
     print("saved paper/figures/scaling%s.png, .svg, _data.csv" % TAG)

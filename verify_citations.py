@@ -190,7 +190,7 @@ def _new_in_library(ref_number: int, job_dir: Path, refs: dict, source: Optional
     ref_path = job_dir / "refs" / f"{ref_number:03d}.json"
     doi = (json.loads(ref_path.read_text(encoding="utf-8")).get("doi") if ref_path.exists() else None) \
         or refs.get(str(ref_number), {}).get("doi")
-    files = library_files(doi) if doi else []
+    files = library_files(doi, refs.get(str(ref_number), {}).get("ref_text"))
     ft_path = job_dir / "fulltext" / f"{ref_number:03d}.json"
     rejected = json.loads(ft_path.read_text(encoding="utf-8")).get("library_rejected") if ft_path.exists() else None
     if rejected and any(f.name == rejected["file"] and f.stat().st_size == rejected["size"] for f in files):
@@ -236,7 +236,8 @@ def _prefetch(ref_number: int, job_dir: Path, refs: dict) -> dict:
     http_client.trace_as(ref_number, "abstract")
     ref_result = _load_or_fetch_ref(ref_number, job_dir, refs)
     http_client.trace_event("stage", "abstract", t0)
-    if ref_result.get("status") == "found":
+    entry = refs.get(str(ref_number), {})
+    if ref_result.get("status") == "found" or library_files(entry.get("doi"), entry.get("ref_text")):   # not found: a PDF by hand
         t0 = time.time()
         http_client.trace_as(ref_number, "fulltext")
         _load_or_fetch_fulltext(ref_number, ref_result, refs, job_dir)
@@ -291,7 +292,9 @@ def verify_citation(citation_index: int, citation: dict, job_dir: Path, refs: di
         return {**base, "verdict": None, "skipped": True, "skip_reason": reason, **extra,
                 "timing": {"total_s": round(time.time() - t_start, 1)}}
 
-    if ref_result.get("status") != "found":
+    found = ref_result.get("status") == "found"
+    entry = refs.get(str(ref_number), {})
+    if not found and not library_files(entry.get("doi"), entry.get("ref_text")):   # a reference not found can have a PDF by hand
         return skipped("ref_not_found")
     if _is_methods_citation(claim):
         return skipped("methods_citation", citation_type="methods")
@@ -312,7 +315,7 @@ def verify_citation(citation_index: int, citation: dict, job_dir: Path, refs: di
     if text and len(text) < FULLTEXT_MIN_CHARS:
         text = None
     if not abstract and not text:
-        return skipped("webpage_ref" if webpage else "no_abstract")
+        return skipped("webpage_ref" if webpage else "no_abstract" if found else "ref_not_found")
 
     # Kev was fitted on claims whose cited group reads [1] and other groups [2], [3], ...
     kev_claim, kev_ref = verdict.mark_claim(claim, ref_number, citation.get("marker"),
@@ -320,7 +323,7 @@ def verify_citation(citation_index: int, citation: dict, job_dir: Path, refs: di
     kev_claim = verdict.cut_claim(verdict.join_breaks(kev_claim))
     retrieved = verdict.retrieve(kev_claim, abstract or "", text) if text else []
     if not abstract and not retrieved:
-        return skipped("webpage_ref" if webpage else "no_abstract")
+        return skipped("webpage_ref" if webpage else "no_abstract" if found else "ref_not_found")
     entry = None if SCORER == "readout" else verdict.entry_text(refs.get(str(ref_number), {}).get("ref_text"))
     year = PAPER_YEAR if SCORER != "readout" and verdict.params().get("year") else None
     gate, prev, context, alone = verdict.params().get("prev_gate"), citation.get("prev_sentence"), None, None

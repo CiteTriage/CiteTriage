@@ -9,6 +9,7 @@ drawings removed first and the blocks a column or page break cut mid-sentence jo
 import bisect
 import re
 import sys
+import time
 import urllib.request
 from collections import Counter, defaultdict
 import xml.etree.ElementTree as ET
@@ -641,17 +642,50 @@ def is_identifier(target: str) -> bool:
     return bool(re.fullmatch(r"PMC\d+|10\.\d+/\S+", target, re.I))
 
 
-def _europepmc_jats(target: str) -> str:
-    """The JATS XML of a PMCID or DOI, from Europe PMC's open-access set."""
+def _europepmc_get(url: str, target: str, **kwargs) -> requests.Response:
+    """A Europe PMC request for the paper given by identifier, tried twice (its search now and then answers slowly
+    for a minute), else exit saying so."""
+    for attempt in (1, 2):
+        try:
+            return requests.get(url, timeout=30, **kwargs)
+        except requests.RequestException as e:
+            if attempt == 2:
+                sys.exit(f"Europe PMC did not answer for {target} ({type(e).__name__}). Try again in a minute, "
+                         "or give the paper as a PDF.")
+            time.sleep(2)
+
+
+def _openalex_pmcid(doi: str) -> Optional[str]:
+    """The PMCID OpenAlex's record of a DOI names (a lookup by DOI costs nothing), None if none or no answer."""
+    import sources
+    try:
+        work = sources.openalex_work(doi)
+    except Exception:
+        return None
+    pmc = ((work or {}).get("ids") or {}).get("pmcid") or ""
+    digits = re.search(r"(\d+)/?$", pmc)
+    return f"PMC{digits[1]}" if digits else None
+
+
+def _identifier_jats(target: str) -> str:
+    """The JATS XML of a PMCID or DOI: the PMCID from OpenAlex, the XML from PMC's open-data bucket. Europe PMC
+    (its DOI search, its fullTextXML) only when those miss: its search took 20-25 s at times on 2026-12-12 and failed
+    two of three fresh-clone runs."""
+    import sources
     base = "https://www.ebi.ac.uk/europepmc/webservices/rest"
-    pmcid = target.upper() if target.lower().startswith("pmc") else None
+    pmcid = target.upper() if target.lower().startswith("pmc") else _openalex_pmcid(target)
     if not pmcid:
-        found = requests.get(f"{base}/search", params={"query": f'DOI:"{target}"', "format": "json", "resultType": "lite",
-                                                       "pageSize": 1}, timeout=15).json()
+        found = _europepmc_get(f"{base}/search", target, params={"query": f'DOI:"{target}"', "format": "json",
+                                                                  "resultType": "lite", "pageSize": 1}).json()
         pmcid = next((r.get("pmcid") for r in found.get("resultList", {}).get("result", [])), None)
-    resp = requests.get(f"{base}/{pmcid}/fullTextXML", timeout=30) if pmcid else None
-    if resp is None or resp.status_code != 200:
-        sys.exit(f"Europe PMC has no open-access full text for {target}. Give the paper as a PDF instead.")
+    if not pmcid:
+        sys.exit(f"No PubMed Central copy of {target} was found. Give the paper as a PDF instead.")
+    xml = sources.pmc_jats(pmcid)
+    if xml:
+        return xml
+    resp = _europepmc_get(f"{base}/{pmcid}/fullTextXML", target)
+    if resp.status_code != 200:
+        sys.exit(f"No open-access full text of {target} ({pmcid}) was found. Give the paper as a PDF instead.")
     return resp.text
 
 
@@ -677,7 +711,7 @@ def _link_dois(md: str) -> str:
 def extract_paper(target: str) -> ExtractedPaper:
     """A paper from a PDF path or URL, a PMCID, a DOI, or a Word .docx, Markdown or JATS XML file."""
     if is_identifier(target):
-        paper = extract_from_jats(_europepmc_jats(target))
+        paper = extract_from_jats(_identifier_jats(target))
         paper.doi = paper.doi or (_clean_doi(target) if target.startswith("10.") else None)
         return paper
     if target.startswith("http"):

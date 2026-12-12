@@ -1,5 +1,5 @@
 {
- "job": "jobs\\e2e_20261110",
+ "job": "e2e_20261110",
  "splits": [
   "dev",
   "train"

@@ -31,6 +31,7 @@ import re
 from pathlib import Path
 
 import matplotlib.pyplot as plt
+plt.rcParams["svg.hashsalt"] = "citetriage"   # SVG ids and no date: the same file every run
 from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
 
 OUT = Path(__file__).parent
@@ -275,6 +276,6 @@ else:
     bot.annotate(f"RefVerifier, reported median: {REFVERIFIER_S} s a manuscript", xy=(XMAX, 1.0), xytext=(XMAX * 52 / 88, 1.0),
                  fontsize=9, color=INK, va="center", arrowprops=dict(arrowstyle="-|>", color=INK, lw=1.2))
 
-fig.savefig(OUT / (NAME + ".svg"), bbox_inches="tight")
+fig.savefig(OUT / (NAME + ".svg"), bbox_inches="tight", metadata={"Date": None})
 fig.savefig(OUT / (NAME + ".png"), dpi=220, bbox_inches="tight")
 print("wrote", OUT / (NAME + ".svg"), OUT / (NAME + ".png"), CSV)

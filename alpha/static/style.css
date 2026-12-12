@@ -1,11 +1,13 @@
 :root {
   --bg: #f6f5f2; --surface: #ffffff; --text: #1d1d1b; --muted: #6b6a65; --line: #e2e0da;
-  --accent: #2f5d8a; --hi: #b4442f; --mid: #b8801f; --lo: #6b6a65; --warn-bg: #fbf1dc; --fail-bg: #f9e6e2;
+  --accent: #2f5d8a; --hi: #b4442f; --mid: #b8801f; --lo: #6b6a65; --warn-bg: #fbf1dc; --fail-bg: #f9e6e2; --own-bg: #eaf0f6; --help-bg: #4a4a46; --help-fg: #ffffff;
+  --fill: #2f5d8a; --on-fill: #ffffff;   /* filled buttons and the open tab */
 }
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: #161615; --surface: #201f1d; --text: #ecebe7; --muted: #a09e97; --line: #34332f;
-    --accent: #8ab4de; --hi: #e2836f; --mid: #dcb062; --lo: #a09e97; --warn-bg: #3a311f; --fail-bg: #3d2622;
+    --accent: #8ab4de; --hi: #e2836f; --mid: #dcb062; --lo: #a09e97; --warn-bg: #3a311f; --fail-bg: #3d2622; --own-bg: #1f2a36; --help-bg: #d9d7d0; --help-fg: #1d1d1b;
+    --fill: #3a6a9b; --on-fill: #ffffff;   /* a deeper blue than the links' accent: white text reads on it */
   }
 }
 * { box-sizing: border-box; }
@@ -41,7 +43,7 @@ form.upload label.file { border: 2px dashed var(--line); border-radius: 8px; pad
 input[type=text], input[type=password] { display: block; width: 100%; margin-top: 4px; padding: 8px 10px; font: inherit;
   background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 6px; }
 input[type=file] { display: block; margin-top: 6px; max-width: 100%; }
-button, .button { font: inherit; background: var(--accent); color: var(--surface); border: 0; border-radius: 6px;
+button, .button { font: inherit; background: var(--fill); color: var(--on-fill); border: 0; border-radius: 6px;
   padding: 8px 16px; cursor: pointer; text-decoration: none; display: inline-block; margin-top: 8px; }
 button:disabled { opacity: 0.5; cursor: default; }
 button.danger { background: transparent; color: var(--hi); border: 1px solid var(--hi); }
@@ -92,16 +94,22 @@ form.inline button { margin-top: 0; }
 @media (max-width: 600px) {
   .tiles { grid-template-columns: repeat(2, 1fr); }
   .row { flex-direction: column; gap: 8px; }
-  .cite .score { width: 44px; height: 32px; }
+  .cite .score { width: 52px; height: 32px; }
 }
 
 /* Tabs wrap onto a second row on narrow screens instead of scrolling sideways */
 .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 14px; }
 .tabs button { background: var(--surface); color: var(--muted); border: 1px solid var(--line); border-radius: 999px;
                margin: 0; padding: 5px 12px; font-size: 0.9rem; white-space: nowrap; }
-.tabs button[aria-selected=true] { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.tabs button[aria-selected=true] { background: var(--fill); border-color: var(--fill); color: var(--on-fill); font-weight: 600; }
 .tabs .count { opacity: 0.8; margin-left: 2px; }
 .tabs button[aria-selected=true] .count { color: inherit; }
+/* The flagged lists are the result: large tabs. The other lists sit beside them as small grey links. */
+.tabs > button[role=tab] { font-size: 1rem; padding: 6px 16px; }
+.tabs .side { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin-left: 10px; }
+.tabs .side button { background: none; border: 0; border-radius: 0; padding: 2px 0; font-size: 0.85rem; color: var(--muted);
+                     border-bottom: 1px dotted var(--muted); }
+.tabs .side button[aria-selected=true] { background: none; color: var(--accent); border-bottom: 2px solid var(--accent); }
 button.more { background: transparent; color: var(--accent); border: 1px solid var(--line); width: 100%; }
 ul.plain { list-style: none; padding: 0; }
 ul.plain li { border-bottom: 1px solid var(--line); padding: 6px 0; overflow-wrap: anywhere; }
@@ -124,5 +132,57 @@ details.dev summary { cursor: pointer; color: var(--muted); }
   details.dev dl { grid-template-columns: minmax(0, 1fr); gap: 0; }
   details.dev dd { margin-bottom: 4px; }
 }
-p.howto { margin: 0 0 10px; }
 footer.site { max-width: 860px; margin: 24px auto; padding: 0 16px; text-align: center; color: var(--muted); }
+
+/* The sentence from the reader's paper, set apart from the cited papers' text below it */
+.sentence { background: var(--own-bg); border-left: 4px solid var(--accent); border-radius: 6px; padding: 8px 12px; margin: 0 0 10px;
+            overflow-wrap: anywhere; }
+.sentence p { margin: 0; }
+.sentence .label { display: block; margin-bottom: 2px; color: var(--accent); }
+.cite > .sentence + .row, .cite > .sentence + .also + .row { margin-top: 12px; }
+.ref { margin: 0; overflow-wrap: anywhere; }
+.entry { margin: 2px 0 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }   /* one line: background */
+.mismatch { margin: 4px 0 0; padding: 4px 8px; background: var(--warn-bg); border-radius: 4px; overflow-wrap: anywhere; }
+/* The score's meaning: a bubble on hover, or on tap (a tap focuses the box) */
+.cite .score { position: relative; cursor: help; }
+.cite .score:focus { outline: none; }
+.cite .score:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.cite .score[data-tip]:hover::after, .cite .score[data-tip]:focus::after {
+  content: attr(data-tip); position: absolute; left: calc(100% + 10px); top: 50%; transform: translateY(-50%); z-index: 2;
+  width: max-content; max-width: 300px; white-space: normal; line-height: 1.35;
+  padding: 5px 9px; border-radius: 6px; background: var(--help-bg); color: var(--help-fg);
+  font-size: 0.8rem; font-weight: 600; }
+.tabs button[data-tip] { position: relative; }
+.tabs button[data-tip]:hover::after, .tabs button[data-tip]:focus-visible::after {
+  content: attr(data-tip); position: absolute; left: 0; top: calc(100% + 6px); z-index: 3; width: max-content; max-width: 280px;
+  white-space: normal; text-align: left; padding: 5px 9px; border-radius: 6px; background: var(--help-bg); color: var(--help-fg);
+  font-size: 0.8rem; font-weight: 600; line-height: 1.35; }
+.tabs .side button[data-tip]:hover::after, .tabs .side button[data-tip]:focus-visible::after { left: auto; right: 0; }
+[data-tip]::after { pointer-events: none; }   /* a tap on a bubble reaches what is under it */
+@media (max-width: 600px) {
+  .cite .score[data-tip]:hover::after, .cite .score[data-tip]:focus::after { left: 0; top: calc(100% + 6px); transform: none; }
+  /* a side tab's bubble spans the tab row, so it stays on a narrow screen */
+  .tabs { position: relative; }
+  .tabs .side button[data-tip] { position: static; }
+  .tabs .side button[data-tip]:hover::after, .tabs .side button[data-tip]:focus-visible::after { left: 0; right: auto; max-width: 100%; }
+}
+.abstract { margin: 4px 0 6px; font-size: 0.9rem; }
+.abstract p { margin: 0; }
+.abstract .label { display: block; }
+.abstract .text { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.abstract.open .text { display: block; }
+button.link { background: none; border: 0; padding: 0; margin: 2px 0 0; color: var(--accent); font-size: 0.85rem; }
+.flash-target { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; transition: outline-color 0.4s; }
+/* Lead text at the top of a side tab */
+.lead { margin: 0 0 14px; }
+.unchecked { margin: 4px 0; overflow-wrap: anywhere; }
+#notfull h3 { margin-top: 2em; }
+/* How to read the report: a box over the page, opened from the header link */
+.toplinks { display: flex; gap: 16px; align-items: center; }
+button.toplink { margin: 0; font-size: 0.95rem; }
+.about { max-width: min(460px, calc(100vw - 32px)); padding: 16px 20px; border: 1px solid var(--line); border-radius: 10px;
+         background: var(--surface); color: var(--text); box-shadow: 0 8px 30px rgba(0,0,0,0.35); }
+.about::backdrop { background: rgba(0,0,0,0.25); }
+.about h2 { display: block; margin: 0 0 8px; font-size: 1.05rem; }
+.about p { margin: 0 0 10px; }
+.about ul { margin: 0 0 10px; padding-left: 20px; }

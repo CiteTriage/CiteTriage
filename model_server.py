@@ -68,11 +68,37 @@ def server_paths(llama_server: str = None, model: str = None, scorer: str = "sto
                  "set LLAMA_SERVER to its full path, or pass --kev-url for a server that is already running.")
     model = find_model(model, scorer)
     if not os.path.isfile(model):
-        size, url = verdict.DOWNLOADS.get(Path(model).name, verdict.DOWNLOADS[Path(verdict.KEV_MODEL).name])
+        size, url, _ = verdict.DOWNLOADS.get(Path(model).name, verdict.DOWNLOADS[Path(verdict.KEV_MODEL).name])
         sys.exit(f"Model not found: {model}\n"
                  f"Download it ({size}): curl -L --create-dirs -o \"{model}\" {url}\n"
                  "or set CITECHECK_MODEL to the file's path.")
+    check_model_hash(model)
     return binary, model
+
+
+def check_model_hash(model: str) -> None:
+    """Exit unless a model file named in verdict.DOWNLOADS has the SHA-256 the cuts were fitted on. A file that
+    passed is not hashed again while its size and time stay (MODEL.sha256 beside it records them)."""
+    if Path(model).name not in verdict.DOWNLOADS:
+        return
+    import hashlib
+    size, url, want = verdict.DOWNLOADS[Path(model).name]
+    st = os.stat(model)
+    stamp = Path(model + ".sha256")
+    passed = f"{want} {st.st_size} {st.st_mtime_ns}"
+    if stamp.is_file() and stamp.read_text(encoding="utf-8").strip() == passed:
+        return
+    print(f"  → checking the model file's SHA-256 (once, {st.st_size / 1e9:.1f} GB)", flush=True)
+    digest = hashlib.sha256()
+    with open(model, "rb") as f:
+        while chunk := f.read(1 << 24):
+            digest.update(chunk)
+    if digest.hexdigest() != want:
+        sys.exit(f"The model file {model} is not the one CiteTriage was fitted on.\n"
+                 f"SHA-256 {digest.hexdigest()}, expected {want}.\n"
+                 f"A partial download, or a newer upload with another hash. Download the pinned file again:\n"
+                 f"curl -L --create-dirs -o \"{model}\" {url}")
+    stamp.write_text(passed + "\n", encoding="utf-8")
 
 
 def server_running(url: str) -> bool:

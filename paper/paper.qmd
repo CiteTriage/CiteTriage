@@ -2,6 +2,7 @@
 title: "Ranking inaccurate citations with a small decision model"
 author:
   - name: Mikko Varonen
+    orcid: 0009-0008-3262-1967
 date: today
 abstract: |
   **Motivation:** Studies across fields of science find that one in six to one in four citations does not support the

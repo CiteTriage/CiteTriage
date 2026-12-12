@@ -11,7 +11,8 @@
 <body>
 <header class="top">
   <a class="brand" href="{{ url_for('home') }}">CiteTriage <span class="tag">alpha</span></a>
-  {% if session.ok %}<a class="quiet" href="{{ url_for('logout') }}">Log out</a>{% endif %}
+  <span class="toplinks">{% block toplinks %}{% endblock %}
+  {% if session.ok %}<a class="quiet" href="{{ url_for('logout') }}">Log out</a>{% endif %}</span>
 </header>
 <main>
 {% with messages = get_flashed_messages() %}{% for msg in messages %}<p class="flash">{{ msg }}</p>{% endfor %}{% endwith %}

@@ -27,6 +27,7 @@ from pathlib import Path
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+plt.rcParams["svg.hashsalt"] = "citetriage"   # SVG ids and no date: the same file every run
 import numpy as np
 
 OUT = Path(__file__).parent
@@ -144,6 +145,6 @@ handles = [plt.Line2D([0], [0], marker="o", ls="", ms=8, mfc=D3, mec=D3),
 fig.legend(handles, ["d3 decision models (llama.cpp)", "other decision models", "other decision models, in their makers' code (times not like for like)",
                      "generative models with the rubric"],
            loc="upper center", ncol=2, frameon=False, fontsize=8.5, bbox_to_anchor=(0.5, 1.06))
-fig.savefig(OUT / "size_speed.svg", bbox_inches="tight")
+fig.savefig(OUT / "size_speed.svg", bbox_inches="tight", metadata={"Date": None})
 fig.savefig(OUT / "size_speed.png", dpi=220, bbox_inches="tight")
 print("wrote", OUT / "size_speed.png")
