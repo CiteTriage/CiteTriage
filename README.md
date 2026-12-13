@@ -25,7 +25,9 @@ unless you add them (`library/`, below). Scanned PDFs have no text to read.
 
 - Python 3.12
 - llama.cpp, build 11361 or newer (for the `/v1/systemone` endpoint); tested with builds 11580 and 12015.
-- About 6 GB of graphics memory, on any GPU backend of llama.cpp (CUDA, ROCm, Vulkan, Metal).
+- About 6 GB of graphics memory, on any GPU backend of llama.cpp (CUDA, ROCm, Vulkan, Metal). llama.cpp's CPU build
+  also works, much more slowly: about 20 s a citation on a 6-core desktop CPU (Ryzen 5 5600X), so 10 to 20 minutes
+  for a paper of 50 citations, against seconds on a GPU.
 - Internet access for the reference lookups.
 
 ## Install

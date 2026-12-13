@@ -22,7 +22,8 @@ PIPELINE_RUN=biorxiv python paper/figures/pipeline.py   # Figure 1, from pipelin
 ```
 
 Each script writes its numbers next to its figure (`paper/figures/*_data.csv`); they match the files in this
-repository. The commands that set a variable are in bash form; in PowerShell set it first, `$env:PAPER_SPLITS="test"`
+repository, on Windows and on Linux (checked 2026-12-13). On Linux the figures' PNG files differ in their bytes but
+not in a pixel: the PNG compression library differs. The commands that set a variable are in bash form; in PowerShell set it first, `$env:PAPER_SPLITS="test"`
 (and `Remove-Item Env:PAPER_SPLITS` after), or run them in Git Bash.
 
 `paper/data/` has the same layout as the runs' own folders (`jobs/<run>/`), so a script's report step also runs on it:
@@ -77,7 +78,8 @@ KnowLine 4B (PelaAI's KnowLine-4B-Gen5.5) and GLiDE 9B (`fastino/GLiDE-9B`) run 
 5.5 are hosted services: they need your own key or subscription, and they cost money.
 
 The paper's runs used llama.cpp build b12015 (ROCm) on an AMD RX 9070 XT, Windows 11. Times on other hardware differ,
-and another backend may move a score in its last digits.
+and another backend moves the scores a little: llama.cpp's Linux CPU build against these runs, on one paper's 27
+citations with the same input, by 0.007 on average and 0.023 at most (2026-12-13).
 
 ### The labelled citations (Results, Figures 2 and 3)
 

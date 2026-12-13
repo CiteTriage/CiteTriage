@@ -84,7 +84,7 @@ for panel, models in (("local", LOCAL), ("hosted", HOSTED)):
         print("%-7s %-42s n %4d  AUC %.3f (%.3f to %.3f)  x %.3g" % (panel, name.replace("\n", " "), n, a, lo, hi, x))
 
 with open(OUT / "size_speed_data.csv", "w", newline="", encoding="utf-8") as f:
-    w = csv.writer(f)
+    w = csv.writer(f, lineterminator="\n")   # "\r\n" by default: a Linux run showed every CSV changed
     w.writerow(["panel", "model", "n", "auc", "lo", "hi", "seconds_or_usd_per_citation"])
     for p in points:
         w.writerow([p["panel"], p["name"].replace("\n", " "), p["n"], round(p["auc"], 4), round(p["lo"], 4), round(p["hi"], 4), p["x"]])

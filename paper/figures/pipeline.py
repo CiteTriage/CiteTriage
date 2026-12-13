@@ -112,7 +112,7 @@ def rows_from_jobs():
                             busy=";".join(f"{a:.2f}-{b:.2f}" for a, b in segs))
     rows.sort(key=lambda x: x["citations"])
     with open(CSV, "w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=list(rows[0]))
+        w = csv.DictWriter(f, fieldnames=list(rows[0]), lineterminator="\n")
         w.writeheader()
         w.writerows(rows)
     return rows

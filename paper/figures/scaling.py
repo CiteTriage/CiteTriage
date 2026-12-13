@@ -64,7 +64,7 @@ if __name__ == "__main__":
                     "auc": R.auc(so, y), "auc_d3mini": R.auc(sb, y), "delta": R.auc(so, y) - R.auc(sb, y), "lo": alo, "hi": ahi,
                     "reads": reads(so, y), "reads_d3mini": reads(sb, y), "reads_delta": reads(so, y) - reads(sb, y), "reads_lo": rlo, "reads_hi": rhi})
     with open(ROOT / ("paper/figures/scaling%s_data.csv" % TAG.replace("_", "_", 1)), "w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=list(out[0])); w.writeheader(); w.writerows(out)
+        w = csv.DictWriter(f, fieldnames=list(out[0]), lineterminator="\n"); w.writeheader(); w.writerows(out)
     r0 = out[0]
     print("d3-mini: AUC %.3f, reads %.1f%% on %d citations (%d bad, %d cited papers)" % (r0["auc_d3mini"], 100 * r0["reads_d3mini"], r0["n"], r0["bad"], r0["groups"]))
     for r in out:
