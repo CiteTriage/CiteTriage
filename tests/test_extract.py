@@ -561,6 +561,12 @@ class TestParseReferenceList:
         refs = parse_reference_list("1. Smith J. A title. 2010. <http://dx.doi.org/10.2147%2FIJN.S596>\n")
         assert refs[1].doi == "10.2147/IJN.S596"
 
+    def test_doi_link_to_a_pubmed_id_is_not_a_doi(self):
+        # e072935 (BMJ Open) links a PubMed id as a DOI: the entry is searched on its text instead
+        from citation_extract import parse_reference_list
+        refs = parse_reference_list("1. Matheson LN. Lifting ability. Phys Ther 2002;82:249-56. <http://dx.doi.org/11869153>\n")
+        assert refs[1].doi is None and refs[1].url is None
+
     def test_wrapped_volume_line_does_not_replace_an_entry(self):
         from citation_extract import parse_reference_list
         # s43856: "13. Dehlia … J. Infect.\n89, 106297 (2024)." made a fake entry 89

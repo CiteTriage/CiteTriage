@@ -175,7 +175,8 @@ def _ref_entry(body: str) -> RefEntry:
     body = re.sub(r'<https?://[^>]+>', lambda u: re.sub(r'\s+', '', u.group(0)), body)
 
     doi = None
-    doi_m = re.search(r'<https?://(?:dx\.)?doi\.org/([^>\s]+)>', body)
+    # Only a DOI: some PDFs link a PubMed id as one, "http://dx.doi.org/11869153" (BMJ Open, e072935)
+    doi_m = re.search(r'<https?://(?:dx\.)?doi\.org/(10\.[^>\s]+)>', body)
     if doi_m:
         # Percent-encoded in some links: "10.2147%2FIJN.S596"
         # A soft hyphen or U+2010 for the hyphen in some PDFs' text: "10.1186/s13742\xad015\xad0061\xadx"
@@ -188,10 +189,10 @@ def _ref_entry(body: str) -> RefEntry:
 
     url = None
     if not doi:
-        # Not the reference: Elsevier's reference hub, and the licence of the
-        # article (its text runs into the last entry)
+        # Not the reference: Elsevier's reference hub, the licence of the article (its text runs into the last
+        # entry), and a doi.org link to something that is not a DOI (the entry is then searched on its text)
         url = next((u.rstrip(".") for u in re.findall(r'<(https?://[^>]+)>', body)
-                    if not re.search(r'refhub\.elsevier\.com|creativecommons\.org', u)), None)
+                    if not re.search(r'refhub\.elsevier\.com|creativecommons\.org|doi\.org/(?!10\.)', u)), None)
 
     # Kept beside a DOI or URL too: the fetch checks a DOI's record against the printed title (papers print wrong
     # DOIs: 3 of 209 on 20 test papers) and matches URL refs on their text

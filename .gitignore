@@ -16,9 +16,10 @@ datasets/
 # Cross-run HTTP cache
 http_cache.sqlite*
 
-# Contact address and the optional OpenAlex key
+# Contact address, the optional OpenAlex key, and the OpenRouter key of the paper's hosted runs
 contact_email.txt
 openalex_key.txt
+openrouter_key.txt
 
 # Web page: the shared password and the session key
 alpha/password.txt

@@ -989,9 +989,10 @@ def fetch_trace(job_dir: Path, ref: int = None) -> str:
 
 def main():
     args = sys.argv
-    if len(args) < 2:
-        print("Usage: python report.py jobs/job_xxx [--stdout]")
-        sys.exit(1)
+    if len(args) < 2 or args[1] in ("-h", "--help") or not Path(args[1]).is_dir():
+        print("Usage: python report.py JOB_DIR [--stdout | --compact [--from N] | --citation N | --fetch-trace [--ref N]\n"
+              "                                  | --agent-report \"<verdict>\" [--k N]]")
+        sys.exit(0 if len(args) > 1 and args[1] in ("-h", "--help") else 1)
 
     def value(flag, default=None, kind=int):
         return kind(args[args.index(flag) + 1]) if flag in args else default
