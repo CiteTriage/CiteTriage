@@ -59,7 +59,7 @@ def items():
 
 
 def ask(it):
-    return verdict.kev_ask(dict(ref_number=1, claim=it["claim"], abstract=it["abstract"], entry=verdict.entry_text(it["title"])),
+    return verdict.ask_model(dict(ref_number=1, claim=it["claim"], abstract=it["abstract"], entry=verdict.entry_text(it["title"])),
                            S.URL)["overstates"]
 
 

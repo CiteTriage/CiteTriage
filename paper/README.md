@@ -90,6 +90,7 @@ python experiments/citint/end_to_end.py fetch jobs/e2e train   # abstracts and f
 python experiments/citint/end_to_end.py score jobs/e2e train                                   # d3-mini on port 8083
 python experiments/citint/end_to_end.py score jobs/e2e train http://127.0.0.1:8083 _abs abstract-only   # passages hidden
 python experiments/citint/fit_one_question.py jobs/e2e "" --abstract-tag _abs --calibrate verdict_params_d3mini_entry.json
+python experiments/citint/split_features.py jobs/e2e   # Figure 2's groups: where the evidence sits, the section
 python paper/paper_numbers.py jobs/e2e
 ```
 

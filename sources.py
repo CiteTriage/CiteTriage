@@ -109,7 +109,7 @@ def crossref_search(ref_text: str, years: Optional[tuple] = None) -> list:
     }
     if years:
         params["filter"] = f"from-pub-date:{years[0]},until-pub-date:{years[1]}"
-    url, headers = f"{CROSSREF_BASE}/works", {"User-Agent": "semanticcite-stack/1.0"}
+    url, headers = f"{CROSSREF_BASE}/works", {"User-Agent": "CiteTriage/1.0"}
     try:
         # A cached answer takes no turn: the pace below cost a warm run 0.34 s per reference in a queue of all 8
         # prefetch threads (s43856, 205 refs: 70 s of an 87 s run)
@@ -146,7 +146,7 @@ def crossref_work(doi: str) -> Optional[dict]:
     record: Crossref's 10 a second, not the 3 of a search, so not paced."""
     try:
         resp = requests.get(f"{CROSSREF_BASE}/works/{quote(doi, safe='/')}", params={"mailto": CONTACT_EMAIL},
-                            timeout=20, headers={"User-Agent": "semanticcite-stack/1.0"})
+                            timeout=20, headers={"User-Agent": "CiteTriage/1.0"})
         resp.raise_for_status()
         return resp.json()["message"]
     except Exception:
@@ -172,7 +172,7 @@ def europepmc_search(query: str, page_size: int) -> list:
         EPMC_SEARCH_URL,
         params={"query": query, "format": "json", "resultType": "core", "pageSize": page_size},
         timeout=EPMC_SEARCH_TIMEOUT_S,
-        headers={"User-Agent": "semanticcite-stack/1.0"},
+        headers={"User-Agent": "CiteTriage/1.0"},
     )
     resp.raise_for_status()
     return resp.json().get("resultList", {}).get("result", [])
@@ -194,7 +194,7 @@ def europepmc_bulk(dois: list) -> None:
                 data={"query": " OR ".join(f'DOI:"{d}"' for d in part), "format": "json", "resultType": "core",
                       "pageSize": 1000},
                 timeout=30,
-                headers={"User-Agent": "semanticcite-stack/1.0"},
+                headers={"User-Agent": "CiteTriage/1.0"},
             )
             resp.raise_for_status()
             return resp.json().get("resultList", {}).get("result", [])
@@ -270,7 +270,7 @@ def openalex_work(doi: str) -> Optional[dict]:
             f"{OPENALEX_BASE}/works/doi:{quote(doi, safe='')}",
             params={"select": OPENALEX_WORK_FIELDS, "mailto": CONTACT_EMAIL},
             timeout=10,
-            headers={"User-Agent": "semanticcite-stack/1.0"},
+            headers={"User-Agent": "CiteTriage/1.0"},
         )
         if resp.status_code == 404:
             _oa_works[key] = None
@@ -294,7 +294,7 @@ def _openalex_batch(part: list) -> Optional[dict]:
             params={"filter": "doi:" + "|".join(part), "select": OPENALEX_WORK_FIELDS, "per-page": "100",
                     "mailto": CONTACT_EMAIL},
             timeout=30,
-            headers={"User-Agent": "semanticcite-stack/1.0"},
+            headers={"User-Agent": "CiteTriage/1.0"},
         )
         resp.raise_for_status()
         return {(w.get("doi") or "").replace("https://doi.org/", "").lower(): w for w in resp.json().get("results", [])}
@@ -329,7 +329,7 @@ def openalex_oa_url(doi: str) -> Optional[str]:
             f"https://api.openalex.org/works/doi:{quote(doi, safe='')}",
             params={"select": "open_access,best_oa_location", "mailto": CONTACT_EMAIL},
             timeout=10,
-            headers={"User-Agent": "semanticcite-stack/1.0"},
+            headers={"User-Agent": "CiteTriage/1.0"},
         )
         if resp.status_code != 200:
             return None
@@ -393,7 +393,7 @@ def _pubmed_batch(pmids: list) -> Optional[dict]:
     with waited("pubmed_slot", _pubmed_slot):
         try:
             resp = requests.get(PUBMED_EFETCH, params={"db": "pubmed", "id": ",".join(pmids), "retmode": "xml"},
-                                timeout=30, headers={"User-Agent": "semanticcite-stack/1.0"})
+                                timeout=30, headers={"User-Agent": "CiteTriage/1.0"})
             resp.raise_for_status()
             root = ET.fromstring(resp.content)
         except Exception:
@@ -454,7 +454,7 @@ def pubmed_title_search(clauses: list) -> list:
                 try:
                     resp = requests.post(PUBMED_ESEARCH_URL, data={"db": "pubmed", "term": " OR ".join(clauses[i:i + PUBMED_CLAUSES]),
                                                                "retmax": 1000, "retmode": "json"},
-                                         timeout=20, headers={"User-Agent": "semanticcite-stack/1.0"})
+                                         timeout=20, headers={"User-Agent": "CiteTriage/1.0"})
                     resp.raise_for_status()
                     result = resp.json()["esearchresult"]
                 except Exception:
@@ -497,7 +497,7 @@ def pubmed_abstract(doi: str) -> Optional[str]:
                 "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi",
                 params={"db": "pubmed", "term": f"{doi}[DOI]", "retmode": "json"},
                 timeout=10,
-                headers={"User-Agent": "semanticcite-stack/1.0"},
+                headers={"User-Agent": "CiteTriage/1.0"},
             )
             search.raise_for_status()
             ids = search.json().get("esearchresult", {}).get("idlist", [])
@@ -507,7 +507,7 @@ def pubmed_abstract(doi: str) -> Optional[str]:
                 "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi",
                 params={"db": "pubmed", "id": ids[0], "rettype": "abstract", "retmode": "xml"},
                 timeout=10,
-                headers={"User-Agent": "semanticcite-stack/1.0"},
+                headers={"User-Agent": "CiteTriage/1.0"},
             )
             fetch.raise_for_status()
             parts = re.findall(r"<AbstractText[^>]*>(.*?)</AbstractText>", fetch.text, re.DOTALL)
@@ -527,7 +527,7 @@ def openaire_records(doi: str) -> list:
         "https://api.openaire.eu/graph/v2/researchProducts",
         params={"pid": doi},
         timeout=10,
-        headers={"User-Agent": "semanticcite-stack/1.0"},
+        headers={"User-Agent": "CiteTriage/1.0"},
     )
     resp.raise_for_status()
     return resp.json().get("results") or []
@@ -552,7 +552,7 @@ def unpaywall(doi: str) -> tuple:
             f"https://api.unpaywall.org/v2/{doi}",
             params={"email": UNPAYWALL_EMAIL},
             timeout=10,
-            headers={"User-Agent": "semanticcite-stack/1.0"},
+            headers={"User-Agent": "CiteTriage/1.0"},
         )
         if resp.status_code == 404:
             return [], True, []  # DOI not known to Unpaywall
@@ -627,7 +627,7 @@ def page_text(url: str) -> str:
     try:
         resp = requests.get(
             url, timeout=15,
-            headers={"User-Agent": "Mozilla/5.0 (compatible; semanticcite-stack/1.0)"},
+            headers={"User-Agent": "Mozilla/5.0 (compatible; CiteTriage/1.0)"},
             allow_redirects=True,
         )
         if "pdf" in resp.headers.get("content-type", "").lower():

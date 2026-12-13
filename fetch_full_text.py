@@ -190,7 +190,7 @@ def fetch_pdf_text(url: str) -> str:
         resp = requests.get(
             url,
             timeout=30,
-            headers={"User-Agent": "Mozilla/5.0 (compatible; semanticcite-stack/1.0)"},
+            headers={"User-Agent": "Mozilla/5.0 (compatible; CiteTriage/1.0)"},
             allow_redirects=True,
         )
         if resp.status_code >= 400:

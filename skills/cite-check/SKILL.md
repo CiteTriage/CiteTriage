@@ -21,7 +21,7 @@ only if the output has no "Full text not read" list); then read.
 python check_paper.py PAPER --quiet
 ```
 
-(Package name and `uvx` call are step 5 of ROADMAP.md.) The output is a short summary and one line per
+The output is a short summary and one line per
 CHECK citation: `citation | ref | score | claim | closest passage`. Note the job directory it prints.
 
 The lines come in two halves: citations checked on the full text first, then, after a divider ("checked on the abstract

@@ -11,7 +11,7 @@ Per citation (verdict.py):
      Grey-literature refs are scored on the page they link to (source "webpage"), papers without
      an abstract on the retrieved sentences alone (source "full_text")
   4. Write verdict SCORED with its flag score to job_dir/citations/NNN.json; report.py splits them by the cutoff
-The decision model runs in KEV_WORKERS threads, one per llama.cpp slot (model_server.py starts the server).
+The decision model runs in SCORE_WORKERS threads, one per llama.cpp slot (model_server.py starts the server).
 
 The SemanticCite checker path, UNCERTAIN-triggered full-text escalation and the LLM fetch agent
 were removed 2026-10-29 (ROADMAP "Next steps" item 3); the checker client lives on in
@@ -44,9 +44,9 @@ from fetch_full_text import fetch_fulltext_deterministic, fetch_page, library_fi
 import model_server
 import verdict
 
-# Fetching is network-bound; the decision model gets one thread per server slot (verdict.KEV_SERVER_ARGS).
+# Fetching is network-bound; the decision model gets one thread per server slot (verdict.SERVER_ARGS).
 PREFETCH_WORKERS = 8
-KEV_WORKERS = 4
+SCORE_WORKERS = 4
 SCORER = "stock"  # set by --scorer
 PAPER_DOI = None  # the citing paper's own DOI (input "paper_doi"): no reference is matched to it
 PAPER_YEAR = None  # the citing paper's year, for pairs with "year": true (paper_year)
@@ -281,8 +281,8 @@ def fetch_all(refs: dict, numbers: list, job_dir: Path, pool: ThreadPoolExecutor
 # ---------------------------------------------------------------------------
 
 def verify_citation(citation_index: int, citation: dict, job_dir: Path, refs: dict,
-                    ref_result: dict, kev_url: str = verdict.KEV_URL) -> dict:
-    """Score one citation with Kev-4B on the abstract + retrieved full-text sentences (verdict.py)."""
+                    ref_result: dict, model_url: str = verdict.MODEL_URL) -> dict:
+    """Score one citation with the decision model on the abstract + retrieved full-text sentences (verdict.py)."""
     ref_number = citation["ref_number"]
     claim = citation["claim"]
     base = {"citation_index": citation_index, "ref_number": ref_number, "claim": claim}
@@ -302,7 +302,7 @@ def verify_citation(citation_index: int, citation: dict, job_dir: Path, refs: di
         return skipped("not_a_sentence")
     cut = verdict.params().get("fragment_min")
     if cut is not None and SCORER != "readout":  # readout mixes endpoints: not asked there
-        p = verdict.fragment(" ".join(claim.split()), ref_number, kev_url)
+        p = verdict.fragment(" ".join(claim.split()), ref_number, model_url)
         if p >= cut:
             return skipped("fragment", fragment=round(p, 3))
     webpage = ref_result.get("content_type") == "webpage"
@@ -317,11 +317,11 @@ def verify_citation(citation_index: int, citation: dict, job_dir: Path, refs: di
     if not abstract and not text:
         return skipped("webpage_ref" if webpage else "no_abstract" if found else "ref_not_found")
 
-    # Kev was fitted on claims whose cited group reads [1] and other groups [2], [3], ...
-    kev_claim, kev_ref = verdict.mark_claim(claim, ref_number, citation.get("marker"),
+    # The models were fitted on claims whose cited group reads [1] and other groups [2], [3], ...
+    marked, marked_ref = verdict.mark_claim(claim, ref_number, citation.get("marker"),
                                             citation.get("sentence_markers", ()))
-    kev_claim = verdict.cut_claim(verdict.join_breaks(kev_claim))
-    retrieved = verdict.retrieve(kev_claim, abstract or "", text) if text else []
+    marked = verdict.cut_claim(verdict.join_breaks(marked))
+    retrieved = verdict.retrieve(marked, abstract or "", text) if text else []
     if not abstract and not retrieved:
         return skipped("webpage_ref" if webpage else "no_abstract" if found else "ref_not_found")
     entry = None if SCORER == "readout" else verdict.entry_text(refs.get(str(ref_number), {}).get("ref_text"))
@@ -330,15 +330,15 @@ def verify_citation(citation_index: int, citation: dict, job_dir: Path, refs: di
     t0 = time.time()
     try:
         if gate is not None and prev and SCORER != "readout":   # the sentence before, for a claim that points back to it
-            alone = verdict.standalone(" ".join(claim.split()), ref_number, kev_url)   # asked with fragment: no extra read
+            alone = verdict.standalone(" ".join(claim.split()), ref_number, model_url)   # asked with fragment: no extra read
             context = verdict.context_text(prev) if 1 - alone >= gate else None
-        ask = verdict.readout_ask if SCORER == "readout" else verdict.kev_ask
-        answers = ask({"ref_number": kev_ref, "claim": kev_claim, "entry": entry, "year": year, "context": context,
-                       "abstract": verdict.reference_text(abstract, retrieved)}, kev_url,
+        ask = verdict.readout_ask if SCORER == "readout" else verdict.ask_model
+        answers = ask({"ref_number": marked_ref, "claim": marked, "entry": entry, "year": year, "context": context,
+                       "abstract": verdict.reference_text(abstract, retrieved)}, model_url,
                       also=("wrong_doc",) if webpage else ())
     except Exception as e:
         # The URL in skip_reason marks it as a server error: counted towards the abort, redone on resume.
-        return {**base, "verdict": None, "skipped": True, "skip_reason": f"error: decision model at {kev_url}: {e}",
+        return {**base, "verdict": None, "skipped": True, "skip_reason": f"error: decision model at {model_url}: {e}",
                 "timing": {"fulltext_s": round(t_fulltext, 1), "total_s": round(time.time() - t_start, 1)}}
     t_check = time.time() - t0
     if webpage and answers["wrong_doc"] >= WRONG_DOC_MIN:
@@ -353,16 +353,16 @@ def verify_citation(citation_index: int, citation: dict, job_dir: Path, refs: di
                    else "full_text" if retrieved else "abstract"),
         "full_text_status": ft.get("status"),
         "full_text_source": ft.get("source"),
-        # The three best BM25 matches, best first; "retrieved" is what Kev saw, in document order.
+        # The three best BM25 matches, best first; "retrieved" is what the model saw, in document order.
         "evidence": [s for _, s in sorted(retrieved)[:3]],
         "retrieved": [s for _, s in retrieved],
-        "kev_claim": kev_claim,
+        "kev_claim": marked,
         "kev_entry": entry,
         "kev_year": year,
         "kev_context": context,   # the sentence before, when the gate gave it to the model
         "standalone": None if alone is None else round(alone, 3),   # P(yes) it reads alone; asked only with a sentence before
         "kev": answers,
-        "missing_numbers": verdict.missing_numbers(kev_claim, verdict.reference_text(abstract, retrieved)),
+        "missing_numbers": verdict.missing_numbers(marked, verdict.reference_text(abstract, retrieved)),
         "cited_with": verdict.cited_with(claim, ref_number, citation.get("marker"), citation.get("sentence_markers", ())),
         "skipped": False,
         "skip_reason": None,
@@ -371,13 +371,13 @@ def verify_citation(citation_index: int, citation: dict, job_dir: Path, refs: di
     }
 
 
-def _is_kev_error(result: dict, kev_url: str) -> bool:
+def _is_server_error(result: dict, model_url: str) -> bool:
     # "Kev-4B at": jobs from before the pipeline moved to d3-nano, still redone on resume. localhost is 127.0.0.1: jobs
     # from before the default moved.
     def same(s):
         return s.replace("//localhost:", "//127.0.0.1:")
     return same(result.get("skip_reason") or "").startswith(
-        (f"error: decision model at {same(kev_url)}", f"error: Kev-4B at {same(kev_url)}"))
+        (f"error: decision model at {same(model_url)}", f"error: Kev-4B at {same(model_url)}"))
 
 
 def _result_line(result: dict) -> str:
@@ -392,14 +392,14 @@ def _result_line(result: dict) -> str:
 # Main
 # ---------------------------------------------------------------------------
 
-def claim_only_pass(results: list, citations_dir: Path, kev_url: str) -> None:
+def claim_only_pass(results: list, citations_dir: Path, model_url: str) -> None:
     """The readout scorer's claim-only answers, which only feed the report's methods note, after all the reads (verdict.readout_ask)."""
     def one(r):
         f = {"ref": 1 if "[1]" in r["kev_claim"] else r["ref_number"], "claim": r["kev_claim"], "abstract": ""}
-        r["kev"].update(verdict.claim_only(f, kev_url))
+        r["kev"].update(verdict.claim_only(f, model_url))
         path = citations_dir / f"{r['citation_index']:03d}_ref{r['ref_number']:03d}.json"
         path.write_text(json.dumps(r, indent=2, ensure_ascii=False), encoding="utf-8")
-    with ThreadPoolExecutor(max_workers=KEV_WORKERS) as pool:
+    with ThreadPoolExecutor(max_workers=SCORE_WORKERS) as pool:
         list(pool.map(one, [r for r in results if r.get("verdict") == "SCORED" and "methods_claimonly" not in r["kev"]]))
 
 
@@ -417,7 +417,7 @@ def add_options(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--scorer", choices=verdict.SCORERS, default="stock",
                         help="stock: the pair's answers and regression (d3-mini, one read). readout: stock d3-nano, one read, "
                              "with weights fitted on human labels (verdict_readout.json). A resumed job keeps its own.")
-    parser.add_argument("--kev-url", default=verdict.KEV_URL,
+    parser.add_argument("--model-url", default=verdict.MODEL_URL,
                         help="llama.cpp server with the decision model. Used if running, otherwise started and "
                              "stopped again at exit.")
     parser.add_argument("--llama-server", default=None,
@@ -436,11 +436,11 @@ def run(args: argparse.Namespace) -> Path:
     """Verify args.citations_json and write the report; returns the report's path."""
     if not args.no_cache:
         http_client.enable_http_cache()
-    kev_url = args.kev_url
+    model_url = args.model_url
     server_start_s = 0.0
     set_pair(args)
     # Checked first, so that a missing binary or model leaves no job dir behind.
-    server = None if model_server.server_running(kev_url) else model_server.server_paths(args.llama_server, args.model, SCORER)
+    server = None if model_server.server_running(model_url) else model_server.server_paths(args.llama_server, args.model, SCORER)
 
     with open(args.citations_json, encoding="utf-8") as f:
         data = json.load(f)
@@ -478,19 +478,19 @@ def run(args: argparse.Namespace) -> Path:
     log_file = open(job_dir / "run.log", "a", encoding="utf-8")
     sys.stdout = _Tee(sys.stdout, log_file)
 
-    print(f"Decision model server at {kev_url}... ", end="", flush=True)
+    print(f"Decision model server at {model_url}... ", end="", flush=True)
     proc = None
     if server:   # waited for once the fetches are under way: its 3-4 s of loading overlap them
         print("not running — starting")
-        server_args = verdict.KEV_SERVER_ARGS + (verdict.READOUT_SERVER_ARGS if SCORER == "readout" else ())
+        server_args = verdict.SERVER_ARGS + (verdict.READOUT_SERVER_ARGS if SCORER == "readout" else ())
         t_server = time.time()
-        proc = model_server.llamacpp_launch(kev_url, *server, server_args, job_dir / "llama-server.log")
+        proc = model_server.llamacpp_launch(model_url, *server, server_args, job_dir / "llama-server.log")
     else:
         print("ok (already running, left running)")
 
     t_run_start = time.time()
     results = []
-    # Resume: keep cached verdicts except Kev server errors and citations of a reference whose PDF was saved in
+    # Resume: keep cached verdicts except model server errors and citations of a reference whose PDF was saved in
     # library/ since (the two-run loop: the report lists the PDFs to get, the second run reads them).
     # A citation checked again for its new PDF keeps what the earlier run gave it (before_library), so the report can
     # show what the PDF changed.
@@ -502,7 +502,7 @@ def run(args: argparse.Namespace) -> Path:
             if _new_in_library(c["ref_number"], job_dir, refs, cached.get("full_text_source")):
                 from_library.add(c["ref_number"])
                 before[idx] = {k: cached.get(k) for k in ("flag_score", "source", "skipped", "skip_reason")}
-            elif not _is_kev_error(cached, kev_url):
+            elif not _is_server_error(cached, model_url):
                 results.append(cached)
                 continue
         todo.append(idx)
@@ -519,12 +519,12 @@ def run(args: argparse.Namespace) -> Path:
                                                         indent=2), encoding="utf-8")
     if proc:
         try:
-            model_server.llamacpp_wait(kev_url, proc, job_dir / "llama-server.log")
+            model_server.llamacpp_wait(model_url, proc, job_dir / "llama-server.log")
         except SystemExit:
             fetch_pool.shutdown(wait=False, cancel_futures=True)
             raise
         server_start_s = round(time.time() - t_server, 1)
-    served, fitted = model_server.served_model(kev_url), Path(model_server.find_model(args.model, SCORER)).stem
+    served, fitted = model_server.served_model(model_url), Path(model_server.find_model(args.model, SCORER)).stem
     if not server and served not in (fitted, "decision model"):
         _log(f"WARNING: the running server has {served}; these scores are fitted on {fitted}. Stop it, or the scores mean nothing.")
     scorer = f"{served} (verdict.py)"
@@ -534,7 +534,7 @@ def run(args: argparse.Namespace) -> Path:
             "input_file": str(args.citations_json),
             "source_pdf": data.get("source_pdf", ""),
             "checker_model": scorer,
-            "checker_url": kev_url,
+            "checker_url": model_url,
             "fetcher": "keyless",   # the only fetcher since 2026-11-26; kept so old and new jobs read alike
             "web_search": False,
             "scorer": SCORER,
@@ -547,8 +547,8 @@ def run(args: argparse.Namespace) -> Path:
         }, indent=2), encoding="utf-8")
 
     _log(f"Job dir:  {job_dir}")
-    _log(f"Scorer:   {scorer}, {SCORER}  [@ {kev_url}]")
-    _log(f"Citations: {len(citations)}  |  {PREFETCH_WORKERS} fetch threads, {KEV_WORKERS} model threads")
+    _log(f"Scorer:   {scorer}, {SCORER}  [@ {model_url}]")
+    _log(f"Citations: {len(citations)}  |  {PREFETCH_WORKERS} fetch threads, {SCORE_WORKERS} model threads")
     print()
 
     counts = collections.Counter()
@@ -558,18 +558,18 @@ def run(args: argparse.Namespace) -> Path:
     if from_library:
         _log(f"New in library/: {len(from_library)} reference(s), their citations are checked again")
 
-    kev_pool = ThreadPoolExecutor(max_workers=KEV_WORKERS, thread_name_prefix="kev")
+    score_pool = ThreadPoolExecutor(max_workers=SCORE_WORKERS, thread_name_prefix="kev")
 
     def _task(idx: int) -> dict:
         c = citations[idx]
         try:
             ref_result = fetch_futures[c["ref_number"]].result()
-            return verify_citation(idx, c, job_dir, refs, ref_result, kev_url)
+            return verify_citation(idx, c, job_dir, refs, ref_result, model_url)
         except Exception as e:
             return {"citation_index": idx, "ref_number": c["ref_number"], "claim": c["claim"],
                     "verdict": None, "skipped": True, "skip_reason": f"error: {e}"}
 
-    futures = [(idx, kev_pool.submit(_task, idx)) for idx in todo]
+    futures = [(idx, score_pool.submit(_task, idx)) for idx in todo]
     consecutive_errors = 0
     for n_done, (idx, fut) in enumerate(futures, 1):
         c = citations[idx]
@@ -583,18 +583,18 @@ def run(args: argparse.Namespace) -> Path:
         _log(f"[{n_done}/{len(todo)}] ref {c['ref_number']}  {claim_preview!r}")
         _log(f"    {_result_line(result)}\n")
 
-        consecutive_errors = consecutive_errors + 1 if _is_kev_error(result, kev_url) else 0
+        consecutive_errors = consecutive_errors + 1 if _is_server_error(result, model_url) else 0
         if consecutive_errors >= MAX_CONSECUTIVE_ERRORS:
             _log(f"\nABORTING: {consecutive_errors} decision-model errors in a row. Last: {result['skip_reason']}\n"
                  f"The server must be llama.cpp build >= {model_server.MIN_LLAMACPP_BUILD} (/v1/systemone) with a decision model. "
                  f"Resume with: --job {job_dir}")
-            kev_pool.shutdown(wait=False, cancel_futures=True)
+            score_pool.shutdown(wait=False, cancel_futures=True)
             fetch_pool.shutdown(wait=False, cancel_futures=True)
             sys.exit(f"Aborted on decision-model errors, see {job_dir / 'run.log'}. Resume with: --job {job_dir}")
-    kev_pool.shutdown()
+    score_pool.shutdown()
     fetch_pool.shutdown()
     if SCORER == "readout":
-        claim_only_pass(results, citations_dir, kev_url)
+        claim_only_pass(results, citations_dir, model_url)
 
     for r in results:
         if r.get("skipped"):

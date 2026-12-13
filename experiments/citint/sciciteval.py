@@ -32,13 +32,14 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / "experiments" / "citint"))
 os.environ["CITECHECK_PARAMS"] = os.environ.get("CITECHECK_PARAMS") or str(ROOT / "verdict_params_d3mini_entry.json")   # another pair: CITECHECK_PARAMS
 PAIR_TAG = "" if Path(os.environ["CITECHECK_PARAMS"]).name == "verdict_params_d3mini_entry.json" else     "_" + Path(os.environ["CITECHECK_PARAMS"]).stem.replace("verdict_params_d3mini_", "")
+import model_server  # noqa: E402
 import verdict  # noqa: E402
 import reads as R  # noqa: E402
 
 DATA = ROOT / "datasets/sciciteval/experiment_dataset.tsv"
 RV = ROOT / "datasets/refverifier-atiqser26/runs/stage4/gold/sciciteval/stage34_examples.csv"
 OUT = ROOT / ("jobs/sciciteval_scores%s.json" % PAIR_TAG)
-SERVER = ROOT / "llms/llamacpp-rocm-b12015/app/llama-server.exe"
+SERVER = model_server.find_llama_server()   # LLAMA_SERVER, a ROCm build in llms/, or llama-server on PATH
 URL = "http://127.0.0.1:8083"
 CUT = verdict.params()["read_cut"]
 _MARK = re.compile(r"\[\s*\d[\d\s,;–\-]*\]|\(\s*\d[\d\s,;–\-]*\)")
@@ -55,15 +56,15 @@ def claim_of(r):
 
 def ask(r):
     item = dict(ref_number=1, claim=claim_of(r), abstract=re.sub(r"\s+", " ", r["Cited_content"]).strip())
-    return verdict.kev_ask(item, URL)["overstates"]
+    return verdict.ask_model(item, URL)["overstates"]
 
 
 @contextlib.contextmanager
 def serve(tag="sciciteval"):
     """The pipeline's model server (ROCm build, production arguments) on 8083 for the length of the block."""
-    env = dict(os.environ); env["PATH"] = r"C:\Program Files\AMD\ROCm\7.2\bin;" + env["PATH"]
+    env = dict(os.environ)   # model_server put the HIP SDK on PATH
     log = open(ROOT / ("jobs/%s_server.log" % tag), "w")
-    p = subprocess.Popen([str(SERVER), "-m", str(ROOT / verdict.params()["model"]), "--port", "8083"] + list(verdict.KEV_SERVER_ARGS),
+    p = subprocess.Popen([str(SERVER), "-m", str(ROOT / verdict.params()["model"]), "--port", "8083"] + list(verdict.SERVER_ARGS),
                          stdout=log, stderr=log, env=env)
     try:
         while True:

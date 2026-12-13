@@ -99,7 +99,7 @@ def fetch(job, split):
     print(split, len(todo), "refs in %.0f s" % (time.time() - t0), dict(done))
 
 
-def score(job, split, url=verdict.KEV_URL, tag="", fresh=""):
+def score(job, split, url=verdict.MODEL_URL, tag="", fresh=""):
     """With a tag: a rerun after a claim change, into results<tag>_<split>.json. Citations whose marked claim is the
     same under verdict.cut_claim keep their earlier result, so only the changed ones go to Kev. With fresh (another
     model): every citation goes to Kev. With fresh "abstract-only": every citation is scored as if no full text had
@@ -123,7 +123,7 @@ def score(job, split, url=verdict.KEV_URL, tag="", fresh=""):
         c, p = r["citation"], job / r["pmcid"]
         ref = json.loads((p / "refs" / ("%03d.json" % c["ref_number"])).read_text(encoding="utf-8"))
         return key(r), vc.verify_citation(0, c, p, load_refs(job, r["pmcid"]), ref, url)
-    with ThreadPoolExecutor(vc.KEV_WORKERS) as ex:
+    with ThreadPoolExecutor(vc.SCORE_WORKERS) as ex:
         for n, (k, v) in enumerate(ex.map(one, todo), 1):
             out[k] = v
             if n % 200 == 0:
@@ -189,7 +189,7 @@ def joined(job, split):
     return out
 
 
-def replay(job, split, url=verdict.KEV_URL):
+def replay(job, split, url=verdict.MODEL_URL):
     """Swap one side at a time, on the items that have both inputs: the real claim with the
     benchmark's evidence, and the benchmark's claim with evidence retrieved from our fetched text."""
     blind = {}
@@ -206,12 +206,12 @@ def replay(job, split, url=verdict.KEV_URL):
         text = json.loads(ft.read_text(encoding="utf-8")) if ft.exists() else {}
         text = text.get("text") if text.get("status") == "found" else None
         got = verdict.retrieve(item["claim_marked"], ref["abstract"], text)             if text and len(text) >= vc.FULLTEXT_MIN_CHARS else []
-        return i, {"real_claim_clean_evidence": verdict.kev_ask(
+        return i, {"real_claim_clean_evidence": verdict.ask_model(
                        {"ref_number": 1, "claim": v["kev_claim"], "abstract": blind[i]["abstract"]}, url),
-                   "clean_claim_real_evidence": verdict.kev_ask(
+                   "clean_claim_real_evidence": verdict.ask_model(
                        {"ref_number": 1, "claim": item["claim_marked"],
                         "abstract": verdict.reference_text(ref["abstract"], got)}, url)}
-    with ThreadPoolExecutor(vc.KEV_WORKERS) as ex:
+    with ThreadPoolExecutor(vc.SCORE_WORKERS) as ex:
         out = dict(ex.map(one, todo.items()))
     json.dump(out, open(job / ("replay_%s.json" % split), "w", encoding="utf-8"), ensure_ascii=False)
     clean = clean_scores()

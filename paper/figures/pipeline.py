@@ -1,4 +1,4 @@
-"""Figure 1: the pipeline and how long each stage takes. Run: paper/.venv/Scripts/python paper/figures/pipeline.py
+"""Figure 1: the pipeline and how long each stage takes. Run: python paper/figures/pipeline.py
 
 Top: the four stages, each with what it measured on the 10 papers of the speed run (experiments/loop/speed_paper.py,
 2026-11-13, cold HTTP cache). Bottom: those 10 cold runs on one time axis, from the command to the report.

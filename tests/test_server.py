@@ -88,7 +88,7 @@ def test_rocm_sdk_env_then_program_files(tmp_path, monkeypatch):
 
 
 def test_model_order(machine, monkeypatch):
-    assert ms.find_model() == vc.verdict.KEV_MODEL
+    assert ms.find_model() == vc.verdict.DEFAULT_MODEL
     monkeypatch.setenv("CITECHECK_MODEL", "env.gguf")
     assert ms.find_model() == "env.gguf"
     assert ms.find_model("flag.gguf") == "flag.gguf"
@@ -97,7 +97,7 @@ def test_model_order(machine, monkeypatch):
 def test_missing_binary_says_what_to_do(machine):
     with pytest.raises(SystemExit) as e:
         ms.server_paths()
-    assert "LLAMA_SERVER" in str(e.value) and "--kev-url" in str(e.value)
+    assert "LLAMA_SERVER" in str(e.value) and "--model-url" in str(e.value)
 
 
 def test_missing_binary_names_the_given_path(machine, monkeypatch):
@@ -125,7 +125,7 @@ def test_missing_d3_nano_names_its_own_download(machine, monkeypatch):
 
 def test_default_pair_is_d3_mini():
     assert vc.verdict.PARAMS_PATH.name == "verdict_params_d3mini_entry.json"
-    assert ms.find_model() == vc.verdict.KEV_MODEL
+    assert ms.find_model() == vc.verdict.DEFAULT_MODEL
 
 
 def test_both_pair_files_name_their_model():

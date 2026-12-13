@@ -45,7 +45,7 @@ CHECKED_ON = {"abstract": "checked on abstract only", "webpage": "checked on a w
               "full_text": "checked on the full text, no abstract"}
 
 # The older pairs' answers (Kev-4B, d3-nano) shown with a citation to read, as "label P(yes)".
-KEV_SHOWN = [("states", "text states it"), ("overstates", "claim stronger than text"),
+ANSWERS_SHOWN = [("states", "text states it"), ("overstates", "claim stronger than text"),
              ("same_topic", "same subject")]
 
 # The SemanticCite checker's verdicts, in job dirs from before 2026-10-29: these keep their own layout.
@@ -85,8 +85,8 @@ def _figure_missing(r: dict) -> bool:
     """A number in the claim is not in the text read, so a citation a reader opens says so. It does not change the tier: as a
     gate it did no better than a stricter cut (ROADMAP "Improvement loop, session 2"). Not for claims read as methods or table
     rows ("Python 3.0", "Clustering 16 (31 %)"), which were two thirds of these on real papers."""
-    kev = r.get("kev") or {}
-    return bool(r.get("missing_numbers")) and kev.get("methods_claimonly", 0) < FIGURE_NOTE_MAX and kev.get("category_claimonly", 0) < FIGURE_NOTE_MAX
+    answers = r.get("kev") or {}
+    return bool(r.get("missing_numbers")) and answers.get("methods_claimonly", 0) < FIGURE_NOTE_MAX and answers.get("category_claimonly", 0) < FIGURE_NOTE_MAX
 
 
 def _cited_with(r: dict) -> str:
@@ -228,9 +228,9 @@ def _read_entry(r: dict, rank: int = None) -> list:
     head = f"#{rank}  ·  " if rank else ""
     lines = [f"#### {head}Citation {r['citation_index'] + 1}"
              f"  score {_score_of(r)}  [{source}]", "", f"> {r.get('claim', '')}", ""]
-    kev = r["kev"]
-    shown = [f"{label} {kev[q]:.2f}" for q, label in KEV_SHOWN if q in kev]   # the readout scorer has no such answers
-    if shown and not (len(shown) == 1 and kev.get("overstates") == r["flag_score"]):   # the one-question score is its answer
+    answers = r["kev"]
+    shown = [f"{label} {answers[q]:.2f}" for q, label in ANSWERS_SHOWN if q in answers]   # the readout scorer has no such answers
+    if shown and not (len(shown) == 1 and answers.get("overstates") == r["flag_score"]):   # the one-question score is its answer
         lines.append("Answers: " + " · ".join(shown) + "  ")
     if source == "abstract":
         lines.append(f"*Note: {CHECKED_ON[source]} (full text: {r.get('full_text_status')}).*  ")
@@ -244,9 +244,9 @@ def _read_entry(r: dict, rank: int = None) -> list:
         lines.append(f"*Not in the text checked: {', '.join(r['missing_numbers'])}.*  ")
     if r.get("cited_with"):
         lines.append(f"*{_cited_with(r)}: it may be unclear which of them supports which part of the claim.*  ")
-    if kev.get("methods_claimonly", 0) >= 0.5:
+    if answers.get("methods_claimonly", 0) >= 0.5:
         lines.append("*May be a methods citation (source of a dataset, method or tool).*  ")
-    if kev.get("wrong_doc", 0) >= 0.5:  # only in older jobs
+    if answers.get("wrong_doc", 0) >= 0.5:  # only in older jobs
         lines.append("*The fetched text may be the wrong document or a page header.*  ")
     if r.get("evidence"):
         lines += ["", "Closest passages in the web page:" if source == "webpage" else "Closest passages in the full text:"]

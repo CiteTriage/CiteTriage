@@ -1,7 +1,7 @@
 """
 model_server.py — The llama.cpp server for the decision model: which binary and model to start, starting it (stopped
 again at exit), waiting for it, and what a running one has loaded. verify_citations.run starts one only if nothing
-answers at --kev-url.
+answers at --model-url.
 """
 
 import atexit
@@ -54,7 +54,7 @@ def find_llama_server(given: str = None) -> Optional[str]:
 def find_model(given: str = None, scorer: str = "stock") -> str:
     """The GGUF to load: --model, $CITECHECK_MODEL, the model the scores are fitted on, the default path in llms/."""
     paired = verdict.READOUT_MODEL if scorer == "readout" else verdict.params().get("model")
-    return given or os.environ.get("CITECHECK_MODEL") or (str(Path(__file__).parent / paired) if paired else verdict.KEV_MODEL)
+    return given or os.environ.get("CITECHECK_MODEL") or (str(Path(__file__).parent / paired) if paired else verdict.DEFAULT_MODEL)
 
 
 def server_paths(llama_server: str = None, model: str = None, scorer: str = "stock") -> tuple:
@@ -65,10 +65,10 @@ def server_paths(llama_server: str = None, model: str = None, scorer: str = "sto
         sys.exit((f"llama-server not found at {wanted} (--llama-server / LLAMA_SERVER).\n" if wanted else
                   "llama-server not found.\n") +
                  f"Install llama.cpp (build >= {MIN_LLAMACPP_BUILD}, for /v1/systemone) and put llama-server on PATH, "
-                 "set LLAMA_SERVER to its full path, or pass --kev-url for a server that is already running.")
+                 "set LLAMA_SERVER to its full path, or pass --model-url for a server that is already running.")
     model = find_model(model, scorer)
     if not os.path.isfile(model):
-        size, url, _ = verdict.DOWNLOADS.get(Path(model).name, verdict.DOWNLOADS[Path(verdict.KEV_MODEL).name])
+        size, url, _ = verdict.DOWNLOADS.get(Path(model).name, verdict.DOWNLOADS[Path(verdict.DEFAULT_MODEL).name])
         sys.exit(f"Model not found: {model}\n"
                  f"Download it ({size}): curl -L --create-dirs -o \"{model}\" {url}\n"
                  "or set CITECHECK_MODEL to the file's path.")
@@ -159,5 +159,5 @@ def served_model(url: str) -> str:
 def check_server(args, scorer: str) -> None:
     """Exit now, saying what to do, if the run could not get a server (args: verify_citations.add_options; scorer and
     pair as verify_citations.set_pair set them)."""
-    if not server_running(args.kev_url):
+    if not server_running(args.model_url):
         server_paths(args.llama_server, args.model, scorer)

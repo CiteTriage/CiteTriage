@@ -71,7 +71,7 @@ def run(ids):
     import model_server
     OUT.mkdir(parents=True, exist_ok=True)
     try:
-        up = requests.get(f"{verdict.KEV_URL}/health", timeout=3).json().get("status") == "ok"
+        up = requests.get(f"{verdict.MODEL_URL}/health", timeout=3).json().get("status") == "ok"
     except requests.RequestException:
         up = False
     if up:
@@ -80,7 +80,7 @@ def run(ids):
         binary, model = model_server.server_paths()
         log = OUT / "llama_server.log"
         t = time.time()
-        model_server.llamacpp_wait(verdict.KEV_URL, model_server.llamacpp_launch(verdict.KEV_URL, binary, model, verdict.KEV_SERVER_ARGS, log), log)
+        model_server.llamacpp_wait(verdict.MODEL_URL, model_server.llamacpp_launch(verdict.MODEL_URL, binary, model, verdict.SERVER_ARGS, log), log)
         print(f"server up {time.time() - t:.1f} s ({Path(model).name})", flush=True)
     env = dict(os.environ, PYTHONIOENCODING="utf-8")
     env.pop("CITECHECK_HTTP_CACHE", None)

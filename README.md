@@ -102,7 +102,7 @@ python report.py jobs/job_xxx --compact       # prints the short summary
 |---|---|---|
 | `--llama-server PATH` | `LLAMA_SERVER` | The llama-server binary. Otherwise a ROCm build in `llms/`, then `llama-server` on PATH. |
 | `--model PATH` | `CITECHECK_MODEL` | The GGUF to load. Default `llms/screen/d3mini/vllm-d3-mini-Q4_K_M.gguf`. |
-| `--kev-url URL` | | The model server, default `http://127.0.0.1:8083`. One already running there is used and left running. |
+| `--model-url URL` | | The model server, default `http://127.0.0.1:8083`. One already running there is used and left running. |
 | `--quiet` | | Print only the summary. The progress stays in the job's `run.log`. |
 | `--job DIR` | | Resume a job: finished citations are kept. |
 | `--refs 17,18` | | Check only these reference numbers. |
@@ -124,7 +124,8 @@ checked) is refused.
 
 - `report.md`: the citations worth checking, highest score first and grouped by reference, with the passages the model
   read; then those not checked, with the reason; then those with no problem found, one line each.
-- `citations/`: one JSON file per citation, with its score and what the model read.
+- `citations/`: one JSON file per citation, with its score and what the model read. The fields named `kev...` hold
+  the model's answers and inputs; the name is from the project's first decision model, Kev-4B.
 - `refs/`, `fulltext/`: the fetched abstracts and full texts.
 - `run.log`, `verify_summary.json`, `config.json`.
 
@@ -156,6 +157,12 @@ python -m pytest tests/ -q
 
 No network and no model are needed. The web page's tests are skipped unless its requirements
 (`alpha/requirements.txt`) are installed.
+
+## Reading the code
+
+The comments record why things are as they are, with the measurements behind them. Some name development files
+(`ROADMAP.md`, `TRIED.md`, `CLAUDE.md`, `docs/history/`, other experiment scripts) that stayed in the development
+repository and are not here.
 
 ## Licence
 

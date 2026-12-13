@@ -1,6 +1,6 @@
 """Figure 2: where each group of labelled citations lands in the ranked list. Run (after
 experiments/citint/split_features.py):
-    paper/.venv/Scripts/python paper/figures/score_rows.py
+    python paper/figures/score_rows.py
 
 Place in the list: each citation's place when its list is read highest score first, as a share of the list (0% = read
 first). The score's values are the model's output; its order is what the tool uses, so the place keeps what matters and

@@ -1,5 +1,5 @@
 """Figure 3: what each reader buys against what it costs. Run:
-    paper/.venv/Scripts/python paper/figures/size_speed.py    -> size_speed.png, size_speed.svg, size_speed_data.csv
+    python paper/figures/size_speed.py    -> size_speed.png, size_speed.svg, size_speed_data.csv
 
 Accuracy: each reader's own AUC on the 2,225 labelled train + dev citations of jobs/e2e_20261110 (identical inputs and
 skips; Sonnet answered 2,224), 95% intervals from 2,000 resamples of the 80 cited papers (seed 1). The paired changes

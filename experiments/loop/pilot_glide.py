@@ -212,9 +212,9 @@ def e2e(job):
     import end_to_end as E
     import verdict
     import model_server
-    if not model_server.server_running(verdict.KEV_URL):
+    if not model_server.server_running(verdict.MODEL_URL):
         binary, model = model_server.server_paths()
-        model_server.llamacpp_start(verdict.KEV_URL, binary, model, verdict.KEV_SERVER_ARGS, Path(job) / "server_glide.log")
+        model_server.llamacpp_start(verdict.MODEL_URL, binary, model, verdict.SERVER_ARGS, Path(job) / "server_glide.log")
     key = open(ROOT / "llms" / "fastino_key.txt", encoding="utf-8-sig").readline().strip()
     s = requests.Session(); s.headers["X-API-Key"] = key
     local = verdict._post
@@ -237,7 +237,7 @@ def e2e(job):
     verdict._post = post
     print("pair", verdict.PARAMS_PATH.name, "entry", bool(verdict.params().get("entry")), flush=True)
     for split in ("dev", "train"):
-        E.score(Path(job), split, verdict.KEV_URL, "_glide", "fresh")
+        E.score(Path(job), split, verdict.MODEL_URL, "_glide", "fresh")
     print("GLiDE input tokens %d (about $%.3f)" % (tokens[0], tokens[0] * 0.04e-6))
 
 

@@ -56,7 +56,7 @@ def server():
     binary, model = model_server.server_paths()
     t = time.time()
     log = ROOT / "jobs/speed_biorxiv_20261124/llama_server.log"
-    model_server.llamacpp_wait(verdict.KEV_URL, model_server.llamacpp_launch(verdict.KEV_URL, binary, model, verdict.KEV_SERVER_ARGS, log), log)
+    model_server.llamacpp_wait(verdict.MODEL_URL, model_server.llamacpp_launch(verdict.MODEL_URL, binary, model, verdict.SERVER_ARGS, log), log)
     (log.parent / "server_start.json").write_text(json.dumps({"server_start_s": round(time.time() - t, 1),
                                                               "binary": binary, "model": model}))
     print("server up", round(time.time() - t, 1), "s", flush=True)

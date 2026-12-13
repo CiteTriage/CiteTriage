@@ -731,6 +731,6 @@ def extract_paper(target: str) -> ExtractedPaper:
 
 def extract_from_url(url: str, timeout: int = 30) -> ExtractedPaper:
     """Download a PDF from a URL and extract its text as extract_from_path does."""
-    req = urllib.request.Request(url, headers={"User-Agent": "semanticcite/1.0"})
+    req = urllib.request.Request(url, headers={"User-Agent": "CiteTriage/1.0"})
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         return extract_from_path(resp.read())

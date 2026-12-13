@@ -10,7 +10,7 @@ The server runs on PILOT_PORT (default 8084, so an alpha-site check on 8083 neve
 on the GPU unless PILOT_NGL says otherwise (a partial offload for a model that does not fit; the free-memory check is then
 skipped); PILOT_ARGS adds server arguments (the 27B IQ4_XS: "-ot output\\.weight=CPU", the output head in RAM). PILOT_URL instead: a
 /v1/systemone server already running (another engine, e.g. knowline_serve.py), scored the same way. PILOT_TIMES=FILE: one
-citation at a time (KEV_WORKERS 1) and each `overstates` call's seconds appended to FILE, so the time per citation comes
+citation at a time (SCORE_WORKERS 1) and each `overstates` call's seconds appended to FILE, so the time per citation comes
 from the same run as the scores (Figure 2, 2026-11-29: the d3 models timed as the Qwen runs were). BIG_SPLITS: the
 splits scored, default "dev,train" (the test read: BIG_SPLITS=test on jobs/e2e_test_20261205).
 """
@@ -25,9 +25,10 @@ import requests
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / "experiments" / "citint"))
 import end_to_end as E  # noqa: E402
+import model_server  # noqa: E402
 import verdict  # noqa: E402
 
-SERVER = ROOT / "llms/llamacpp-rocm-b12015/app/llama-server.exe"
+SERVER = model_server.find_llama_server()   # LLAMA_SERVER, a ROCm build in llms/, or llama-server on PATH
 PORT = os.environ.get("PILOT_PORT", "8084")
 URL = os.environ.get("PILOT_URL") or "http://127.0.0.1:" + PORT   # PILOT_URL: a /v1/systemone server already running (GGUF unused)
 
@@ -53,7 +54,7 @@ if __name__ == "__main__":
         sys.exit(0)
     ub = sys.argv[sys.argv.index("-ub") + 1] if "-ub" in sys.argv else "4096"
     ngl = os.environ.get("PILOT_NGL", "all")
-    env = dict(os.environ); env["PATH"] = r"C:\Program Files\AMD\ROCm\7.2\bin;" + env["PATH"]
+    env = dict(os.environ)   # model_server put the HIP SDK on PATH
     log = job / ("server%s.log" % tag)
     args = ["-m", gguf, "--port", PORT, "--fit", "off", "-ngl", ngl, "--parallel", "1", "-c", os.environ.get("PILOT_CTX", "8192"), "-b", ub, "-ub", ub]
     args += os.environ.get("PILOT_ARGS", "").split()
@@ -71,7 +72,7 @@ if __name__ == "__main__":
         local = verdict._post
         times = open(os.environ["PILOT_TIMES"], "a") if os.environ.get("PILOT_TIMES") else None
         if times:   # one read at a time, as the Qwen runs: each `overstates` call's seconds appended (Figure 2's time axis)
-            E.vc.KEV_WORKERS = 1
+            E.vc.SCORE_WORKERS = 1
 
         def post(url, body):
             if "fragment" in body["questions"]:

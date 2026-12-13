@@ -136,8 +136,8 @@ if __name__ == "__main__":
     y = np.array([r["y"] for r in rows]); g = np.array([r["paper"] for r in rows])
     print(len(rows), "citations,", len(set(g)), "cited papers, bad %.2f" % y.mean())
     show("flag_score as stored", np.array([r["v"]["flag_score"] for r in rows]), y)
-    kev = rows[0]["v"]["kev"]
-    feats = BASE if "fits_category" in kev else [f for f in ASKED if f in kev]   # a one-read pair asks fewer
+    answers = rows[0]["v"]["kev"]
+    feats = BASE if "fits_category" in answers else [f for f in ASKED if f in answers]   # a one-read pair asks fewer
     X = matrix(rows, feats)
     t = np.array([r["top10"] for r in rows])
     print("top10", t.sum(), "abstract", (~t).sum())

@@ -5,7 +5,7 @@ score them (verify_citations.py), write the report (report.py).
 Usage:
     python check_paper.py paper.pdf
     python check_paper.py draft.docx                      (or Markdown, a JATS .xml, a PMCID or a DOI: skips PDF to text)
-    python check_paper.py paper.pdf --kev-url http://127.0.0.1:8084
+    python check_paper.py paper.pdf --model-url http://127.0.0.1:8084
     python check_paper.py paper.pdf --job jobs/job_xxx    (resume)
     python check_paper.py paper.pdf --quiet               (only the summary; for agents)
 

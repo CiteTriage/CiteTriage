@@ -261,7 +261,7 @@ if __name__ == "__main__":
         ask = ask_claude_code
     if ll:
         ask = ask_llama
-        E.vc.KEV_WORKERS = 1   # one request at a time: a single slot that fits the card beats four that spill (llm-stack notes)
+        E.vc.SCORE_WORKERS = 1   # one request at a time: a single slot that fits the card beats four that spill (llm-stack notes)
     if "--summary" not in sys.argv:
         key = None if cc or ll else key_text()
         found = E.found_rows

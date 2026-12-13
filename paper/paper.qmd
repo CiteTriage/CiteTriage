@@ -3,6 +3,8 @@ title: "Ranking inaccurate citations with a small decision model"
 author:
   - name: Mikko Varonen
     orcid: 0009-0008-3262-1967
+    affiliations:
+      - name: Helsinki University Hospital (HUS), Helsinki, Finland
 date: today
 abstract: |
   **Motivation:** Studies across fields of science find that one in six to one in four citations does not support the
@@ -107,11 +109,13 @@ generative models add, and how long a whole paper takes.
 
 ## Data
 
-We measured accuracy on Citation-Integrity [@sarol2024], whose citing sentences come from published biomedical papers
+We measured accuracy on Citation-Integrity [@sarol2024; @sarol2024data], whose citing sentences come from published biomedical papers
 and were labelled by people against the full cited papers. We ran CiteTriage on the citing papers and used the 2,225
 citations of the dataset's training and development splits that it extracted and that match a label (821 labelled
 inaccurate, from 80 cited papers). The 555 citations of its test split (197 inaccurate, from 20 cited papers) were held
-out and scored once, after the method was fixed. Speed, extraction and fetching were
+out and scored once, after the method was fixed. No model was trained: d3-mini and the other models were used as
+released, and the only values fitted, the cut-off and the calibration of the probabilities shown, were fitted on the
+training and development splits. Speed, extraction and fetching were
 measured on preprints from bioRxiv 10k [@ecer2020biorxiv10k], a set of 10,000 bioRxiv preprints posted from 2014 to
 2018. @tbl-data lists every data set and what it was used for.
 
@@ -123,7 +127,7 @@ measured on preprints from bioRxiv 10k [@ecer2020biorxiv10k], a set of 10,000 bi
 | bioRxiv 10k, test split | 100 preprints drawn at random, from 21 subjects | Time per paper |
 | bioRxiv 10k, test split | 195 preprints drawn at random | Fetching (Supplementary section S1) |
 | bioRxiv 10k, validation split | 1,988 preprints with hand-made XML, held out from development | Extraction (Supplementary section S1) |
-| SciCiteVal [@liu2026sciciteval], SciFact [@wadden2020fact], SCitance [@alvarez2024scitance] | Claims or citing sentences with artificial errors: changed, negated or paired with an unrelated text | How far the score carries (Supplementary section S3) |
+| SciCiteVal [@liu2026sciciteval; @liu2026scicitevaldata], SciFact [@wadden2020fact; @wadden2020factdata], SCitance [@alvarez2024scitance; @alvarez2024scitancedata] | Claims or citing sentences with artificial errors: changed, negated or paired with an unrelated text | How far the score carries (Supplementary section S3) |
 
 ## From manuscript to model input
 
@@ -275,7 +279,10 @@ the Introduction. The annotators agreed only fairly, with kappa 0.18 to 0.31 bet
 labels are disputable. A model graded against such labels disagrees with them on many citations even if it reads as
 well as a person. d3-mini is not fine-tuned on these labels, since a model fitted to them learns the annotators'
 strictness along with their judgement. In a trial on an earlier version of the pipeline, d3-mini trained on the
-labelled citations of 54 cited papers scored lower on those of 25 others (AUC -0.011, -0.019 to -0.003). Citation
+labelled citations of 54 cited papers scored lower on those of 25 others (AUC -0.011, -0.019 to -0.003). d3-mini's
+model card does not name its training data, so we cannot rule out that it, or Qwen3.5-4B, which it was built from, saw
+Citation-Integrity, public since 2024; the same holds for the larger models compared. The held-out test split guards
+only against our own tuning. Citation
 groups are the weak part for the score: a citation in a group of references scores AUC 0.75, against 0.82 for a
 citation that stands alone, because accurate citations in groups score higher. A claim made with several references is
 probably only partly supported by any one of them, and labels given per reference cannot grade a method that judges
@@ -295,10 +302,28 @@ A decision model of 4.5 billion parameters, reading the abstract and the passage
 ranks a manuscript's citations about as well as much larger models do. On one consumer graphics card it checks a
 preprint in about half a minute, and the manuscript never leaves the author's computer.
 
-# Reproducibility
+# Acknowledgements
 
-Code and the model + line pair; the datasets are not redistributed. The repository is AGPL-3.0 (PyMuPDF). TODO: state
-the release plan.
+Claude (Anthropic), mainly Claude Opus 5.5, was used for writing code and for reviewing the manuscript. The author is solely
+responsible for the content of the paper.
+
+# Funding
+
+This project has received funding from the European Union's Horizon Europe research and innovation programme
+under grant agreement HORIZON-HLTH-2021-DISEASE-04 No 101057553 and from the State Research Funds (HUS) in Finland
+(TYH2024335). The funders were not involved in the design of the study, the collection or analysis of the data, or the
+writing of the manuscript.
+
+# Conflict of interest
+
+None declared.
+
+# Data availability
+
+All data sets used are public and are cited where they are described (@tbl-data); they are not redistributed with the code. The
+scores, model answers and times behind every result, without the text of the papers, are in the code repository, with
+the scripts that recompute the paper's numbers and figures from them. The code is released under the AGPL-3.0 licence.
+TODO: the repository URL and the Zenodo DOI of the version used.
 
 # References
 

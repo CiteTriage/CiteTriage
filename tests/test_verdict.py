@@ -157,7 +157,7 @@ def test_one_question_pair_asks_no_claim_only_questions(monkeypatch):
     monkeypatch.setattr(verdict, "_params", {"features": ["overstates"], "ask": ["overstates"], "claim_only": False})
     posted = []
     monkeypatch.setattr(verdict, "_post", lambda url, body: posted.append(body) or {"overstates": {"noul": 0.4}})
-    out = verdict.kev_ask({"ref_number": 1, "claim": "X [1].", "abstract": "Y."}, "http://x")
+    out = verdict.ask_model({"ref_number": 1, "claim": "X [1].", "abstract": "Y."}, "http://x")
     assert out == {"overstates": 0.4} and len(posted) == 1
 
 
@@ -168,7 +168,7 @@ def test_entry_pair_shows_the_reference_entry_above_its_text(monkeypatch):
     for pair in ({"ask": ["overstates"], "claim_only": False}, {"ask": ["overstates"], "claim_only": False, "entry": True}):
         monkeypatch.setattr(verdict, "_params", pair)
         entry = verdict.entry_text("Benjamini Y, Hochberg Y. **Controlling the false discovery rate.** JRSS B 1995.")
-        verdict.kev_ask({**item, "entry": entry}, "http://x")
+        verdict.ask_model({**item, "entry": entry}, "http://x")
     without, with_entry = posted[0]["state"], posted[1]["state"]
     assert "REFERENCE 1:" not in without and without == verdict.STATE.format(ref=1, claim=item["claim"], abstract="FDR.")
     assert ('"We used the BH method [1]."\n\nREFERENCE 1:\nBenjamini Y, Hochberg Y. Controlling the false discovery rate. '
@@ -191,7 +191,7 @@ def test_europepmc_front_matter_and_ref_list_dropped(monkeypatch):
     assert text.startswith("Body text.") and "1078-8956" not in text and "Ani N" not in text
 
 
-KEV = {"states": 0.1, "overstates": 0.8, "same_topic": 0.9, "methods_claimonly": 0.1, "wrong_doc": 0.1}
+STORED_ANSWERS = {"states": 0.1, "overstates": 0.8, "same_topic": 0.9, "methods_claimonly": 0.1, "wrong_doc": 0.1}
 
 
 def _job(tmp_path, results, model="Kev-4B (verdict.py)", input_data=None):
@@ -207,7 +207,7 @@ def _job(tmp_path, results, model="Kev-4B (verdict.py)", input_data=None):
 
 def _scored(i, score, **fields):
     return {"citation_index": i, "ref_number": i + 1, "claim": "Claim %d [%d]." % (i, i + 1), "verdict": "SCORED",
-            "flag_score": score, "source": "abstract+full_text", "evidence": ["Evidence for %d." % i], "kev": KEV,
+            "flag_score": score, "source": "abstract+full_text", "evidence": ["Evidence for %d." % i], "kev": STORED_ANSWERS,
             "skipped": False, "skip_reason": None, **fields}
 
 
@@ -229,7 +229,7 @@ def read_cut():
 def test_report_sorts_citations_by_read_cut(tmp_path, read_cut):
     read_cut(read_cut=0.1, read_cut_note="Expected to let through few bad citations.")
     results = [_scored(i, s) for i, s in enumerate([0.9, -1.2, 2.5, 0.1, -0.4])]
-    results[2]["kev"] = dict(KEV, methods_claimonly=0.7)
+    results[2]["kev"] = dict(STORED_ANSWERS, methods_claimonly=0.7)
     md = report.generate(_job(tmp_path, results + [_skipped(5, "no_abstract")]))
     assert "| CHECK | 3 |" in md and "| NOT CHECKED | 1 |" in md and "| NO PROBLEM FOUND | 2 |" in md
     assert "| **Total** | **6** |" in md and "Expected to let through few bad citations." in md
@@ -329,7 +329,7 @@ def test_report_without_read_cut_ranks_and_passes_nothing(tmp_path, read_cut):
     assert md.index("#1  ·  Citation 2") < md.index("#2  ·  Citation 1")     # everything in full, none as a pass
 
 
-def test_report_fixed_cut_kev_jobs_use_their_scores(tmp_path, read_cut):
+def test_report_fixed_cut_old_jobs_use_their_scores(tmp_path, read_cut):
     read_cut(read_cut=0.0)
     md = report.generate(_job(tmp_path, [_scored(0, 1.0, verdict="FLAGGED"), _scored(1, -1.0, verdict="NOT_FLAGGED")]))
     assert "| CHECK | 1 |" in md and "| NO PROBLEM FOUND | 1 |" in md
@@ -390,7 +390,7 @@ def _verify(monkeypatch, tmp_path, ref_result, text=PAGE, wrong_doc=0.1, refs=RE
     monkeypatch.setattr(verify_citations, "fetch_fulltext_deterministic", lambda e: (
         {"status": "found", "text": text, "source": "europepmc"} if text else None))
     asked = []
-    monkeypatch.setattr(verdict, "kev_ask", lambda item, url, **kw: asked.append(item) or {**ANSWERS, "wrong_doc": wrong_doc})
+    monkeypatch.setattr(verdict, "ask_model", lambda item, url, **kw: asked.append(item) or {**ANSWERS, "wrong_doc": wrong_doc})
     return verify_citations.verify_citation(0, citation, tmp_path, refs, ref_result), asked
 
 
@@ -412,8 +412,8 @@ def test_year_goes_into_the_task_line(monkeypatch):
     monkeypatch.setattr(verdict, "_post", lambda url, body: posted.append(body) or {"overstates": {"noul": 0.4}})
     monkeypatch.setattr(verdict, "_params", {"ask": ["overstates"], "claim_only": False})
     item = {"ref_number": 1, "claim": "Arrays are still cheaper [1].", "abstract": "Arrays cost less."}
-    verdict.kev_ask(item, "http://x")
-    verdict.kev_ask({**item, "year": 2011, "context": "Sequencing costs fell."}, "http://x")
+    verdict.ask_model(item, "http://x")
+    verdict.ask_model({**item, "year": 2011, "context": "Sequencing costs fell."}, "http://x")
     assert posted[0]["state"] == verdict.STATE.format(ref=1, **{k: item[k] for k in ("claim", "abstract")})
     assert posted[1]["state"].startswith("TASK: check whether a cited reference supports the sentence that cites it. "
                                          "The citing paper is from 2011; judge the sentence as of then.\n\nPRECEDING TEXT")
@@ -450,7 +450,7 @@ def test_short_page_stays_skipped(monkeypatch, tmp_path):
     assert r["skip_reason"] == "webpage_ref" and not asked
 
 
-def test_page_kev_calls_unrelated_stays_skipped(monkeypatch, tmp_path):
+def test_page_wrong_doc_answer_stays_skipped(monkeypatch, tmp_path):
     r, _ = _verify(monkeypatch, tmp_path, PAGE_REF, wrong_doc=0.9)
     assert r["skipped"] and r["skip_reason"] == "webpage_ref"
 
@@ -498,11 +498,11 @@ def test_fetch_page(monkeypatch, url, status, text, found):
     (None, False),
 ])
 def test_server_errors_redone_on_resume(reason, redone):
-    assert verify_citations._is_kev_error({"skip_reason": reason}, "http://x:8083") is redone
+    assert verify_citations._is_server_error({"skip_reason": reason}, "http://x:8083") is redone
 
 
 def test_localhost_errors_redone_on_127():   # jobs from before the default URL moved
-    assert verify_citations._is_kev_error({"skip_reason": "error: decision model at http://localhost:8083: x"},
+    assert verify_citations._is_server_error({"skip_reason": "error: decision model at http://localhost:8083: x"},
                                           "http://127.0.0.1:8083")
 
 
@@ -522,7 +522,7 @@ def test_resume_rereads_a_reference_saved_in_library_since(monkeypatch, tmp_path
     assert verify_citations._load_or_fetch_fulltext(1, {"doi": "10.1/a"}, refs, job)["source"] == "library"
 
 
-def test_page_result_carries_kev_for_the_report(monkeypatch, tmp_path):
+def test_page_result_carries_answers_for_the_report(monkeypatch, tmp_path):
     r, _ = _verify(monkeypatch, tmp_path, PAGE_REF)
     assert r["source"] == "webpage" and r["kev"]["wrong_doc"] == 0.1
 
@@ -900,7 +900,7 @@ def test_reference_not_found_is_scored_on_a_pdf_saved_for_its_printed_entry(monk
     (tmp_path / (name + ".txt")).write_text("Detection of 2019 novel coronavirus (2019-nCoV) by real-time RT-PCR\n"
                                             + "The genes were amplified with these primers and probes. " * 60, encoding="utf-8")
     asked = {}
-    monkeypatch.setattr(verify_citations.verdict, "kev_ask", lambda inp, url, also=(): asked.update(inp) or {"overstates": 0.2})
+    monkeypatch.setattr(verify_citations.verdict, "ask_model", lambda inp, url, also=(): asked.update(inp) or {"overstates": 0.2})
     monkeypatch.setattr(verify_citations.verdict, "score", lambda answers, how: answers["overstates"])
     r = verify_citations.verify_citation(0, citation, job, refs, {"status": "not_found"})
     assert not r["skipped"] and r["source"] == "full_text" and r["full_text_source"] == "library" and asked["abstract"]

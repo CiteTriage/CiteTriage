@@ -4,13 +4,13 @@ verdict.py — Decision-model verdict on the abstract plus sentences retrieved f
 Replaces the SemanticCite checker (ROADMAP step 6). Per citation:
   1. retrieve(): the K best BM25 matches to the citing sentence among the full-text sentences
      not already in the abstract, in document order (experiments/citint/inputs.py, realtext.py)
-  2. kev_ask(): Kev-4B's yes/no questions (llama.cpp /v1/systemone), the same requests the
+  2. ask_model(): the decision model's yes/no questions (llama.cpp /v1/systemone), the same requests the
      experiments sent — experiments/decision_models/tune.py imports them from here
   3. score(): the model's P(yes) to "overstates". A pair file with "inputs" (the older pairs) puts the answers through
      a logistic regression instead (experiments/citint/reads.py --save). The file's read_cut splits READ from
      NO PROBLEM in report.py (experiments/citint/fit_one_question.py --save sets both cuts).
 
-Server (started by verify_citations.py): llama-server -m <KEV_MODEL> --port 8083 -ngl 99 <KEV_SERVER_ARGS>
+Server (started by verify_citations.py): llama-server -m <DEFAULT_MODEL> --port 8083 -ngl 99 <SERVER_ARGS>
 """
 
 import functools
@@ -28,8 +28,8 @@ from rank_bm25 import BM25Okapi
 
 # Not "localhost": llama-server listens on 127.0.0.1 only, and on Windows each new connection to localhost tries ::1
 # first and is refused after 2 s (the server probes, the start-up polls and each scoring thread's first call)
-KEV_URL = "http://127.0.0.1:8083"
-KEV_MODEL = str(Path(__file__).parent / "llms" / "screen" / "d3mini" / "vllm-d3-mini-Q4_K_M.gguf")
+MODEL_URL = "http://127.0.0.1:8083"
+DEFAULT_MODEL = str(Path(__file__).parent / "llms" / "screen" / "d3mini" / "vllm-d3-mini-Q4_K_M.gguf")
 READOUT_MODEL = str(Path(__file__).parent / "llms" / "screen" / "d3nano" / "vllm-d3-nano-Q8_0.gguf")  # verdict_readout.json is fitted on its vectors
 # Pinned to the revisions whose files the cuts were fitted on (CLAUDE.md "Files in llms/"): main now serves re-uploads
 # with one more header key and other hashes.
@@ -40,7 +40,7 @@ DOWNLOADS = {"vllm-d3-mini-Q4_K_M.gguf": ("3.7 GB", "https://huggingface.co/ggml
                                           "ab3d4378c268f7f3238a63607af40c0cb516e4482278b01c2f48e9d0698ce522"),
              "vllm-d3-nano-Q8_0.gguf": ("2.6 GB", "https://huggingface.co/ggml-org/vllm-d3-nano-GGUF/resolve/50dea2057df10c4b393559a155ab3bf0bc7532c6/vllm-d3-nano-Q8_0.gguf",
                                         "4867d306fd22aec8c5ebd1851b7f1074f480702655e8000ceedf0c47c6a6f337")}
-KEV_SERVER_ARGS = ("--parallel", "4", "-c", "32768", "-b", "8192", "-ub", "8192")  # bidirectional: -ub >= input tokens
+SERVER_ARGS = ("--parallel", "4", "-c", "32768", "-b", "8192", "-ub", "8192")  # bidirectional: -ub >= input tokens
 READOUT_SERVER_ARGS = ("--embedding", "--pooling", "last")  # /embeddings gives the hidden state; /v1/systemone still works
 SCORERS = ("stock", "readout")
 # One file is the pair: weights and cuts, the model they were fitted on ("model") and the full-read questions it needs ("ask", default ASK).
@@ -53,7 +53,7 @@ K = 10
 
 _SESSION = requests.Session()
 
-# --- Kev-4B questions (fitted with these exact strings; change only with a refit) ---
+# --- The decision model's questions (first written for Kev-4B, the first model; fitted with these exact strings; change only with a refit) ---
 
 STATE = ('TASK: check whether a cited reference supports the sentence that cites it.\n\n'
          'CITING SENTENCE (the reference under review is number {ref}; ignore the other citation markers):\n"{claim}"\n\n'
@@ -113,7 +113,7 @@ def question(name: str) -> str:
     return params().get("questions", {}).get(name, NOUL[name])
 
 
-def kev_ask(item: dict, url: str = KEV_URL, full: bool = False, also: tuple = ()) -> dict:
+def ask_model(item: dict, url: str = MODEL_URL, full: bool = False, also: tuple = ()) -> dict:
     """The model's answers for item {ref_number, claim, abstract[, context, entry]}: P(yes) per question in ASK and also, or with
     full every NOUL question plus the 5-way choice. Two server calls: claim + reference text, claim alone."""
     f = dict(ref=item["ref_number"], claim=item["claim"], abstract=item["abstract"])
@@ -155,7 +155,7 @@ CLAIM_QUESTIONS = {"fragment": FRAGMENT_Q, "standalone": STANDALONE_Q}
 _fragment_cache = {}   # claim text -> {question: P(yes)}
 
 
-def claim_answers(claim: str, ref: int, url: str = KEV_URL, gate: bool = None) -> dict:
+def claim_answers(claim: str, ref: int, url: str = MODEL_URL, gate: bool = None) -> dict:
     """`fragment`, and `standalone` for a pair with `prev_gate` (or gate=True), in one request on the claim alone, once per
     claim text. The state is fragment's (the claim as printed, its own reference number), so the second question costs no
     extra read and leaves fragment's answer as it was."""
@@ -168,14 +168,14 @@ def claim_answers(claim: str, ref: int, url: str = KEV_URL, gate: bool = None) -
     return have
 
 
-def fragment(claim: str, ref: int, url: str = KEV_URL) -> float:
+def fragment(claim: str, ref: int, url: str = MODEL_URL) -> float:
     """P(yes) that the claim is not a sentence (table row, author line, list item, sentence half), on the claim alone;
     once per claim text. A pair with `fragment_min` skips claims at or above it (QC 2026-11-09, TRIED.md: at 0.85, 114
     corpus claims that `not_a_sentence` misses, none of the 2,203 labelled ones; `experiments/qc/fragment_scan.py`)."""
     return claim_answers(claim, ref, url)["fragment"]
 
 
-def standalone(claim: str, ref: int, url: str = KEV_URL) -> float:
+def standalone(claim: str, ref: int, url: str = MODEL_URL) -> float:
     """P(yes) that the claim can be understood on its own, asked with `fragment` (claim_answers). A pair with `prev_gate`
     gives the model the sentence before (CONTEXT) when P(no) = 1 - this is at or above it (ROADMAP 15: "These changes
     confer enhanced affinity for ACE2 [1]", the mutations named in the sentence before)."""
@@ -206,7 +206,7 @@ def d3_prompt(state: str, question: str) -> str:
     return D3_TEMPLATE.format(system=D3_SYSTEM, state=state, question=question)
 
 
-def hidden(prompt: str, url: str = KEV_URL) -> np.ndarray:
+def hidden(prompt: str, url: str = MODEL_URL) -> np.ndarray:
     """The model's last-token hidden state, from a server started with READOUT_SERVER_ARGS."""
     r = _SESSION.post(url.rstrip("/") + "/embeddings", json={"content": prompt, "embd_normalize": -1}, timeout=180)
     if r.status_code != 200:
@@ -236,7 +236,7 @@ def readout_logit(vector) -> float:
     return float(((np.asarray(vector) - p["mean"]) / p["sd"]) @ p["w"] + p["b"])
 
 
-def readout_ask(item: dict, url: str = KEV_URL, also: tuple = ()) -> dict:
+def readout_ask(item: dict, url: str = MODEL_URL, also: tuple = ()) -> dict:
     """The readout score for item {ref_number, claim, abstract}, plus any questions in `also`, which keep the stock weights.
     The claim-only answers come later, in one pass (verify_citations.claim_only_pass): /embeddings and /v1/systemone requests
     mixed on one server took 0.22 s per citation against 0.11 s run apart (ROADMAP "Fine-tuning sweep")."""
@@ -297,7 +297,7 @@ def cited_with(claim: str, ref_number: int, marker: str = None, sentence_markers
 
 
 def mark_claim(claim: str, ref_number: int, marker: str = None, sentence_markers=()) -> tuple:
-    """(claim, ref) as Kev was fitted on them (experiments/citint/build_items.py marked()): the
+    """(claim, ref) as the decision models were fitted on them (experiments/citint/build_items.py marked()): the
     citation group containing ref_number becomes [1], every other group [2], [3], ... in order,
     and ref is 1. Bracket groups are used when one contains ref_number, else parenthesised ones
     (citation_extract._MARKER_RE). If no group contains it, the claim is returned unchanged.
@@ -392,7 +392,7 @@ _MARKER_RE = re.compile(r"\[[\d,\s–\-−]+\]")
 
 _STEMMER = snowballstemmer.stemmer("english")
 _STEMS = {}
-_STEM_LOCK = threading.Lock()  # the stemmer object is stateful, and Kev workers retrieve in parallel
+_STEM_LOCK = threading.Lock()  # the stemmer object is stateful, and the scoring workers retrieve in parallel
 
 
 def _stem(w):
@@ -517,7 +517,7 @@ def entry_text(ref_text: str) -> str:
 
 
 def reference_text(abstract: str, retrieved: list) -> str:
-    """Kev's REFERENCE TEXT: the abstract, then the retrieved sentences (inputs.py format). Pages
+    """The model's REFERENCE TEXT: the abstract, then the retrieved sentences (inputs.py format). Pages
     and papers without an abstract have the sentences alone."""
     if not retrieved:
         return abstract
