@@ -166,7 +166,7 @@ def _library_text(doi: Optional[str], titles: list = (), ref_text: Optional[str]
 
 
 # Commercial publishers that block scripts: 562 requests to 74 such hosts in a 50-paper run answered 403, and the HTTP
-# cache holds no successful response from any of these (2026-11-03, ROADMAP "Whole-paper labelled set"). Their free
+# cache holds no successful response from any of these (2026-11-03). Their free
 # copies go to the report as links for a reader instead of being requested. Institutional repositories stay.
 NO_SCRIPT_HOSTS = ("cell.com", "wiley.com", "academic.oup.com", "sciencedirect.com", "tandfonline.com", "jbc.org",
                    "pnas.org", "jamanetwork.com")

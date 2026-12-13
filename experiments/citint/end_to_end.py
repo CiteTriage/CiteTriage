@@ -104,7 +104,7 @@ def score(job, split, url=verdict.MODEL_URL, tag="", fresh=""):
     same under verdict.cut_claim keep their earlier result, so only the changed ones go to Kev. With fresh (another
     model): every citation goes to Kev. With fresh "abstract-only": every citation is scored as if no full text had
     been found (the passages are hidden), to fit the cut of abstract-only citations."""
-    if fresh == "passages-only":   # the model sees only the retrieved passages, not the abstract (ROADMAP item 1c)
+    if fresh == "passages-only":   # the model sees only the retrieved passages, not the abstract
         whole = verdict.reference_text
         verdict.reference_text = lambda abstract, retrieved: whole("", retrieved)
     if fresh == "abstract-only":
@@ -161,11 +161,11 @@ def items_by_key():
 
 
 def clean_scores():
-    """Kev's score on the benchmark's clean top10 input, per item id, from step 2's outputs."""
+    """The model's score on the benchmark's clean top10 input, per item id, from step 2's outputs."""
     out = {}
     for d in ("train_pp10", "dev"):
         answers = json.load(open(CLEAN / d / "kev_top10.json", encoding="utf-8"))
-        out.update({k: verdict.score(a, "top10") for k, a in answers.items()})
+        out.update({k: verdict.score(a) for k, a in answers.items()})
     return out
 
 
@@ -220,7 +220,7 @@ def replay(job, split, url=verdict.MODEL_URL):
     print(split, len(ids), "items in %.0f s" % (time.time() - t0))
     line("real claim, real evidence", [todo[i][1]["flag_score"] for i in ids], y)
     for name in ("real_claim_clean_evidence", "clean_claim_real_evidence"):
-        line(name.replace("_", " "), [verdict.score(out[i][name], "top10") for i in ids], y)
+        line(name.replace("_", " "), [verdict.score(out[i][name]) for i in ids], y)
     line("clean claim, clean evidence", [clean[i] for i in ids], y)
 
 

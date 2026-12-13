@@ -1,12 +1,12 @@
 """
-alpha/server.py — The alpha-test web page: one shared password, a PDF upload, a queue that runs check_paper.py one paper
+web/server.py — The web page: one shared password, a PDF upload, a queue that runs check_paper.py one paper
 at a time, the report as a page, and an upload for the references' PDFs the run could not get (the second run).
 
-    .venv\\Scripts\\python alpha\\server.py        (start_alpha.bat starts it and the tunnel; stop_alpha.bat stops both)
-    .venv\\Scripts\\python alpha\\server.py --dev  (a local copy for development: see main())
+    .venv\\Scripts\\python web\\server.py        (start_alpha.bat starts it and the tunnel; stop_alpha.bat stops both)
+    .venv\\Scripts\\python web\\server.py --dev  (a local copy for development: see main())
 
 Listens on 127.0.0.1 only; the Cloudflare tunnel is the way in from outside. The password is the first line of
-alpha/password.txt (git-ignored), or CITECHECK_PASSWORD. Each upload gets a folder jobs/alpha/<id>/ where check_paper.py
+web/password.txt (git-ignored), or CITECHECK_PASSWORD. Each upload gets a folder jobs/alpha/<id>/ where check_paper.py
 runs (paper.pdf, library/, out_citations.json, jobs/job_xxx/, check.log, meta.json). All of it is kept until the user
 deletes the report: the page says so, and deleting only the PDF while keeping its text and logs would not be honest.
 """
@@ -59,7 +59,7 @@ def _password() -> str:
     if not pw and (HERE / "password.txt").exists():
         pw = (HERE / "password.txt").read_text(encoding="utf-8").splitlines()[0].strip()
     if not pw:
-        sys.exit("No password: put one on the first line of alpha/password.txt (or set CITECHECK_PASSWORD).")
+        sys.exit("No password: put one on the first line of web/password.txt (or set CITECHECK_PASSWORD).")
     return pw
 
 
@@ -76,7 +76,7 @@ app.config.update(MAX_CONTENT_LENGTH=MAX_UPLOAD_MB * 1024 * 1024, SESSION_COOKIE
                   SESSION_COOKIE_SAMESITE="Lax", PERMANENT_SESSION_LIFETIME=timedelta(days=30))
 PASSWORD = ""
 _failed = defaultdict(list)   # client IP -> times of wrong passwords
-log = logging.getLogger("alpha")   # alpha/server.log: logins, uploads, runs, deletions (each run's output: check.log)
+log = logging.getLogger("web")   # web/server.log: logins, uploads, runs, deletions (each run's output: check.log)
 
 
 # ---- jobs and the queue ----
@@ -412,7 +412,7 @@ def _dev_citation(job_dir: Path, input_data: dict, r: dict, cache: dict) -> list
              ("score", report._score(r["flag_score"]) + (f" (shown {report._score_of(r)})" if r.get("_chance") is not None else "")
               if r.get("flag_score") is not None else "none"),
              ("skip reason", r.get("skip_reason") or "none")]
-    rows += [(k.replace("_", " "), str(r[k])) for k in ("standalone", "kev_year", "kev_context", "fragment") if r.get(k) is not None]
+    rows += [(k.replace("_", " "), str(r[k])) for k in ("fragment",) if r.get(k) is not None]
     rows += [("timing", ", ".join(f"{k} {v}" for k, v in r["timing"].items()))] if r.get("timing") else []
     return rows
 
@@ -635,7 +635,7 @@ def model_read(jid, number):
 def _read(job_dir: Path, number: int):
     for p in (job_dir / "citations").glob(f"{number - 1:03d}_ref*.json"):
         r = json.loads(p.read_text(encoding="utf-8"))
-        return {"entry": r.get("kev_entry") or "", "context": r.get("kev_context") or "",
+        return {"entry": r.get("kev_entry") or "",
                 "abstract": report._fetched(job_dir, r["ref_number"]).get("abstract") or "",
                 "passages": r.get("retrieved") or r.get("evidence") or []}
     abort(404)
@@ -730,7 +730,7 @@ def _minutes(seconds) -> str:
 
 def main():
     """--dev: a local copy for development beside the live site, never behind the tunnel (which points at port 8000):
-    port 8001 (CITECHECK_PORT), no password, uploads in jobs/alpha_dev, alpha/server_dev.log; /dev lists every job
+    port 8001 (CITECHECK_PORT), no password, uploads in jobs/alpha_dev, web/server_dev.log; /dev lists every job
     folder under jobs/ and opens it read-only, as a reader sees it or in the developer view (/dev/debug/...). Stop it with `curl -X POST http://127.0.0.1:8001/dev/quit`."""
     global PASSWORD, DEV, WORK, PORT
     parser = argparse.ArgumentParser(description="The web page. Port 8000 (8001 with --dev), or CITECHECK_PORT; "

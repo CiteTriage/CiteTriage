@@ -998,10 +998,3 @@ class TestListedDois:
         assert fetch_papers.listed_dois("10.5/paper", entries) == {"2": "10.1/x"}   # 3 prints its own
         assert fetch_papers.listed_dois("10.5/paper", {**entries, "4": {"ref_text": "Extra."}}) == {}   # counts differ
 
-    def test_listed_dois_gives_the_citing_paper_year(self, monkeypatch):
-        class R:
-            def raise_for_status(self): pass
-            def json(self): return {"message": {"issued": {"date-parts": [[2011, 4]]}}}
-        monkeypatch.setattr(sources.requests, "get", lambda *a, **k: R())
-        record = {}
-        assert fetch_papers.listed_dois("10.5/paper", {"1": {"ref_text": "A."}}, record) == {} and record == {"year": 2011}

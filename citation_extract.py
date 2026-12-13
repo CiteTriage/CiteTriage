@@ -37,7 +37,6 @@ class Citation:
     ref_number: int
     claim: str  # the sentence holding the citation marker
     marker: Optional[str] = None  # author-year citations: their text in the claim, "Smith et al., 2019"
-    prev_sentence: Optional[str] = None  # the sentence before the claim in its paragraph; None when the claim opens it
 
 
 # ---------------------------------------------------------------------------
@@ -162,7 +161,7 @@ def _split_run_together(numbered: list) -> list:
 
 def drop_page_breaks(text: str) -> str:
     """pymupdf4llm's page or column break ("-----", a line of its own) inside an entry that runs over it, out of the
-    entry's text: "Remdesivir for the ----- treatment of Covid-19" (155 entries in 67 of 146 papers, B10). The running
+    entry's text: "Remdesivir for the ----- treatment of Covid-19" (155 entries in 67 of 146 papers). The running
     footer printed after the break, when there is one ("----- _Cancers 2017, 9, 72_ 10 of 14"), stays."""
     return re.sub(r' ?(?<!\S)-{3,}(?!\S) ?', ' ', text).strip()
 
@@ -675,11 +674,9 @@ def extract_citations_by_paragraph(body: str, max_ref: Optional[int] = None,
         if not para:
             continue
 
-        before = None   # the paragraph's previous sentence, whether it cites or not
         for sentence in _split_sentences(para):
             # Normalize soft line breaks from PDF layout to spaces.
             sentence = re.sub(r'[ \t]*\n[ \t]*', ' ', sentence)
-            prev, before = before, sentence
 
             # Strip citation markers to assess the claim text quality.
             claim_text = _MARKER_RE.sub('', sentence).strip()
@@ -694,7 +691,7 @@ def extract_citations_by_paragraph(body: str, max_ref: Optional[int] = None,
             if not re.search(r'[a-zA-Z]{2,}', claim_text):
                 continue
             if author_year is not None:
-                citations += [Citation(ref_number=n, claim=sentence, marker=marker, prev_sentence=prev)
+                citations += [Citation(ref_number=n, claim=sentence, marker=marker)
                               for n, marker in _author_year_refs(sentence, author_year)]
                 continue
             seen: set = set()
@@ -708,7 +705,7 @@ def extract_citations_by_paragraph(body: str, max_ref: Optional[int] = None,
                 for ref_num in nums:
                     if ref_num not in seen:
                         seen.add(ref_num)
-                        citations.append(Citation(ref_number=ref_num, claim=sentence, prev_sentence=prev))
+                        citations.append(Citation(ref_number=ref_num, claim=sentence))
                         kinds.append(kind)
             sentences_of.update(set(kinds[len(kinds) - len(seen):]))
 
@@ -806,16 +803,12 @@ def extract_to_json(target: str, out_path: str = "out_citations.json") -> dict:
             for num, r in sorted(refs.items())
         },
         "citations": [
-            {"ref_number": c.ref_number, "claim": c.claim, **({"marker": c.marker} if c.marker else {}),
-             "prev_sentence": c.prev_sentence}   # context for a claim that points back to it (verdict.standalone)
+            {"ref_number": c.ref_number, "claim": c.claim, **({"marker": c.marker} if c.marker else {})}
             for c in citations
         ],
-        # the citing paper's year, when the input shows it (JATS pub-date); else Phase 2 asks Crossref or takes today's
-        "paper_year": paper.year,
-        "paper_year_from": "jats" if paper.year else None,
         "body": paper.body,  # the paper's text as extracted: an agent reads around a claim extraction cut or joined
         # the reference list as printed: refs keep only the DOI when there is one, so without this an agent cannot
-        # tell a paper's wrong reference from a wrong fetch (pilot 2026-11-02: 2 of 3 papers)
+        # tell a paper's wrong reference from a wrong fetch (2026-11-02: 2 of 3 papers)
         "references_raw": paper.references_raw,
     }
     with open(out_path, "w", encoding="utf-8") as f:

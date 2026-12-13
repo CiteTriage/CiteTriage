@@ -1,4 +1,4 @@
-"""alpha/server.py --dev routes: any job folder under jobs/ opens read-only, nothing outside it, nothing without --dev."""
+"""web/server.py --dev routes: any job folder under jobs/ opens read-only, nothing outside it, nothing without --dev."""
 
 import json
 import sys
@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 pytest.importorskip("flask")
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "alpha"))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "web"))
 import server  # noqa: E402
 
 

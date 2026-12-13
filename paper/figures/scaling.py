@@ -11,7 +11,7 @@ knowline_serve.py). Two measures, paired on the same citations:
   reads   share of citations at or above the score that lets 10% of the bad ones through (each model at its own cut)
 Intervals: 2.5th to 97.5th percentile of 2,000 resamples of the 80 cited papers (the unit the project folds and resamples by),
 seed 1, as experiments/loop/glide_e2e_compare.py. d3-mini Q8 is the same model at a larger quant (should be about 0).
-Opus 5.5 is out: it ran on 300 old-input citations only, a draw that turned out unrepresentative (ROADMAP item 12).
+Opus 5.5 is out: it ran on 300 old-input citations only, a draw that turned out unrepresentative.
 The CSV has everything the figure draws, for redoing it in R.
 """
 import csv
@@ -26,7 +26,7 @@ sys.path.insert(0, str(ROOT / "experiments" / "citint"))
 import reads as R  # noqa: E402
 
 JOB = R.job_dir("e2e_20261110")
-TAG = os.environ.get("SCALING_TAG", "")   # e.g. _v4: every row on results_v4*_<split>.json, files scaling_v4.*; rows without results are left out
+TAG = os.environ.get("SCALING_TAG", "")   # every row on results<TAG>*_<split>.json, files scaling<TAG>.*; rows without results are left out
 # name, parameters (billions), result tag, engine
 MODELS = [("d3-nano", 2.21, "_d3_nano", "llama.cpp Q4_K_M"),
           ("KnowLine 4B Gen5.5", 4.0, "_knowline4b", "makers' code, transformers"),

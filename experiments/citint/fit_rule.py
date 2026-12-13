@@ -11,7 +11,7 @@ Sarol's 3 classes:
 A citation is flagged when the verdict is not ACCURATE; positive class = Sarol label not ACCURATE
 (the same split as baseline.py's binary()). Thresholds are searched over score quantiles of the
 fit split, with "off" settings for tm and tt, under two objectives:
-  ffr10   most inaccurate citations flagged with false-flag rate <= 0.10 (ROADMAP goal 1)
+  ffr10   most inaccurate citations flagged with false-flag rate <= 0.10
   macro3  Sarol 3-way macro-F1 (their MultiVerS: 0.52)
 "train CV" = 5 folds grouped by cited paper, each fold scored with thresholds fitted on the rest.
 """

@@ -122,39 +122,14 @@ def test_reference_text_format():
     assert verdict.reference_text(ABSTRACT, [(1, "B."), (0, "A.")]) == ABSTRACT + "\n\nFrom the full text:\n- B.\n- A."
 
 
-class TestScore:
-    @pytest.fixture(autouse=True)
-    def params(self, monkeypatch):
-        monkeypatch.setattr(verdict, "_params", {
-            "features": ["states", "overstates"],
-            "inputs": {"top10": {"mean": [0.5, 0.5], "sd": [0.25, 0.25], "w": [-1.0, 1.0, 0.0], "cut": 0.5}}})
-
-    def test_logit_of_standardised_answers(self):
-        assert verdict.score({"states": 0.1, "overstates": 0.8}, "top10") == pytest.approx(2.8)
-
-    def test_text_stating_it_scores_lower(self):
-        assert verdict.score({"states": 0.9, "overstates": 0.2}, "top10") < verdict.score(
-            {"states": 0.1, "overstates": 0.8}, "top10")
-
-
-def test_regression_pair_covers_both_inputs():
-    p = json.loads((verdict.PARAMS_PATH.parent / "verdict_params_d3mini.json").read_text(encoding="utf-8"))
-    for input_type in ("abstract", "top10"):
-        q = p["inputs"][input_type]
-        assert len(q["mean"]) == len(q["sd"]) == len(p["features"]) == len(q["w"]) - 1
-
-
 def test_default_pair_scores_the_one_question_as_it_is(monkeypatch):
     p = json.loads(verdict.PARAMS_PATH.read_text(encoding="utf-8"))
-    assert p["features"] == p["ask"] == ["overstates"] and "inputs" not in p and p["claim_only"] is False
-    assert p["read_cut"] < p["read_cut_abstract"] and "first_cut" not in p
+    assert p["read_cut"] < p["read_cut_abstract"]
     assert [b[0] for b in p["score_bands"]] == sorted(b[0] for b in p["score_bands"]) and 0 < p["score_bands_bad"] < 1
-    monkeypatch.setattr(verdict, "_params", p)
-    assert verdict.score({"overstates": 0.37, "methods_claimonly": 0.9}, "top10") == 0.37
+    assert verdict.score({"overstates": 0.37, "wrong_doc": 0.9}) == 0.37
 
 
-def test_one_question_pair_asks_no_claim_only_questions(monkeypatch):
-    monkeypatch.setattr(verdict, "_params", {"features": ["overstates"], "ask": ["overstates"], "claim_only": False})
+def test_one_request_one_question(monkeypatch):
     posted = []
     monkeypatch.setattr(verdict, "_post", lambda url, body: posted.append(body) or {"overstates": {"noul": 0.4}})
     out = verdict.ask_model({"ref_number": 1, "claim": "X [1].", "abstract": "Y."}, "http://x")
@@ -165,9 +140,7 @@ def test_entry_pair_shows_the_reference_entry_above_its_text(monkeypatch):
     posted = []
     monkeypatch.setattr(verdict, "_post", lambda url, body: posted.append(body) or {"overstates": {"noul": 0.4}})
     item = {"ref_number": 1, "claim": "We used the BH method [1].", "abstract": "FDR."}
-    for pair in ({"ask": ["overstates"], "claim_only": False}, {"ask": ["overstates"], "claim_only": False, "entry": True}):
-        monkeypatch.setattr(verdict, "_params", pair)
-        entry = verdict.entry_text("Benjamini Y, Hochberg Y. **Controlling the false discovery rate.** JRSS B 1995.")
+    for entry in (None, verdict.entry_text("Benjamini Y, Hochberg Y. **Controlling the false discovery rate.** JRSS B 1995.")):
         verdict.ask_model({**item, "entry": entry}, "http://x")
     without, with_entry = posted[0]["state"], posted[1]["state"]
     assert "REFERENCE 1:" not in without and without == verdict.STATE.format(ref=1, claim=item["claim"], abstract="FDR.")
@@ -191,10 +164,10 @@ def test_europepmc_front_matter_and_ref_list_dropped(monkeypatch):
     assert text.startswith("Body text.") and "1078-8956" not in text and "Ani N" not in text
 
 
-STORED_ANSWERS = {"states": 0.1, "overstates": 0.8, "same_topic": 0.9, "methods_claimonly": 0.1, "wrong_doc": 0.1}
+STORED_ANSWERS = {"overstates": 0.8}
 
 
-def _job(tmp_path, results, model="Kev-4B (verdict.py)", input_data=None):
+def _job(tmp_path, results, model="vllm-d3-mini-Q4_K_M (verdict.py)", input_data=None):
     """A job dir holding these citation results."""
     (tmp_path / "citations").mkdir()
     (tmp_path / "config.json").write_text(json.dumps(
@@ -229,20 +202,19 @@ def read_cut():
 def test_report_sorts_citations_by_read_cut(tmp_path, read_cut):
     read_cut(read_cut=0.1, read_cut_note="Expected to let through few bad citations.")
     results = [_scored(i, s) for i, s in enumerate([0.9, -1.2, 2.5, 0.1, -0.4])]
-    results[2]["kev"] = dict(STORED_ANSWERS, methods_claimonly=0.7)
     md = report.generate(_job(tmp_path, results + [_skipped(5, "no_abstract")]))
     assert "| CHECK | 3 |" in md and "| NOT CHECKED | 1 |" in md and "| NO PROBLEM FOUND | 2 |" in md
     assert "| **Total** | **6** |" in md and "Expected to let through few bad citations." in md
     read, rest = md.split("## CHECK (3)")[1].split("## NOT CHECKED (1)")
     assert read.index("#1  ·  Citation 3") < read.index("#2  ·  Citation 1") < read.index("#3  ·  Citation 4")  # at the cut
-    assert "- Evidence for 2." in read and "May be a methods citation" in read and "text states it 0.10" in read
+    assert "- Evidence for 2." in read
     passed = rest.split("## NO PROBLEM FOUND (2)")[1]
     assert passed.index("- #4 · Citation 5 · Ref [5] · score -0.40 · Claim 4 [5].") < passed.index("- #5 · Citation 2 ·")
     assert "CHECK FIRST" not in md and "CHECK IF TIME" not in md and "supported" not in md.lower() and " fine" not in md.lower()
 
 
 def test_report_tiers_group_citations_by_reference(tmp_path, read_cut):
-    read_cut(read_cut=0.0, first_cut=1.0)   # an old job's first_cut is ignored
+    read_cut(read_cut=0.0)
     results = [_scored(0, 2.0), _scored(1, 0.5), _scored(2, 1.5, ref_number=1), _scored(3, -1.0), _scored(4, 1.0)]
     job = _job(tmp_path, results + [_skipped(5, "no_abstract")], input_data={"refs": {"1": {"doi": "10.1/a"}}})
     (job / "refs").mkdir()
@@ -257,7 +229,7 @@ def test_report_tiers_group_citations_by_reference(tmp_path, read_cut):
 
     out = report.compact(job)
     assert "paper.pdf: 6 citations, CHECK 4, NOT CHECKED 1, NO PROBLEM FOUND 1" in out
-    assert "1 | [1] | +2.00 | Claim 0 [1]. | Evidence for 0." in out and "Claim 1 [2]." in out and "Claim 3 [4]." not in out
+    assert "1 | [1] | 2.00 | Claim 0 [1]. | Evidence for 0." in out and "Claim 1 [2]." in out and "Claim 3 [4]." not in out
     assert "--citation N" in out
 
     (job / "refs" / "001.json").write_text(json.dumps({"abstract": "The whole abstract."}))
@@ -329,21 +301,6 @@ def test_report_without_read_cut_ranks_and_passes_nothing(tmp_path, read_cut):
     assert md.index("#1  ·  Citation 2") < md.index("#2  ·  Citation 1")     # everything in full, none as a pass
 
 
-def test_report_fixed_cut_old_jobs_use_their_scores(tmp_path, read_cut):
-    read_cut(read_cut=0.0)
-    md = report.generate(_job(tmp_path, [_scored(0, 1.0, verdict="FLAGGED"), _scored(1, -1.0, verdict="NOT_FLAGGED")]))
-    assert "| CHECK | 1 |" in md and "| NO PROBLEM FOUND | 1 |" in md
-
-
-def test_report_checker_jobs_keep_their_layout(tmp_path):
-    results = [{"citation_index": 0, "ref_number": 1, "claim": "C", "verdict": "SUPPORTED", "confidence_score": 0.9,
-                "source": "abstract", "reasoning": "Because."}, _skipped(1, "no_abstract")]
-    md = report.generate(_job(tmp_path, results, model="hf.co/sebsigma/SemanticCite-Checker-Qwen3-4B:Q4_K_M"))
-    assert "| Verdict | Count |" in md and "## SUPPORTED (1)" in md and "## SKIPPED (1)" in md
-    assert "### Citation 1  ·  Ref [1]  conf 0.90  [abstract]" in md and "*Skipped: no_abstract*" in md
-    assert "| CHECK |" not in md and "NOT CHECKED" not in md
-
-
 @pytest.mark.parametrize("claim, expected", [
     ("Indeed, obesity is characterized by resistance to FGF21[1] and there is notable interest in FGF21 as a therapy.[2]",
      "Indeed, obesity is characterized by resistance to FGF21[1]."),
@@ -377,8 +334,7 @@ def test_join_breaks(claim, expected):
 # --- Refs without an abstract: pages and full texts ---
 
 PAGE = ("Long COVID affects about two million people in the United Kingdom according to the survey. " * 30)
-ANSWERS = dict.fromkeys(list(verdict.NOUL) + ["methods_claimonly", "category_claimonly"], 0.1)
-ANSWERS.update(verdict5="SUPPORTED", verdict5_probs={})
+ANSWERS = dict.fromkeys(verdict.QUESTIONS, 0.1)
 CITATION = {"ref_number": 3, "claim": "Long COVID affects two million people in the UK [3]."}
 REFS = {"3": {"doi": None, "url": "https://www.ons.gov.uk/survey", "ref_text": None}}
 PAGE_REF = {"status": "found", "content_type": "webpage", "title": "https://www.ons.gov.uk/survey", "abstract": "nav"}
@@ -401,43 +357,9 @@ def test_webpage_ref_scored_on_page_text(monkeypatch, tmp_path):
 
 
 def test_printed_entry_reaches_the_model(monkeypatch, tmp_path):
-    monkeypatch.setattr(verdict, "_params", {**verdict.params(), "entry": True})
     refs = {"3": {"doi": None, "url": "https://www.ons.gov.uk/survey", "ref_text": "ONS. **Long COVID survey.** 2023."}}
     r, asked = _verify(monkeypatch, tmp_path, PAGE_REF, refs=refs)
     assert asked[0]["entry"] == r["kev_entry"] == "ONS. Long COVID survey. 2023."
-
-
-def test_year_goes_into_the_task_line(monkeypatch):
-    posted = []
-    monkeypatch.setattr(verdict, "_post", lambda url, body: posted.append(body) or {"overstates": {"noul": 0.4}})
-    monkeypatch.setattr(verdict, "_params", {"ask": ["overstates"], "claim_only": False})
-    item = {"ref_number": 1, "claim": "Arrays are still cheaper [1].", "abstract": "Arrays cost less."}
-    verdict.ask_model(item, "http://x")
-    verdict.ask_model({**item, "year": 2011, "context": "Sequencing costs fell."}, "http://x")
-    assert posted[0]["state"] == verdict.STATE.format(ref=1, **{k: item[k] for k in ("claim", "abstract")})
-    assert posted[1]["state"].startswith("TASK: check whether a cited reference supports the sentence that cites it. "
-                                         "The citing paper is from 2011; judge the sentence as of then.\n\nPRECEDING TEXT")
-
-
-def test_prev_gate_gives_the_sentence_before(monkeypatch, tmp_path):
-    seen = []
-    monkeypatch.setattr(verdict, "standalone", lambda claim, ref, url=None: seen.append(claim) or alone)
-    monkeypatch.setattr(verify_citations, "PAPER_YEAR", 2020)
-    cit = {**CITATION, "prev_sentence": "The ONS runs a monthly survey [2]."}
-    monkeypatch.setattr(verdict, "_params", {**verdict.params(), "prev_gate": 0.5, "year": True})
-    for alone, context in ((0.2, "The ONS runs a monthly survey."), (0.9, None)):   # P(no) 0.8 and 0.1 against the gate 0.5
-        r, asked = _verify(monkeypatch, tmp_path, PAGE_REF, citation=cit)
-        assert r["standalone"] == alone and r["kev_context"] == asked[0]["context"] == context
-        assert r["kev_year"] == asked[0]["year"] == 2020
-    assert seen == [CITATION["claim"]] * 2   # the claim as printed: fragment's state, asked in its request
-    monkeypatch.setattr(verdict, "_params", {k: v for k, v in verdict.params().items() if k not in ("prev_gate", "year")})
-    r, asked = _verify(monkeypatch, tmp_path, PAGE_REF, citation=cit)
-    assert len(seen) == 2 and r["standalone"] is None and r["kev_context"] is None and asked[0]["year"] is None
-
-
-def test_context_text_drops_numbered_markers():
-    assert verdict.context_text("Vpx degrades SAMHD1 [126,127]. Smith (2020) agreed (3, 4). In all 14% (15,776) (1,2).") == (
-        "Vpx degrades SAMHD1. Smith (2020) agreed. In all 14% (15,776).")
 
 
 def test_webpage_ref_without_text_stays_skipped(monkeypatch, tmp_path):
@@ -492,18 +414,12 @@ def test_fetch_page(monkeypatch, url, status, text, found):
 
 @pytest.mark.parametrize("reason,redone", [
     ("error: decision model at http://x:8083: timeout", True),
-    ("error: Kev-4B at http://x:8083: timeout", True),  # jobs from before the wording change
     ("error: decision model at http://other:8083: timeout", False),
     ("ref_not_found", False),
     (None, False),
 ])
 def test_server_errors_redone_on_resume(reason, redone):
     assert verify_citations._is_server_error({"skip_reason": reason}, "http://x:8083") is redone
-
-
-def test_localhost_errors_redone_on_127():   # jobs from before the default URL moved
-    assert verify_citations._is_server_error({"skip_reason": "error: decision model at http://localhost:8083: x"},
-                                          "http://127.0.0.1:8083")
 
 
 def test_resume_rereads_a_reference_saved_in_library_since(monkeypatch, tmp_path):
@@ -527,50 +443,6 @@ def test_page_result_carries_answers_for_the_report(monkeypatch, tmp_path):
     assert r["source"] == "webpage" and r["kev"]["wrong_doc"] == 0.1
 
 
-def test_d3_prompt_is_the_prompt_the_server_builds():
-    assert verdict.d3_prompt("S", "Q?") == (
-        "<|im_start|>system\n" + verdict.D3_SYSTEM + "<|im_end|>\n<|im_start|>user\nState:\nS\n\nQuestion:\nQ?\n\nOptions:\n"
-        "A: No / false\nB: Yes / true\n\nReply with only the code of the best option.<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n")
-
-
-def test_readout_score_is_a_logit_on_the_standardised_vector(monkeypatch):
-    p = {"mean": verdict.np.array([1.0, 0.0]), "sd": verdict.np.array([2.0, 1.0]), "w": verdict.np.array([1.0, -1.0]), "b": 0.5}
-    monkeypatch.setattr(verdict, "_readout", p)
-    assert verdict.readout_logit([3.0, 2.0]) == pytest.approx(1.0 - 2.0 + 0.5)
-    assert verdict.score({"readout": -0.5}, "top10") == -0.5
-
-
-def test_shipped_readout_weights_and_cuts():
-    p = verdict.readout()
-    assert len(p["w"]) == len(p["mean"]) == len(p["sd"]) == 2048 and p["read_cut"] is not None
-    assert set(verdict.cuts("readout")) == set(verdict.cuts("stock")) == {"read_cut", "read_cut_abstract", "read_cut_note", "score_bands", "score_bands_bad",
-                                                                       "calibration", "calibration_abstract", "calibration_bad"}
-    assert verdict.cuts("readout")["read_cut"] != verdict.cuts("stock")["read_cut"]
-
-
-def test_stock_is_the_default_scorer():
-    assert verify_citations.SCORER == "stock"
-    parser = verify_citations.argparse.ArgumentParser()
-    verify_citations.add_options(parser)
-    assert parser.parse_args([]).scorer == "stock" and parser.parse_args(["--scorer", "readout"]).scorer == "readout"
-
-
-def test_claim_only_pass_fills_the_note_and_rewrites_the_file(monkeypatch, tmp_path):
-    asked = []
-    monkeypatch.setattr(verdict, "claim_only", lambda f, url: asked.append(f) or {"methods_claimonly": 0.9, "category_claimonly": 0.1})
-    done = {"citation_index": 1, "ref_number": 7, "verdict": "SCORED", "kev_claim": "Done [1].", "kev": {"readout": 1.0, "methods_claimonly": 0.2}}
-    todo = {"citation_index": 2, "ref_number": 8, "verdict": "SCORED", "kev_claim": "Todo [1].", "kev": {"readout": 0.0}}
-    verify_citations.claim_only_pass([done, todo, _skipped(3, "no_abstract")], tmp_path, "http://x")
-    assert [f["claim"] for f in asked] == ["Todo [1]."] and asked[0]["ref"] == 1
-    assert json.loads((tmp_path / "002_ref008.json").read_text())["kev"]["methods_claimonly"] == 0.9
-
-
-def test_report_renders_readout_citations_without_stock_answers(tmp_path, read_cut):
-    read_cut(read_cut=0.0)
-    md = report.generate(_job(tmp_path, [_scored(0, 2.0, kev={"readout": 2.0}), _scored(1, 0.5, kev={"readout": 0.5, "methods_claimonly": 0.8})]))
-    assert "Answers:" not in md and "May be a methods citation" in md
-
-
 def test_missing_numbers():
     text = "Of 1,204 patients, 23.5% had fatigue in 2020; the odds ratio was 1.8."
     assert verdict.missing_numbers("Fatigue affected 23.5% of 1204 patients [1].", text) == []
@@ -586,8 +458,6 @@ def test_missing_number_does_not_change_the_tier():
 def test_missing_number_is_noted():
     r = {"citation_index": 0, "flag_score": 0.0, "claim": "x", "kev": {}, "evidence": [], "missing_numbers": ["40%"]}
     assert "*Not in the text checked: 40%.*" in "\n".join(report._read_entry(r))
-    row = {**r, "kev": {"category_claimonly": 0.6}}   # a table row
-    assert "Not in the text checked" not in "\n".join(report._read_entry(row))
 
 
 def test_detail_shows_pmc_link_and_group_partners(tmp_path, read_cut):
@@ -719,7 +589,7 @@ def test_report_splits_check_by_input_type(tmp_path, read_cut):
     md = report.generate(job)
     assert md.index("Checked on the full text (1)") < md.index("Checked on the abstract only (1)")
     c = report.compact(job)
-    assert "(1 on the abstract only)" in c and c.index("| 1.00 |") < c.index("-- checked on the abstract only") < c.index("| +2.00 |")
+    assert "(1 on the abstract only)" in c and c.index("| 1.00 |") < c.index("-- checked on the abstract only") < c.index("| 2.00 |")
 
 
 _CAL = dict(calibration=[-0.225, 1.549], calibration_abstract=[-0.717, 0.893], calibration_bad=0.37)
@@ -738,8 +608,7 @@ def test_chance_from_the_job_else_its_pair_else_none():
     pair = json.loads((verdict.PARAMS_PATH.parent / "verdict_params_d3mini_entry.json").read_text(encoding="utf-8"))
     r = {"flag_score": 0.8, "source": "abstract+full_text"}
     assert report.chance(r, {"params": "verdict_params_d3mini_entry.json"}) == report.chance(r, pair) is not None
-    assert report.chance(r, {"params": "verdict_params_d3mini.json"}) is None              # an older pair: raw shown
-    assert report.chance(r, {"params": "verdict_params_d3mini_entry.json", "scorer": "readout"}) is None
+    assert report.chance(r, {"params": "no_such_file.json"}) is None              # a file without calibration: raw shown
     assert report.chance(r, {"params": "verdict_params_d3mini_entry.json", "calibration": None}) is None   # copied: none
     assert report.chance(r, {}) is None
 
@@ -864,27 +733,6 @@ def test_fragment_skip_asks_once_per_claim(monkeypatch, tmp_path):
     assert r.get("skip_reason") != "fragment" and len(calls) == 1   # a pair without the cut does not ask
 
 
-def test_standalone_rides_on_the_fragment_request(monkeypatch):
-    calls = []
-    monkeypatch.setattr(verdict, "_post", lambda url, body: calls.append(body) or {k: {"noul": 0.3} for k in body["questions"]})
-    monkeypatch.setattr(verdict, "fragment", FRAGMENT)
-    claim = "These changes confer enhanced affinity for ACE2 [7]."
-    monkeypatch.setattr(verdict, "_params", {**verdict.params(), "prev_gate": 0.5})
-    assert verdict.fragment(claim, 7) == 0.3 and verdict.standalone(claim, 7) == 0.3
-    assert len(calls) == 1 and list(calls[0]["questions"]) == ["fragment", "standalone"]
-    assert calls[0]["state"] == verdict.STATE_CLAIM_ONLY.format(ref=7, claim=claim)
-    monkeypatch.setattr(verdict, "_params", {k: v for k, v in verdict.params().items() if k != "prev_gate"})
-    verdict.fragment("Other claim [2].", 2)
-    assert list(calls[1]["questions"]) == ["fragment"]   # the default pair's request is unchanged
-
-
-def test_question_from_pair(monkeypatch):
-    assert verdict.question("overstates") == verdict.NOUL["overstates"]
-    monkeypatch.setattr(verdict, "_params", {**verdict.params(), "questions": {"overstates": "Other wording?"}})
-    assert verdict.question("overstates") == "Other wording?"
-    assert verdict.question("methods") == verdict.NOUL["methods"]
-
-
 def test_reference_not_found_is_scored_on_a_pdf_saved_for_its_printed_entry(monkeypatch, tmp_path):
     import fetch_full_text
     monkeypatch.setattr(fetch_full_text, "LIBRARY", tmp_path)
@@ -901,7 +749,7 @@ def test_reference_not_found_is_scored_on_a_pdf_saved_for_its_printed_entry(monk
                                             + "The genes were amplified with these primers and probes. " * 60, encoding="utf-8")
     asked = {}
     monkeypatch.setattr(verify_citations.verdict, "ask_model", lambda inp, url, also=(): asked.update(inp) or {"overstates": 0.2})
-    monkeypatch.setattr(verify_citations.verdict, "score", lambda answers, how: answers["overstates"])
+    monkeypatch.setattr(verify_citations.verdict, "score", lambda answers: answers["overstates"])
     r = verify_citations.verify_citation(0, citation, job, refs, {"status": "not_found"})
     assert not r["skipped"] and r["source"] == "full_text" and r["full_text_source"] == "library" and asked["abstract"]
     assert fetch_full_text.library_name(None, None) is None and fetch_full_text.library_files(None, "") == []

@@ -28,8 +28,6 @@ from fetch_full_text import library_name
 # them: at or above read_cut CHECK, below it NO_PROBLEM (abstract-only citations against read_cut_abstract when the job
 # has one); the cuts are in the job's config.json, copied from the pair when it ran. Everything without a score is
 # NOT_CHECKED, so an unscored citation can never pass. Without read_cut nothing passes and all are ranked under CHECK.
-# first_cut in old jobs (the CHECK FIRST tier, dropped 2026-11-07) is ignored.
-FIGURE_NOTE_MAX = 0.3
 OUTCOME_ORDER = ["CHECK", "NOT_CHECKED", "NO_PROBLEM"]
 OUTCOME_LABEL = {"CHECK": "CHECK", "NOT_CHECKED": "NOT CHECKED", "NO_PROBLEM": "NO PROBLEM FOUND"}
 NOT_CHECKED_REASON = {"ref_not_found": "reference not found", "no_abstract": "no abstract",
@@ -43,27 +41,6 @@ OPEN_LIST_MAX = 12  # references with links at the end of the compact output
 NO_LIST = "No reference list was found in the paper text."  # the compact output and report.md say it the same way
 CHECKED_ON = {"abstract": "checked on abstract only", "webpage": "checked on a web page",
               "full_text": "checked on the full text, no abstract"}
-
-# The older pairs' answers (Kev-4B, d3-nano) shown with a citation to read, as "label P(yes)".
-ANSWERS_SHOWN = [("states", "text states it"), ("overstates", "claim stronger than text"),
-             ("same_topic", "same subject")]
-
-# The SemanticCite checker's verdicts, in job dirs from before 2026-10-29: these keep their own layout.
-VERDICT_ORDER = ["UNSUPPORTED", "PARTIALLY_SUPPORTED", "UNCERTAIN", "SUPPORTED", "skipped"]
-
-VERDICT_LABEL = {
-    "SUPPORTED":           "SUPPORTED",
-    "PARTIALLY_SUPPORTED": "PARTIALLY SUPPORTED",
-    "UNSUPPORTED":         "UNSUPPORTED",
-    "UNCERTAIN":           "UNCERTAIN",
-    "skipped":             "SKIPPED",
-}
-
-PARTIAL_TYPE_LABEL = {
-    "extrapolation": "EXTRAPOLATION",
-    "reframing":     "reframing",
-}
-
 
 def _wrap(text: str, width: int = 120) -> str:
     """Hard-wrap long text at word boundaries."""
@@ -83,10 +60,8 @@ def _wrap(text: str, width: int = 120) -> str:
 
 def _figure_missing(r: dict) -> bool:
     """A number in the claim is not in the text read, so a citation a reader opens says so. It does not change the tier: as a
-    gate it did no better than a stricter cut (ROADMAP "Improvement loop, session 2"). Not for claims read as methods or table
-    rows ("Python 3.0", "Clustering 16 (31 %)"), which were two thirds of these on real papers."""
-    answers = r.get("kev") or {}
-    return bool(r.get("missing_numbers")) and answers.get("methods_claimonly", 0) < FIGURE_NOTE_MAX and answers.get("category_claimonly", 0) < FIGURE_NOTE_MAX
+    gate it did no better than a stricter cut."""
+    return bool(r.get("missing_numbers"))
 
 
 def _cited_with(r: dict) -> str:
@@ -105,14 +80,9 @@ def _pair(name: str) -> dict:
 
 
 def _calibration(config: dict):
-    """The job's calibration: copied into its config.json when it ran, else (a job from before) the pair file's that the
-    config names; None for pairs without one and for the readout scorer."""
-    if "calibration" in config:
-        p = config
-    elif config.get("scorer", "stock") == "stock" and config.get("params"):
-        p = _pair(config["params"])
-    else:
-        return None
+    """The job's calibration: copied into its config.json when it ran, else (a job from before) the parameter file's
+    that the config names; None for a file without one."""
+    p = config if "calibration" in config else _pair(config["params"]) if config.get("params") else {}
     return p if p.get("calibration") and p.get("calibration_abstract") else None
 
 
@@ -204,8 +174,7 @@ def _score_note(config: dict) -> str:
 
 
 def _score(s: float) -> str:
-    """A probability as it is, a log-odds (older pairs) with its sign."""
-    return f"{s:.2f}" if 0 <= s <= 1 else f"{s:+.2f}"
+    return f"{s:.2f}"
 
 
 def _score_of(r: dict) -> str:
@@ -217,9 +186,7 @@ def _timing_lines(timing: dict) -> list:
     if not timing:
         return []
     wall = timing.get("total_wall_s", 0)
-    return [f"Wall time: {wall/60:.1f} min  |  "
-            f"GPU idle: {max(0, timing.get('gpu_idle_est_s', 0)):.0f}s  |  "
-            f"avg {timing.get('avg_per_citation_s', 0):.1f}s/citation", ""]
+    return [f"Wall time: {wall/60:.1f} min  |  avg {timing.get('avg_per_citation_s', 0):.1f}s/citation", ""]
 
 
 def _read_entry(r: dict, rank: int = None) -> list:
@@ -228,10 +195,6 @@ def _read_entry(r: dict, rank: int = None) -> list:
     head = f"#{rank}  ·  " if rank else ""
     lines = [f"#### {head}Citation {r['citation_index'] + 1}"
              f"  score {_score_of(r)}  [{source}]", "", f"> {r.get('claim', '')}", ""]
-    answers = r["kev"]
-    shown = [f"{label} {answers[q]:.2f}" for q, label in ANSWERS_SHOWN if q in answers]   # the readout scorer has no such answers
-    if shown and not (len(shown) == 1 and answers.get("overstates") == r["flag_score"]):   # the one-question score is its answer
-        lines.append("Answers: " + " · ".join(shown) + "  ")
     if source == "abstract":
         lines.append(f"*Note: {CHECKED_ON[source]} (full text: {r.get('full_text_status')}).*  ")
     elif source in CHECKED_ON:
@@ -244,10 +207,6 @@ def _read_entry(r: dict, rank: int = None) -> list:
         lines.append(f"*Not in the text checked: {', '.join(r['missing_numbers'])}.*  ")
     if r.get("cited_with"):
         lines.append(f"*{_cited_with(r)}: it may be unclear which of them supports which part of the claim.*  ")
-    if answers.get("methods_claimonly", 0) >= 0.5:
-        lines.append("*May be a methods citation (source of a dataset, method or tool).*  ")
-    if answers.get("wrong_doc", 0) >= 0.5:  # only in older jobs
-        lines.append("*The fetched text may be the wrong document or a page header.*  ")
     if r.get("evidence"):
         lines += ["", "Closest passages in the web page:" if source == "webpage" else "Closest passages in the full text:"]
         lines += [f"- {_wrap(s)}" for s in r["evidence"]]
@@ -547,53 +506,6 @@ def _outcome_lines(results: list, input_data: dict, timing: dict, config: dict, 
     return lines
 
 
-def _checker_lines(results: list, verdicts: dict, timing: dict) -> list:
-    """The report body for a SemanticCite checker job: one section per verdict."""
-    groups = {v: [] for v in VERDICT_ORDER}
-    for r in results:
-        key = r.get("verdict") or ("skipped" if r.get("skipped") else "UNCERTAIN")
-        groups[key if key in groups else "skipped"].append(r)
-    groups["PARTIALLY_SUPPORTED"].sort(key=lambda r: r.get("partial_type") != "extrapolation")   # then reframings
-
-    lines = ["## Summary", "", "| Verdict | Count |", "|---|---|"]
-    total = 0
-    for key in VERDICT_ORDER:
-        count = verdicts.get(key, len(groups[key]))
-        if not count:
-            continue
-        lines.append(f"| {VERDICT_LABEL[key]} | {count} |")
-        kinds = Counter(r.get("partial_type") for r in groups[key]) if key == "PARTIALLY_SUPPORTED" else {}
-        if kinds.get("extrapolation") or kinds.get("reframing"):
-            lines += [f"| &nbsp;&nbsp;↳ extrapolation | {kinds['extrapolation']} |",
-                      f"| &nbsp;&nbsp;↳ reframing | {kinds['reframing']} |"]
-        total += count
-    lines += [f"| **Total** | **{total}** |", ""] + _timing_lines(timing) + ["---", ""]
-
-    for key in VERDICT_ORDER:
-        if not groups[key]:
-            continue
-        lines += [f"## {VERDICT_LABEL[key]} ({len(groups[key])})", ""]
-        for r in groups[key]:
-            conf, source = r.get("confidence_score"), r.get("source", "")
-            sub = ""
-            if key == "PARTIALLY_SUPPORTED" and r.get("partial_type"):
-                sub = f"  [{PARTIAL_TYPE_LABEL.get(r['partial_type'], r['partial_type'])}]"
-            elif key == "UNCERTAIN" and r.get("uncertain_reason"):
-                sub = f"  [{r['uncertain_reason']}]"
-            lines += [f"### Citation {r['citation_index'] + 1}  ·  Ref [{r['ref_number']}]"
-                      + (f"  conf {conf:.2f}" if conf is not None else "") + (f"  [{source}]" if source else "") + sub,
-                      "", f"> {r.get('claim', '')}", ""]
-            if r.get("skip_reason"):
-                lines.append(f"*Skipped: {r['skip_reason']}*")
-            elif r.get("reasoning"):
-                if r.get("abstract_verdict") and r["abstract_verdict"] != key:
-                    lines.append(f"*Abstract verdict: {r['abstract_verdict']} — escalated to full text*  ")
-                lines.append(_wrap(r["reasoning"]))
-            lines.append("")
-        lines += ["---", ""]
-    return lines
-
-
 def _results(job_dir: Path) -> list:
     """The job's citation results in order, each (and its before_library) with "_chance", the score shown (chance)."""
     cfg = job_dir / "config.json"
@@ -784,8 +696,6 @@ def citation_detail(job_dir: Path, number: int) -> str:
                     return "\n".join(lines + [_not_checked_entry(r)]) + "\n"
                 # no missing-number note: the agent searches the fetched text itself (SKILL.md)
                 lines += _read_entry({**r, "evidence": r.get("retrieved") or r.get("evidence"), "missing_numbers": None})
-                if r.get("kev_context"):   # pairs with prev_gate: the claim seemed to point back to it
-                    lines += ["The model also read the sentence before it:", f"> {r['kev_context']}", ""]
                 links = _reading_links(job_dir, input_data, r["ref_number"]) if _abstract_only(r) else []
                 lines += [_links_line(links, _library_hint(job_dir, input_data, r["ref_number"])), ""] if links else []
                 abstract = _fetched(job_dir, r["ref_number"]).get("abstract")
@@ -911,10 +821,7 @@ def generate(job_dir: Path) -> str:
              f"**Job:** {config['job_id']}  ",
              f"**Date:** {config['timestamp'][:16].replace('T', ' ')}  ",
              f"**Checker:** {config['checker_model'].split('/')[-1]}", ""]
-    if "SemanticCite" in config["checker_model"]:
-        lines += _checker_lines(results, summary.get("verdicts", {}), timing)
-    else:
-        lines += _outcome_lines(results, input_data, timing, config, job_dir)
+    lines += _outcome_lines(results, input_data, timing, config, job_dir)
     return "\n".join(lines)
 
 

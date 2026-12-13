@@ -37,7 +37,6 @@ class ExtractedPaper:
     split_method: str    # "heading" | "bracket_list" | "pnas_numbered_list" | "numbered_list_early" | "author_year_list"
     #                      | "none" (Markdown path); "jats"; "docx_fields" (docx_extract)
     doi: Optional[str] = None   # the paper's own DOI, when the input shows it (a reference matched to it is not one)
-    year: Optional[int] = None  # the paper's year, when the input shows it (JATS pub-date)
 
 
 _DOI_IN_TEXT = re.compile(r'10\.\d{4,9}/[^\s"<>\]]+')
@@ -629,13 +628,7 @@ def extract_from_jats(xml: str) -> ExtractedPaper:
     references = "\n".join(f"{n}. {_jats_ref(r)}" for n, r in enumerate(refs, 1))
     own = root.find(".//article-meta/article-id[@pub-id-type='doi']")
     return ExtractedPaper(body=text, references_raw=references, page_count=0, split_method="jats",
-                          doi=_clean_doi(own.text.strip()) if own is not None and own.text else None, year=jats_year(root))
-
-
-def jats_year(root) -> Optional[int]:
-    """A JATS paper's year: the earliest of its pub-dates (epub, ppub, collection; PMC's later release date too)."""
-    years = [int(y.text) for y in root.findall(".//article-meta/pub-date/year") if (y.text or "").strip().isdigit()]
-    return min(years, default=None)
+                          doi=_clean_doi(own.text.strip()) if own is not None and own.text else None)
 
 
 def is_identifier(target: str) -> bool:

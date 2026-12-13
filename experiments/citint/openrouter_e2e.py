@@ -1,4 +1,4 @@
-"""A frontier model through OpenRouter as the reader, on an end_to_end job's inputs (ROADMAP A2).
+"""A frontier model through OpenRouter as the reader, on an end_to_end job's inputs.
 
     OR_MODEL=anthropic/claude-haiku-5.5 python experiments/citint/openrouter_e2e.py jobs/e2e_20261110 50
     OR_MODEL=... OR_EFFORT=high OR_PROMPT=rubric python experiments/citint/openrouter_e2e.py JOB N [--summary]

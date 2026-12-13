@@ -16,48 +16,20 @@ import requests
 
 import verdict
 
-# ROCm is about 40% faster than Vulkan here with the same answers (ROADMAP "ROCm"), so a ROCm build in llms/ goes
-# before llama-server on PATH. It needs AMD's HIP SDK on PATH: without it llama-server silently sees no GPU.
-LOCAL_ROCM_BUILDS = Path(__file__).parent / "llms"
-LOCAL_ROCM_GLOB = "llamacpp-rocm-*/app/llama-server.exe"
-
 MIN_LLAMACPP_BUILD = 11361  # first with /v1/systemone
 
 
-def _rocm_sdk() -> Optional[str]:
-    """AMD's HIP SDK bin dir: $ROCM_SDK, else the newest install under Program Files."""
-    if os.environ.get("ROCM_SDK"):
-        return os.environ["ROCM_SDK"]
-    if "ProgramFiles" not in os.environ:
-        return None
-    found = sorted(Path(os.environ["ProgramFiles"]).glob("AMD/ROCm/*/bin"))
-    return str(found[-1]) if found else None
-
-
-ROCM_SDK = _rocm_sdk()
-if ROCM_SDK:
-    os.environ["PATH"] = ROCM_SDK + os.pathsep + os.environ["PATH"]
-
-
 def find_llama_server(given: str = None) -> Optional[str]:
-    """The llama-server to start: --llama-server, $LLAMA_SERVER, a ROCm build in llms/ (only with its
-    SDK), llama-server on PATH. None if there is none."""
-    given = given or os.environ.get("LLAMA_SERVER")
-    if given:
-        return shutil.which(given)
-    rocm = sorted(LOCAL_ROCM_BUILDS.glob(LOCAL_ROCM_GLOB))
-    if rocm and ROCM_SDK:
-        return str(rocm[-1])
-    return shutil.which("llama-server")
+    """The llama-server to start: --llama-server, $LLAMA_SERVER, llama-server on PATH. None if there is none."""
+    return shutil.which(given or os.environ.get("LLAMA_SERVER") or "llama-server")
 
 
-def find_model(given: str = None, scorer: str = "stock") -> str:
-    """The GGUF to load: --model, $CITECHECK_MODEL, the model the scores are fitted on, the default path in llms/."""
-    paired = verdict.READOUT_MODEL if scorer == "readout" else verdict.params().get("model")
-    return given or os.environ.get("CITECHECK_MODEL") or (str(Path(__file__).parent / paired) if paired else verdict.DEFAULT_MODEL)
+def find_model(given: str = None) -> str:
+    """The GGUF to load: --model, $CITECHECK_MODEL, else the default path in llms/."""
+    return given or os.environ.get("CITECHECK_MODEL") or verdict.DEFAULT_MODEL
 
 
-def server_paths(llama_server: str = None, model: str = None, scorer: str = "stock") -> tuple:
+def server_paths(llama_server: str = None, model: str = None) -> tuple:
     """(binary, model) to start the server with, or exit saying what to do."""
     binary = find_llama_server(llama_server)
     if not binary:
@@ -66,7 +38,7 @@ def server_paths(llama_server: str = None, model: str = None, scorer: str = "sto
                   "llama-server not found.\n") +
                  f"Install llama.cpp (build >= {MIN_LLAMACPP_BUILD}, for /v1/systemone) and put llama-server on PATH, "
                  "set LLAMA_SERVER to its full path, or pass --model-url for a server that is already running.")
-    model = find_model(model, scorer)
+    model = find_model(model)
     if not os.path.isfile(model):
         size, url, _ = verdict.DOWNLOADS.get(Path(model).name, verdict.DOWNLOADS[Path(verdict.DEFAULT_MODEL).name])
         sys.exit(f"Model not found: {model}\n"
@@ -156,8 +128,7 @@ def served_model(url: str) -> str:
         return "decision model"
 
 
-def check_server(args, scorer: str) -> None:
-    """Exit now, saying what to do, if the run could not get a server (args: verify_citations.add_options; scorer and
-    pair as verify_citations.set_pair set them)."""
+def check_server(args) -> None:
+    """Exit now, saying what to do, if the run could not get a server (args: verify_citations.add_options)."""
     if not server_running(args.model_url):
-        server_paths(args.llama_server, args.model, scorer)
+        server_paths(args.llama_server, args.model)

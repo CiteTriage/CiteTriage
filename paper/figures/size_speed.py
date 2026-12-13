@@ -8,7 +8,7 @@ against d3-mini, which have much narrower intervals, are in scaling_data.csv (sc
 Left panel, local runs: mean seconds per citation for one read on the author's card (RX 9070 XT), over the same 2,225
 citations, one slot, one citation at a time. The d3 family: the `overstates` read timed call by call
 (experiments/loop/big_e2e.py with PILOT_TIMES, jobs/e2e_20261110/timing/, 2026-11-29, llama.cpp b12015 ROCm, other
-programs holding 0.9 GB of the card; the d3 27B at 4 bits (IQ4_XS) with 5 of 64 layers and the output head on the CPU, as in TRIED.md).
+programs holding 0.9 GB of the card; the d3 27B at 4 bits (IQ4_XS) with 5 of 64 layers and the output head on the CPU).
 Qwen3.8-27B: the mean of its runs' calls (one slot, llama.cpp ROCm 7.2 build of llm-stack). KnowLine 4B and GLiDE 9B ran
 in their makers' PyTorch code (hollow), timed on 100 round-1 citations (speed_per_citation.py, 2026-11-13).
 Right panel, hosted runs: dollars per citation at list price from the stored token counts. GLiDE 27B: Fastino $0.04 per

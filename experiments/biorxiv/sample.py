@@ -1,4 +1,4 @@
-"""Draw the seeded 30-paper sample of bioRxiv 10k's test split (ROADMAP 16) and extract its PDFs and XMLs.
+"""Draw the seeded 30-paper sample of bioRxiv 10k's test split and extract its PDFs and XMLs.
 
     python experiments/biorxiv/sample.py
 

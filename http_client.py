@@ -13,7 +13,7 @@ from urllib.parse import urlsplit
 from requests.adapters import HTTPAdapter
 from urllib3.exceptions import ProtocolError
 
-PLACEHOLDER_EMAIL = "semanticcite@local.test"
+PLACEHOLDER_EMAIL = "citetriage@local.test"
 
 
 def _contact_email() -> str:

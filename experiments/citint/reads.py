@@ -1,5 +1,5 @@
 """Reads-to-catch on the labelled citations through the real pipeline: how much must a human read to let through at
-most a given share of the bad citations (ROADMAP "The goal measure"). Regression fitted on the real citations.
+most a given share of the bad citations. Regression fitted on the real citations.
 
     python experiments/citint/reads.py <job> <tag>             # e.g. _d3, _cut
     python experiments/citint/reads.py <job> <tag> --save verdict_params.json [--abstract-tag _abs]
@@ -109,7 +109,7 @@ def show(name, s, y):
 
 
 def breakdown(rows, s, y):
-    """The headline number split three ways (ROADMAP item 5): factual errors (ETIQUETTE rows left out), citation form (ETIQUETTE
+    """The headline number split three ways: factual errors (ETIQUETTE rows left out), citation form (ETIQUETTE
     against accurate), and by how many other references share the marker. ETIQUETTE is 39% of the bad class and 311 of its 316
     citations are in multi-reference markers, so the single number mixes them."""
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
@@ -163,7 +163,7 @@ if __name__ == "__main__":
         m, sd = X.mean(0), X.std(0) + 1e-9
         p = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
         e = {"mean": m.tolist(), "sd": sd.tolist(), "w": lr((X - m) / sd, y).tolist()}
-        # A real-paper sentence belongs to the pair it was measured on (ROADMAP "Real-paper check"): a refit keeps it, never adds it
+        # A real-paper sentence belongs to the pair it was measured on: a refit keeps it, never adds it
         real = p.get("read_cut_note", "").partition(NOISY)[2]
         p.update(features=feats, inputs={"abstract": e, "top10": e}, fit_dir="%s results%s_*.json" % (job.as_posix(), tag), read_cut=round(cut, 3), first_cut=round(first, 3),
                  **({"first_cut_abstract": round(first_abs, 3)} if "--abstract-tag" in sys.argv else {}),

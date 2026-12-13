@@ -18,7 +18,6 @@ score: starts the model server, writes jobs/<set>_scores.json. report: AUC of Re
 (`runs/stage4/gold/scifact`: the same items, ids `scifact-<claim>-<doc>`).
 """
 import csv
-import os
 import json
 import sys
 import time
@@ -34,8 +33,7 @@ ROOT, R, verdict = S.ROOT, S.R, S.verdict
 NAME = (sys.argv[2] if len(sys.argv) > 2 else "scifact")
 DATA = ROOT / ("datasets/scifact/data" if NAME == "scifact" else "datasets/scitance")
 RV = ROOT / ("datasets/refverifier-atiqser26/runs/stage4/gold/%s/stage34_examples.csv" % NAME)
-PAIR_TAG = "" if Path(os.environ.get("CITECHECK_PARAMS") or "verdict_params_d3mini_entry.json").name == "verdict_params_d3mini_entry.json" else     "_" + Path(os.environ["CITECHECK_PARAMS"]).stem.replace("verdict_params_d3mini_", "")
-OUT = ROOT / ("jobs/%s_scores%s.json" % (NAME, PAIR_TAG))
+OUT = ROOT / ("jobs/%s_scores.json" % NAME)
 CUT = verdict.params()["read_cut_abstract"]   # abstract-only reference text: the pipeline's abstract-only cut
 FILES = {"scifact": ("claims_dev.jsonl",), "scitance": ("train.jsonl", "dev.jsonl", "test.jsonl")}
 

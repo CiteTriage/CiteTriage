@@ -1,5 +1,5 @@
-r"""GLiDE 9B (Fastino, fastino/GLiDE-9B) against d3-mini on the 27B pilot's citations (pilot_big.py: the first n of the same
-permutation of data_r1.json, `overstates` only, d3-mini's stored answers on the same inputs).
+r"""GLiDE 9B (Fastino, fastino/GLiDE-9B) against d3-mini, `overstates` only: the paper's comparison is `e2e`, on an
+end_to_end job's inputs; `prep` / `run` / `api` were a first test on 300 citations of an earlier input set.
 
 GLiDE has no GGUF and llama.cpp cannot run it: a band of middle layers runs twice and the two passes are blended (glide/recurrent.py),
 which no llama.cpp architecture does. So it runs here in the authors' own package (glide/, shipped in the model folder) on ROCm
@@ -40,7 +40,6 @@ def cited(row_id):
 
 def prep(n):
     sys.path.insert(0, str(ROOT))
-    os.environ["CITECHECK_PARAMS"] = str(ROOT / "verdict_params_d3mini_one_question.json")
     import verdict
     d = json.load(open(ROOT / "jobs/loop_20261101/data_r1.json", encoding="utf-8"))["rows"]
     stored = json.load(open(ROOT / "jobs/loop_20261101/ans_mini_r1.json"))["answers"]
@@ -52,7 +51,7 @@ def prep(n):
                  abstract=verdict.reference_text(r["abstract"], [(0, s) for s in r["retrieved"]]))
         items.append({"row": int(i), "id": r["id"], "y": int(float(r["y"])), "d3mini": stored[i]["overstates"],
                       "state": verdict.STATE.format(**f),
-                      "questions": {"overstates": {"type": "noul", "instructions": verdict.NOUL["overstates"].format(**f)}}})
+                      "questions": {"overstates": {"type": "noul", "instructions": verdict.QUESTIONS["overstates"].format(**f)}}})
     json.dump({"n": n, "items": items}, open(INPUTS, "w", encoding="utf-8"))
     print("wrote %d items, %d bad, to %s" % (len(items), sum(x["y"] for x in items), INPUTS))
 

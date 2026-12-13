@@ -1,4 +1,4 @@
-"""Fetch coverage, CHECK share and score distribution per paper and by subject on bioRxiv 10k runs (ROADMAP 16).
+"""Fetch coverage, CHECK share and score distribution per paper and by subject on bioRxiv 10k runs.
 
     python experiments/biorxiv/coverage.py JOBROOT [JOBROOT ...] [--out DIR]
 

@@ -1,7 +1,6 @@
 """Unit tests for citation_extract.py — no network, no LLM."""
 import re
 import pytest
-import citation_extract
 import pdf_extract
 from citation_extract import (
     extract_citations,
@@ -399,14 +398,6 @@ class TestExtractCitationsByParagraph:
         body = "Fatigue is common in long COVID (4). Other symptoms vary."
         cits = self._extract(body)
         assert cits[0].claim == "Fatigue is common in long COVID (4)."
-
-    def test_prev_sentence_in_paragraph(self):
-        body = ("K417N, E484K and N501Y arose in several lineages. These changes confer\nenhanced affinity [1].\n\n"
-                "Fatigue is common (2). Muscle pain is also reported [3].")
-        prev = {c.ref_number: c.prev_sentence for c in extract_citations_by_paragraph(body)}
-        assert prev[1] == "K417N, E484K and N501Y arose in several lineages."
-        assert prev[2] is None   # opens its paragraph: the previous paragraph is not taken
-        assert prev[3] == "Fatigue is common (2)."
 
     def test_hyphenated_linebreak_joined(self):
         body = "SARS-Co-\nV-2 infection [1] was studied."
@@ -845,14 +836,6 @@ class TestDirectInput:
                f'<ref id="r1"><mixed-citation>{entry}</mixed-citation></ref></ref-list></back></article>')
         _, refs = self._cites(pdf_extract.extract_from_jats(xml))
         assert refs[1].doi == doi
-
-    def test_jats_year_is_the_earliest_pub_date(self, tmp_path):
-        xml = JATS.replace("<front>", "<front><article-meta><pub-date pub-type=\"pmc-release\"><year>2021</year></pub-date>"
-                                      "<pub-date pub-type=\"epub\"><year>2020</year></pub-date></article-meta>")
-        (tmp_path / "paper.xml").write_text(xml, encoding="utf-8")
-        out = citation_extract.extract_to_json(str(tmp_path / "paper.xml"), str(tmp_path / "out.json"))
-        assert (out["paper_year"], out["paper_year_from"]) == (2020, "jats")
-        assert [c["prev_sentence"] for c in out["citations"]] == [None] * 3 + ["Obesity is common [1–3]."] * 2
 
     def test_markdown_file(self, tmp_path):
         (tmp_path / "draft.md").write_text(

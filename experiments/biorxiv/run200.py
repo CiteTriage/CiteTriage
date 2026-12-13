@@ -1,4 +1,4 @@
-"""The 200-paper bioRxiv 10k sample through the normal PDF path, on the main HTTP cache (ROADMAP 16: fetch coverage
+"""The 200-paper bioRxiv 10k sample through the normal PDF path, on the main HTTP cache (fetch coverage
 on preprints, score distribution by subject area).
 
     python experiments/biorxiv/run200.py sample             # writes sample200.txt; checks its first 30 = sample30.txt

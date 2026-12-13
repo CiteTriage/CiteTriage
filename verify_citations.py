@@ -6,16 +6,12 @@ Per citation (verdict.py):
      deterministically in PREFETCH_WORKERS threads, once per ref, cached in the job dir
   2. Skip if the ref isn't found, the claim is a data-source citation ("X were downloaded from
      Y"), or there is neither an abstract nor a text to retrieve from
-  3. Retrieve the 10 full-text sentences closest to the claim (BM25), ask the decision model's yes/no
-     questions on the abstract plus those sentences, combine the answers into a flag score.
+  3. Retrieve the 10 full-text sentences closest to the claim (BM25) and ask the decision model's yes/no
+     question on the abstract plus those sentences: its P(yes) is the flag score.
      Grey-literature refs are scored on the page they link to (source "webpage"), papers without
      an abstract on the retrieved sentences alone (source "full_text")
   4. Write verdict SCORED with its flag score to job_dir/citations/NNN.json; report.py splits them by the cutoff
 The decision model runs in SCORE_WORKERS threads, one per llama.cpp slot (model_server.py starts the server).
-
-The SemanticCite checker path, UNCERTAIN-triggered full-text escalation and the LLM fetch agent
-were removed 2026-10-29 (ROADMAP "Next steps" item 3); the checker client lives on in
-experiments/semanticcite_checker.py for the experiments that score it.
 
 Usage:
     python verify_citations.py out_citations.json                       (creates a new job dir)
@@ -47,9 +43,7 @@ import verdict
 # Fetching is network-bound; the decision model gets one thread per server slot (verdict.SERVER_ARGS).
 PREFETCH_WORKERS = 8
 SCORE_WORKERS = 4
-SCORER = "stock"  # set by --scorer
 PAPER_DOI = None  # the citing paper's own DOI (input "paper_doi"): no reference is matched to it
-PAPER_YEAR = None  # the citing paper's year, for pairs with "year": true (paper_year)
 
 # Minimum full-text length (chars) to retrieve from. Below this the fetch likely returned a
 # redirect or paywall page, not the paper; the citation is scored on the abstract alone.
@@ -92,18 +86,6 @@ def not_a_sentence(claim: str) -> bool:
     labelled claim too (rates with CIs), so it is not used."""
     bare = _CLAIM_MARKER_RE.sub(" ", claim)
     return len(re.findall(r"[^\W\d_]{3,}", bare)) < 3
-
-
-def set_pair(args: argparse.Namespace) -> None:
-    """The scorer and the weights. A resumed job keeps its own: its answers and cuts belong to them."""
-    global SCORER
-    config = Path(args.job) / "config.json" if args.job else None
-    if config and config.exists():
-        job = json.loads(config.read_text(encoding="utf-8"))
-        SCORER = job.get("scorer", "stock")
-        verdict.use_params(job.get("params", "verdict_params.json"))   # jobs older than the pair file were d3-nano's
-    else:
-        SCORER = args.scorer
 
 
 # ---------------------------------------------------------------------------
@@ -246,15 +228,14 @@ def _prefetch(ref_number: int, job_dir: Path, refs: dict) -> dict:
     return ref_result
 
 
-def fetch_all(refs: dict, numbers: list, job_dir: Path, pool: ThreadPoolExecutor, record: dict) -> tuple:
-    """The fetch half of run: DOIs from the citing paper's reference list in Crossref (into refs, `record` gets its
-    Crossref record), DOIs for the entries still without one from PubMed's title search, Crossref's searches for the
+def fetch_all(refs: dict, numbers: list, job_dir: Path, pool: ThreadPoolExecutor) -> tuple:
+    """The fetch half of run: DOIs from the citing paper's reference list in Crossref (into refs), DOIs for the entries still without one from PubMed's title search, Crossref's searches for the
     rest started in their own threads, the bulk index lookups, then
     _prefetch once per reference on `pool`, in the order of `numbers` (each citation's ref_number, in citation order).
     Returns (listed DOIs, matched DOIs, {ref_number: future}); the fetch trace starts here."""
     http_client.trace_reset()
     t0 = time.time()
-    listed = fetch_papers.listed_dois(PAPER_DOI, refs, record)   # every printed entry: a list without text pairs by position
+    listed = fetch_papers.listed_dois(PAPER_DOI, refs)   # every printed entry: a list without text pairs by position
     http_client.trace_event("wait", "reference_list", t0, None, paired=len(listed))
     for n, doi in listed.items():   # in memory only: input.json keeps the entries as printed
         refs[n] = {**refs[n], "listed_doi": doi}
@@ -301,7 +282,7 @@ def verify_citation(citation_index: int, citation: dict, job_dir: Path, refs: di
     if not_a_sentence(claim):
         return skipped("not_a_sentence")
     cut = verdict.params().get("fragment_min")
-    if cut is not None and SCORER != "readout":  # readout mixes endpoints: not asked there
+    if cut is not None:
         p = verdict.fragment(" ".join(claim.split()), ref_number, model_url)
         if p >= cut:
             return skipped("fragment", fragment=round(p, 3))
@@ -317,25 +298,19 @@ def verify_citation(citation_index: int, citation: dict, job_dir: Path, refs: di
     if not abstract and not text:
         return skipped("webpage_ref" if webpage else "no_abstract" if found else "ref_not_found")
 
-    # The models were fitted on claims whose cited group reads [1] and other groups [2], [3], ...
+    # The cited group reads [1] and other groups [2], [3], ..., as in the labelled set the cuts are fitted on
     marked, marked_ref = verdict.mark_claim(claim, ref_number, citation.get("marker"),
                                             citation.get("sentence_markers", ()))
     marked = verdict.cut_claim(verdict.join_breaks(marked))
     retrieved = verdict.retrieve(marked, abstract or "", text) if text else []
     if not abstract and not retrieved:
         return skipped("webpage_ref" if webpage else "no_abstract" if found else "ref_not_found")
-    entry = None if SCORER == "readout" else verdict.entry_text(refs.get(str(ref_number), {}).get("ref_text"))
-    year = PAPER_YEAR if SCORER != "readout" and verdict.params().get("year") else None
-    gate, prev, context, alone = verdict.params().get("prev_gate"), citation.get("prev_sentence"), None, None
+    entry = verdict.entry_text(refs.get(str(ref_number), {}).get("ref_text"))
     t0 = time.time()
     try:
-        if gate is not None and prev and SCORER != "readout":   # the sentence before, for a claim that points back to it
-            alone = verdict.standalone(" ".join(claim.split()), ref_number, model_url)   # asked with fragment: no extra read
-            context = verdict.context_text(prev) if 1 - alone >= gate else None
-        ask = verdict.readout_ask if SCORER == "readout" else verdict.ask_model
-        answers = ask({"ref_number": marked_ref, "claim": marked, "entry": entry, "year": year, "context": context,
-                       "abstract": verdict.reference_text(abstract, retrieved)}, model_url,
-                      also=("wrong_doc",) if webpage else ())
+        answers = verdict.ask_model({"ref_number": marked_ref, "claim": marked, "entry": entry,
+                                     "abstract": verdict.reference_text(abstract, retrieved)}, model_url,
+                                    also=("wrong_doc",) if webpage else ())
     except Exception as e:
         # The URL in skip_reason marks it as a server error: counted towards the abort, redone on resume.
         return {**base, "verdict": None, "skipped": True, "skip_reason": f"error: decision model at {model_url}: {e}",
@@ -347,7 +322,7 @@ def verify_citation(citation_index: int, citation: dict, job_dir: Path, refs: di
     return {
         **base,
         "verdict": "SCORED",  # report.py applies the cutoff to flag_score
-        "flag_score": round(verdict.score(answers, "top10" if retrieved else "abstract"), 3),
+        "flag_score": round(verdict.score(answers), 3),
         "citation_type": "factual",
         "source": ("webpage" if webpage else "abstract+full_text" if abstract and retrieved
                    else "full_text" if retrieved else "abstract"),
@@ -358,9 +333,6 @@ def verify_citation(citation_index: int, citation: dict, job_dir: Path, refs: di
         "retrieved": [s for _, s in retrieved],
         "kev_claim": marked,
         "kev_entry": entry,
-        "kev_year": year,
-        "kev_context": context,   # the sentence before, when the gate gave it to the model
-        "standalone": None if alone is None else round(alone, 3),   # P(yes) it reads alone; asked only with a sentence before
         "kev": answers,
         "missing_numbers": verdict.missing_numbers(marked, verdict.reference_text(abstract, retrieved)),
         "cited_with": verdict.cited_with(claim, ref_number, citation.get("marker"), citation.get("sentence_markers", ())),
@@ -372,12 +344,7 @@ def verify_citation(citation_index: int, citation: dict, job_dir: Path, refs: di
 
 
 def _is_server_error(result: dict, model_url: str) -> bool:
-    # "Kev-4B at": jobs from before the pipeline moved to d3-nano, still redone on resume. localhost is 127.0.0.1: jobs
-    # from before the default moved.
-    def same(s):
-        return s.replace("//localhost:", "//127.0.0.1:")
-    return same(result.get("skip_reason") or "").startswith(
-        (f"error: decision model at {same(model_url)}", f"error: Kev-4B at {same(model_url)}"))
+    return (result.get("skip_reason") or "").startswith(f"error: decision model at {model_url}")
 
 
 def _result_line(result: dict) -> str:
@@ -392,17 +359,6 @@ def _result_line(result: dict) -> str:
 # Main
 # ---------------------------------------------------------------------------
 
-def claim_only_pass(results: list, citations_dir: Path, model_url: str) -> None:
-    """The readout scorer's claim-only answers, which only feed the report's methods note, after all the reads (verdict.readout_ask)."""
-    def one(r):
-        f = {"ref": 1 if "[1]" in r["kev_claim"] else r["ref_number"], "claim": r["kev_claim"], "abstract": ""}
-        r["kev"].update(verdict.claim_only(f, model_url))
-        path = citations_dir / f"{r['citation_index']:03d}_ref{r['ref_number']:03d}.json"
-        path.write_text(json.dumps(r, indent=2, ensure_ascii=False), encoding="utf-8")
-    with ThreadPoolExecutor(max_workers=SCORE_WORKERS) as pool:
-        list(pool.map(one, [r for r in results if r.get("verdict") == "SCORED" and "methods_claimonly" not in r["kev"]]))
-
-
 def add_options(parser: argparse.ArgumentParser) -> None:
     """Everything but the input file; check_paper.py takes the same options."""
     parser.add_argument(
@@ -414,15 +370,12 @@ def add_options(parser: argparse.ArgumentParser) -> None:
         "--refs", default=None,
         help="Comma-separated ref numbers to verify (e.g. 17,18). Default: all citations.",
     )
-    parser.add_argument("--scorer", choices=verdict.SCORERS, default="stock",
-                        help="stock: the pair's answers and regression (d3-mini, one read). readout: stock d3-nano, one read, "
-                             "with weights fitted on human labels (verdict_readout.json). A resumed job keeps its own.")
     parser.add_argument("--model-url", default=verdict.MODEL_URL,
                         help="llama.cpp server with the decision model. Used if running, otherwise started and "
                              "stopped again at exit.")
     parser.add_argument("--llama-server", default=None,
-                        help="llama-server binary, if one has to be started. Default: $LLAMA_SERVER, a ROCm build "
-                             "in llms/, llama-server on PATH.")
+                        help="llama-server binary, if one has to be started. Default: $LLAMA_SERVER, else "
+                             "llama-server on PATH.")
     parser.add_argument("--model", default=None,
                         help="GGUF to load, if a server has to be started. Default: $CITECHECK_MODEL, "
                              "then the model the scores are fitted on (llms/screen/d3mini/vllm-d3-mini-Q4_K_M.gguf).")
@@ -438,15 +391,14 @@ def run(args: argparse.Namespace) -> Path:
         http_client.enable_http_cache()
     model_url = args.model_url
     server_start_s = 0.0
-    set_pair(args)
     # Checked first, so that a missing binary or model leaves no job dir behind.
-    server = None if model_server.server_running(model_url) else model_server.server_paths(args.llama_server, args.model, SCORER)
+    server = None if model_server.server_running(model_url) else model_server.server_paths(args.llama_server, args.model)
 
     with open(args.citations_json, encoding="utf-8") as f:
         data = json.load(f)
     refs = data["refs"]
     citations = data["citations"]
-    global PAPER_DOI, PAPER_YEAR
+    global PAPER_DOI
     PAPER_DOI = data.get("paper_doi")
     # Author-year citations: the markers of every citation in the same sentence, in order, so
     # mark_claim can number the others [2], [3], ... (before --refs drops any)
@@ -482,9 +434,8 @@ def run(args: argparse.Namespace) -> Path:
     proc = None
     if server:   # waited for once the fetches are under way: its 3-4 s of loading overlap them
         print("not running — starting")
-        server_args = verdict.SERVER_ARGS + (verdict.READOUT_SERVER_ARGS if SCORER == "readout" else ())
         t_server = time.time()
-        proc = model_server.llamacpp_launch(model_url, *server, server_args, job_dir / "llama-server.log")
+        proc = model_server.llamacpp_launch(model_url, *server, verdict.SERVER_ARGS, job_dir / "llama-server.log")
     else:
         print("ok (already running, left running)")
 
@@ -507,16 +458,7 @@ def run(args: argparse.Namespace) -> Path:
                 continue
         todo.append(idx)
     fetch_pool = ThreadPoolExecutor(max_workers=PREFETCH_WORKERS, thread_name_prefix="fetch")
-    record = {}   # the citing paper's year, from the same Crossref answer
-    listed, matched, fetch_futures = fetch_all(refs, [citations[idx]["ref_number"] for idx in todo], job_dir, fetch_pool, record)
-    # A resumed job keeps its year; else the input's (JATS), the Crossref record's, today's (a draft is current)
-    old = json.loads((job_dir / "config.json").read_text(encoding="utf-8")) if (job_dir / "config.json").exists() else {}
-    PAPER_YEAR, year_from = next((y, f) for y, f in ((old.get("paper_year"), old.get("paper_year_from")),
-                                                      (data.get("paper_year"), data.get("paper_year_from") or "input"),
-                                                      (record.get("year"), "crossref"), (datetime.now().year, "today")) if y)
-    if old and "paper_year" not in old:   # a job from before the year was kept: kept from now on
-        (job_dir / "config.json").write_text(json.dumps({**old, "paper_year": PAPER_YEAR, "paper_year_from": year_from},
-                                                        indent=2), encoding="utf-8")
+    listed, matched, fetch_futures = fetch_all(refs, [citations[idx]["ref_number"] for idx in todo], job_dir, fetch_pool)
     if proc:
         try:
             model_server.llamacpp_wait(model_url, proc, job_dir / "llama-server.log")
@@ -524,7 +466,7 @@ def run(args: argparse.Namespace) -> Path:
             fetch_pool.shutdown(wait=False, cancel_futures=True)
             raise
         server_start_s = round(time.time() - t_server, 1)
-    served, fitted = model_server.served_model(model_url), Path(model_server.find_model(args.model, SCORER)).stem
+    served, fitted = model_server.served_model(model_url), Path(model_server.find_model(args.model)).stem
     if not server and served not in (fitted, "decision model"):
         _log(f"WARNING: the running server has {served}; these scores are fitted on {fitted}. Stop it, or the scores mean nothing.")
     scorer = f"{served} (verdict.py)"
@@ -535,19 +477,14 @@ def run(args: argparse.Namespace) -> Path:
             "source_pdf": data.get("source_pdf", ""),
             "checker_model": scorer,
             "checker_url": model_url,
-            "fetcher": "keyless",   # the only fetcher since 2026-11-26; kept so old and new jobs read alike
-            "web_search": False,
-            "scorer": SCORER,
             "params": verdict.PARAMS_PATH.name,
-            "paper_year": PAPER_YEAR,
-            "paper_year_from": year_from,
-            **verdict.cuts(SCORER),  # the job keeps the cuts made for its scores' weights
+            **verdict.cuts(),  # the job keeps the cuts made for its scores
             "timestamp": datetime.now().isoformat(),
             "total_citations": len(citations),
         }, indent=2), encoding="utf-8")
 
     _log(f"Job dir:  {job_dir}")
-    _log(f"Scorer:   {scorer}, {SCORER}  [@ {model_url}]")
+    _log(f"Model:    {scorer}  [@ {model_url}]")
     _log(f"Citations: {len(citations)}  |  {PREFETCH_WORKERS} fetch threads, {SCORE_WORKERS} model threads")
     print()
 
@@ -558,7 +495,7 @@ def run(args: argparse.Namespace) -> Path:
     if from_library:
         _log(f"New in library/: {len(from_library)} reference(s), their citations are checked again")
 
-    score_pool = ThreadPoolExecutor(max_workers=SCORE_WORKERS, thread_name_prefix="kev")
+    score_pool = ThreadPoolExecutor(max_workers=SCORE_WORKERS, thread_name_prefix="score")
 
     def _task(idx: int) -> dict:
         c = citations[idx]
@@ -593,8 +530,6 @@ def run(args: argparse.Namespace) -> Path:
             sys.exit(f"Aborted on decision-model errors, see {job_dir / 'run.log'}. Resume with: --job {job_dir}")
     score_pool.shutdown()
     fetch_pool.shutdown()
-    if SCORER == "readout":
-        claim_only_pass(results, citations_dir, model_url)
 
     for r in results:
         if r.get("skipped"):

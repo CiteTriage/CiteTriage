@@ -227,7 +227,6 @@
         var ul = document.createElement('ul');
         x.passages.forEach(function (p) { ul.appendChild(el('li', p)); });
         d.appendChild(ul);
-        if (x.context) { d.appendChild(el('h4', 'The sentence before, also read')); d.appendChild(el('p', x.context)); }
       }).catch(function () { d.querySelector('p.quiet').textContent = 'Could not load it; reload the page.'; delete d.dataset.loaded; });
     });
   });

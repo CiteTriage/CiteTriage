@@ -1,5 +1,4 @@
-"""llama-server resolution and lifetime in model_server.py, and the pair verify_citations.py runs with (no server is
-started)."""
+"""llama-server resolution and lifetime in model_server.py (no server is started)."""
 
 import argparse
 import atexit
@@ -22,23 +21,15 @@ def _exe(path):
 
 @pytest.fixture
 def machine(tmp_path, monkeypatch):
-    """No configuration and nothing on PATH; a ROCm build dir that tests can fill."""
+    """No configuration and nothing on PATH."""
     monkeypatch.delenv("LLAMA_SERVER", raising=False)
     monkeypatch.delenv("CITECHECK_MODEL", raising=False)
     monkeypatch.setenv("PATH", str(tmp_path / "bin"))
-    monkeypatch.setattr(ms, "ROCM_SDK", None)
-    monkeypatch.setattr(ms, "LOCAL_ROCM_BUILDS", tmp_path / "llms")
     return tmp_path
 
 
 def _on_path(machine):
     return _exe(machine / "bin" / ("llama-server.exe" if os.name == "nt" else "llama-server"))
-
-
-def _rocm(machine, monkeypatch, sdk=True):
-    if sdk:
-        monkeypatch.setattr(ms, "ROCM_SDK", str(machine / "sdk"))
-    return _exe(machine / "llms" / "llamacpp-rocm-b1" / "app" / "llama-server.exe")
 
 
 def test_nothing_found(machine):
@@ -50,9 +41,8 @@ def test_path(machine):
     assert ms.find_llama_server().lower() == str(binary).lower()
 
 
-def test_env_beats_rocm_and_path(machine, monkeypatch):
+def test_env_beats_path(machine, monkeypatch):
     _on_path(machine)
-    _rocm(machine, monkeypatch)
     env = _exe(machine / "other" / "llama-server.exe")
     monkeypatch.setenv("LLAMA_SERVER", str(env))
     assert ms.find_llama_server().lower() == str(env).lower()
@@ -62,29 +52,6 @@ def test_flag_beats_env(machine, monkeypatch):
     flag = _exe(machine / "flag" / "llama-server.exe")
     monkeypatch.setenv("LLAMA_SERVER", str(_exe(machine / "other" / "llama-server.exe")))
     assert ms.find_llama_server(str(flag)).lower() == str(flag).lower()
-
-
-def test_rocm_beats_path(machine, monkeypatch):
-    _on_path(machine)
-    rocm = _rocm(machine, monkeypatch)
-    assert ms.find_llama_server().lower() == str(rocm).lower()
-
-
-def test_rocm_build_without_sdk_is_skipped(machine, monkeypatch):
-    path = _on_path(machine)
-    _rocm(machine, monkeypatch, sdk=False)
-    assert ms.find_llama_server().lower() == str(path).lower()
-
-
-def test_rocm_sdk_env_then_program_files(tmp_path, monkeypatch):
-    monkeypatch.setenv("ROCM_SDK", "D:/sdk")
-    assert ms._rocm_sdk() == "D:/sdk"
-    monkeypatch.delenv("ROCM_SDK")
-    monkeypatch.setenv("ProgramFiles", str(tmp_path))
-    assert ms._rocm_sdk() is None
-    for version in ("7.1", "7.2"):
-        (tmp_path / "AMD" / "ROCm" / version / "bin").mkdir(parents=True)
-    assert ms._rocm_sdk() == str(tmp_path / "AMD" / "ROCm" / "7.2" / "bin")
 
 
 def test_model_order(machine, monkeypatch):
@@ -115,57 +82,9 @@ def test_missing_model_says_what_to_do(machine, monkeypatch):
     assert "nope.gguf" in str(e.value) and "huggingface.co/ggml-org/vllm-d3-mini-GGUF" in str(e.value)
 
 
-def test_missing_d3_nano_names_its_own_download(machine, monkeypatch):
-    _on_path(machine)
-    monkeypatch.setenv("CITECHECK_MODEL", str(machine / "vllm-d3-nano-Q8_0.gguf"))
-    with pytest.raises(SystemExit) as e:
-        ms.server_paths()
-    assert "(2.6 GB)" in str(e.value) and "vllm-d3-nano-GGUF" in str(e.value)
-
-
-def test_default_pair_is_d3_mini():
-    assert vc.verdict.PARAMS_PATH.name == "verdict_params_d3mini_entry.json"
-    assert ms.find_model() == vc.verdict.DEFAULT_MODEL
-
-
-def test_both_pair_files_name_their_model():
-    root = vc.verdict.PARAMS_PATH.parent
-    model = {f: json.loads((root / f).read_text(encoding="utf-8"))["model"] for f in ("verdict_params.json", "verdict_params_d3mini.json", "verdict_params_d3mini_one_question.json",
-                                                                               "verdict_params_d3mini_entry.json")}
-    assert "nano" in model["verdict_params.json"] and "mini" in model["verdict_params_d3mini.json"]
-    assert model["verdict_params_d3mini.json"] == model["verdict_params_d3mini_one_question.json"] == model["verdict_params_d3mini_entry.json"]
-
-
-def test_readout_loads_the_model_it_was_fitted_on(machine):
-    assert ms.find_model(scorer="readout") == vc.verdict.READOUT_MODEL
-
-
-def _resume(tmp_path, **config):
-    (tmp_path / "config.json").write_text(json.dumps(config), encoding="utf-8")
-    return argparse.Namespace(job=str(tmp_path), scorer="stock")
-
-
-@pytest.fixture
-def pair(monkeypatch):
-    monkeypatch.setattr(vc, "SCORER", "stock")
-    monkeypatch.setattr(vc.verdict, "PARAMS_PATH", vc.verdict.PARAMS_PATH)
-    monkeypatch.setattr(vc.verdict, "_params", None)
-
-
-def test_resumed_job_keeps_its_pair(machine, tmp_path, pair):
-    vc.set_pair(_resume(tmp_path, scorer="stock", params="verdict_params.json"))
-    assert vc.verdict.PARAMS_PATH.name == "verdict_params.json"
-    assert "nano" in ms.find_model()
-
-
-def test_job_older_than_the_pair_file_is_d3_nano(machine, tmp_path, pair):
-    vc.set_pair(_resume(tmp_path, scorer="readout"))
-    assert vc.SCORER == "readout" and vc.verdict.PARAMS_PATH.name == "verdict_params.json"
-
-
-def test_new_job_takes_the_flag(machine, pair):
-    vc.set_pair(argparse.Namespace(job=None, scorer="readout"))
-    assert vc.SCORER == "readout" and vc.verdict.PARAMS_PATH.name == "verdict_params_d3mini_entry.json"
+def test_default_parameter_file_names_the_default_model():
+    model = json.loads(vc.verdict.PARAMS_PATH.read_text(encoding="utf-8"))["model"]
+    assert os.path.normcase(os.path.normpath(vc.verdict.PARAMS_PATH.parent / model)) == os.path.normcase(os.path.normpath(vc.verdict.DEFAULT_MODEL))
 
 
 def test_paths_found(machine, monkeypatch):

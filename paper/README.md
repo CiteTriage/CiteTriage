@@ -76,7 +76,8 @@ KnowLine 4B (PelaAI's KnowLine-4B-Gen5.5) and GLiDE 9B (`fastino/GLiDE-9B`) run 
 (`experiments/loop/knowline_serve.py`, `experiments/loop/pilot_glide.py`). GLiDE 27B, Qwen3.8-2.4T and Claude Sonnet
 5.5 are hosted services: they need your own key or subscription, and they cost money.
 
-The paper's runs used llama.cpp build b12015 (ROCm) on an AMD RX 9070 XT, Windows 11. Times on other hardware differ.
+The paper's runs used llama.cpp build b12015 (ROCm) on an AMD RX 9070 XT, Windows 11. Times on other hardware differ,
+and another backend may move a score in its last digits.
 
 ### The labelled citations (Results, Figures 2 and 3)
 

@@ -22,8 +22,8 @@ openalex_key.txt
 openrouter_key.txt
 
 # Web page: the shared password and the session key
-alpha/password.txt
-alpha/secret.key
+web/password.txt
+web/secret.key
 
 # Python, logs
 .venv/

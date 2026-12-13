@@ -25,7 +25,7 @@ unless you add them (`library/`, below). Scanned PDFs have no text to read.
 
 - Python 3.12
 - llama.cpp, build 11361 or newer (for the `/v1/systemone` endpoint); tested with builds 11580 and 12015.
-- About 6 GB of graphics memory, on a GPU backend of llama.cpp. Tested on Windows with an AMD card (ROCm and Vulkan).
+- About 6 GB of graphics memory, on any GPU backend of llama.cpp (CUDA, ROCm, Vulkan, Metal).
 - Internet access for the reference lookups.
 
 ## Install
@@ -33,25 +33,17 @@ unless you add them (`library/`, below). Scanned PDFs have no text to read.
 ```bash
 git clone https://github.com/CiteTriage/citetriage
 cd citetriage
-py -3.12 -m venv .venv            # Linux/macOS: python3.12 -m venv .venv
-.venv\Scripts\activate            # Linux/macOS: source .venv/bin/activate
+python3.12 -m venv .venv          # Windows: py -3.12 -m venv .venv
+source .venv/bin/activate         # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
 ### llama.cpp
 
-CiteTriage starts `llama-server` itself. Get a build of 11361 or newer, for your graphics card:
-
-- **Windows:** `winget install ggml.llamacpp` (a Vulkan build, which runs on AMD, NVIDIA and Intel cards) puts
-  `llama-server` on PATH. Or download a zip from the [llama.cpp releases](https://github.com/ggml-org/llama.cpp/releases)
-  (the paper's runs used [b12015](https://github.com/ggml-org/llama.cpp/releases/tag/b12015)): Vulkan, CUDA for NVIDIA
-  or ROCm for AMD, and set `LLAMA_SERVER` to the `llama-server.exe` in it.
-- **Linux, macOS:** `brew install llama.cpp`, or a release zip as above.
-
-ROCm on Windows was about 40% faster than Vulkan on the author's AMD card, with the same scores. It needs AMD's HIP SDK
-installed (CiteTriage finds it under Program Files, or set `ROCM_SDK` to its `bin` folder): without it the build
-silently uses no GPU. A ROCm build unpacked to `llms/llamacpp-rocm-<build>/app/llama-server.exe` is used without
-setting `LLAMA_SERVER`.
+CiteTriage starts `llama-server` itself. Install a llama.cpp build of 11361 or newer for your graphics card, from a
+package manager (`brew install llama.cpp`, `winget install ggml.llamacpp`) or the
+[llama.cpp releases](https://github.com/ggml-org/llama.cpp/releases), and put `llama-server` on PATH or set
+`LLAMA_SERVER` to its full path.
 
 ### The model
 
@@ -67,8 +59,7 @@ SHA-256: `ab3d4378c268f7f3238a63607af40c0cb516e4482278b01c2f48e9d0698ce522`
 
 CiteTriage checks this hash the first time it starts the model server on the file (a few seconds) and refuses a file
 that does not match; a pass is recorded beside the file (`vllm-d3-mini-Q4_K_M.gguf.sha256`), so the check runs again
-only if the file changes. To check it yourself: `certutil -hashfile llms\screen\d3mini\vllm-d3-mini-Q4_K_M.gguf SHA256`
-on Windows, `sha256sum` on Linux, `shasum -a 256` on macOS.
+only if the file changes.
 
 The link names a revision: the file now on the repository's main branch (re-uploaded 2026-11-02) has the same weights
 with one more header entry, so its hash differs. The cut-off and the calibration were fitted on this file. Stored
@@ -100,7 +91,7 @@ python report.py jobs/job_xxx --compact       # prints the short summary
 
 | Option | Environment | Meaning |
 |---|---|---|
-| `--llama-server PATH` | `LLAMA_SERVER` | The llama-server binary. Otherwise a ROCm build in `llms/`, then `llama-server` on PATH. |
+| `--llama-server PATH` | `LLAMA_SERVER` | The llama-server binary. Otherwise `llama-server` on PATH. |
 | `--model PATH` | `CITECHECK_MODEL` | The GGUF to load. Default `llms/screen/d3mini/vllm-d3-mini-Q4_K_M.gguf`. |
 | `--model-url URL` | | The model server, default `http://127.0.0.1:8083`. One already running there is used and left running. |
 | `--quiet` | | Print only the summary. The progress stays in the job's `run.log`. |
@@ -109,7 +100,6 @@ python report.py jobs/job_xxx --compact       # prints the short summary
 | `--no-cache` | | Skip the HTTP cache (`http_cache.sqlite`, 30 days). |
 | | `CITECHECK_EMAIL` | A contact address sent to Crossref, OpenAlex and Unpaywall (their polite pools). Or put it on the first line of `contact_email.txt`. |
 | | `CITECHECK_OPENALEX_KEY` | An optional free OpenAlex key (or `openalex_key.txt`): a larger daily allowance. |
-| | `ROCM_SDK` | AMD's HIP SDK `bin` folder, if it is not under Program Files. Without it a ROCm build silently sees no GPU. |
 
 ### Adding cited works by hand
 
@@ -136,11 +126,11 @@ Only reference entries, DOIs and URLs leave your computer, sent to the sources a
 A small web page shows the same list in a browser, one card per citing sentence:
 
 ```bash
-pip install -r alpha/requirements.txt
-python alpha/server.py --dev        # http://127.0.0.1:8001, no password, this computer only
+pip install -r web/requirements.txt
+python web/server.py --dev        # http://127.0.0.1:8001, no password, this computer only
 ```
 
-Without `--dev` it asks for a shared password (the first line of `alpha/password.txt`, or `CITECHECK_PASSWORD`) and
+Without `--dev` it asks for a shared password (the first line of `web/password.txt`, or `CITECHECK_PASSWORD`) and
 listens on port 8000. `CITECHECK_PORT` sets another port; Ctrl+C stops it. It is an early version, built for a small test with known users: it is not hardened for the open
 internet.
 
@@ -156,7 +146,7 @@ python -m pytest tests/ -q
 ```
 
 No network and no model are needed. The web page's tests are skipped unless its requirements
-(`alpha/requirements.txt`) are installed.
+(`web/requirements.txt`) are installed.
 
 ## Reading the code
 

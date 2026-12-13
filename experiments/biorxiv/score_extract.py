@@ -1,4 +1,4 @@
-"""Score Phase 1's PDF path on bioRxiv 10k's test split against its hand-made JATS XML (ROADMAP 16).
+"""Score Phase 1's PDF path on bioRxiv 10k's test split against its hand-made JATS XML.
 
 Input: datasets/biorxiv10k/test2000/<id>/<id>.{pdf,xml} (unzipped from biorxiv-10k-test-2000.zip); with
 --split validation, datasets/biorxiv10k/validation2000/ (biorxiv-10k-validation-2000.zip) and output in
@@ -29,7 +29,7 @@ Matching:
     python experiments/biorxiv/score_extract.py md    [--ids sample30|all] [--workers 8]
     python experiments/biorxiv/score_extract.py score [--ids sample30|all] [--workers 8] [--examples] [--save NAME]
 """
-import argparse, glob, json, os, pickle, random, re, subprocess, sys, time
+import argparse, json, os, pickle, random, re, subprocess, sys, time
 import xml.etree.ElementTree as ET
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor, ProcessPoolExecutor, as_completed

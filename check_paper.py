@@ -36,8 +36,7 @@ def main():
     args = parser.parse_args()
     if not args.pdf.startswith("http") and not pdf_extract.is_identifier(args.pdf) and not Path(args.pdf).is_file():
         sys.exit(f"No such file: {args.pdf}")
-    verify_citations.set_pair(args)
-    model_server.check_server(args, verify_citations.SCORER)
+    model_server.check_server(args)
 
     with contextlib.redirect_stdout(io.StringIO()) if args.quiet else contextlib.nullcontext():
         data = citation_extract.extract_to_json(args.pdf, CITATIONS_JSON)

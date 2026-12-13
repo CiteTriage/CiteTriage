@@ -680,20 +680,15 @@ def _pair_listed(entries: dict, items: list) -> dict:
     return out
 
 
-def listed_dois(paper_doi: str, entries: dict, record: dict = None) -> dict:
+def listed_dois(paper_doi: str, entries: dict) -> dict:
     """DOIs for the entries that print none, from the citing paper's reference list in Crossref: ref number → DOI.
-    Empty when the paper has no DOI, Crossref lists no references for it, or the lookup fails. `record`, when given,
-    gets the citing paper's year from the same answer ("year": Crossref's `issued`, the earlier of print and online)."""
+    Empty when the paper has no DOI, Crossref lists no references for it, or the lookup fails."""
     if not paper_doi:
         return {}
     message = sources.crossref_work(paper_doi)
     if message is None:
         return {}
     items = message.get("reference") or []
-    if record is not None:
-        year = ((message.get("issued") or {}).get("date-parts") or [[None]])[0][0]
-        if isinstance(year, int):
-            record["year"] = year
     todo = {n: e for n, e in entries.items() if not _ref_doi(e)}
     out = _pair_listed(todo, items)
     # A list of DOIs with no text (World J Hepatol: {"key": "B2", "DOI": ...}) pairs by position when it holds as many

@@ -1,9 +1,7 @@
-"""The paper's numbers on the labelled citations, from one end_to_end job, so each names its source (ROADMAP item 13).
+"""The paper's numbers on the labelled citations, from one end_to_end job, so each names its source.
 
-    .venv/Scripts/python paper/paper_numbers.py [jobs/e2e_20261110]     -> prints, and writes paper/numbers_<job>.json
-    PAPER_TAG=_v4 PAPER_PAIR=verdict_params_d3mini_v4.json ...         -> results_v4_* and results_abs_v4_*, that pair's cuts,
-                                                                          paper/numbers_<job>_v4.json
-    PAPER_SPLITS=test .venv/Scripts/python paper/paper_numbers.py jobs/e2e_test_20261205   -> the one read of test
+    python paper/paper_numbers.py [jobs/e2e_20261110]     -> prints, and writes paper/numbers_<job>.json
+    PAPER_SPLITS=test python paper/paper_numbers.py jobs/e2e_test_20261205   -> the one read of test
 
 The job: results_<split>.json (d3-mini, the shipped pair, full text as fetched) and results_abs_<split>.json (the same
 citations with the passages hidden: abstract only). Train + dev by default; PAPER_SPLITS=test for the test split's one

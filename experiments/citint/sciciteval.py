@@ -30,15 +30,13 @@ import requests
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / "experiments" / "citint"))
-os.environ["CITECHECK_PARAMS"] = os.environ.get("CITECHECK_PARAMS") or str(ROOT / "verdict_params_d3mini_entry.json")   # another pair: CITECHECK_PARAMS
-PAIR_TAG = "" if Path(os.environ["CITECHECK_PARAMS"]).name == "verdict_params_d3mini_entry.json" else     "_" + Path(os.environ["CITECHECK_PARAMS"]).stem.replace("verdict_params_d3mini_", "")
 import model_server  # noqa: E402
 import verdict  # noqa: E402
 import reads as R  # noqa: E402
 
 DATA = ROOT / "datasets/sciciteval/experiment_dataset.tsv"
 RV = ROOT / "datasets/refverifier-atiqser26/runs/stage4/gold/sciciteval/stage34_examples.csv"
-OUT = ROOT / ("jobs/sciciteval_scores%s.json" % PAIR_TAG)
+OUT = ROOT / "jobs/sciciteval_scores.json"
 SERVER = model_server.find_llama_server()   # LLAMA_SERVER, a ROCm build in llms/, or llama-server on PATH
 URL = "http://127.0.0.1:8083"
 CUT = verdict.params()["read_cut"]

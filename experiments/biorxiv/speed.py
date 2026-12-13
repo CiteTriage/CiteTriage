@@ -1,4 +1,4 @@
-"""Whole-paper time on the bioRxiv sample, cold and warm, as `check_paper.py paper.pdf --quiet` runs it (ROADMAP 16).
+"""Whole-paper time on the bioRxiv sample, cold and warm, as `check_paper.py paper.pdf --quiet` runs it.
 
     python experiments/biorxiv/speed.py server                  # start the model server, keep it up (background)
     python experiments/biorxiv/speed.py run RUN cold|warm [id ...]   # default ids: sample30.txt

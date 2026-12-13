@@ -5,8 +5,7 @@
 RefVerifier's 100 test items (`runs/stage4/sweep/<setup>/stage34_examples.csv`) are matched to the end_to_end job's
 scored citations. For each RefVerifier setup, its flags are counted (lenient: NEI or Not Supported; strict: anything
 but Supported), and our scores flag the same number of the same citations, highest first; bad = not ACCURATE in
-Sarol's labels. The October 2026 table (Kev-4B, `docs/history/roadmap_log_to_20261102.md` "RefVerifier on our
-measure") counted the same way.
+Sarol's labels.
 """
 import csv, json, sys
 from pathlib import Path

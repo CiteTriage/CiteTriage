@@ -341,7 +341,7 @@ def test_contact_address_keeps_the_cache_key(monkeypatch):
     monkeypatch.setattr(http_client, "CONTACT_EMAIL", "a+b@example.org")
     url = "https://api.crossref.org/works?query.bibliographic=x&mailto="
     sent = requests.Request("GET", url + "a%2Bb%40example.org").prepare()
-    before = requests.Request("GET", url + "semanticcite%40local.test").prepare()
+    before = requests.Request("GET", url + "citetriage%40local.test").prepare()
     assert http_client._cache_key(sent) == http_client._cache_key(before)
     assert sent.url.endswith("a%2Bb%40example.org")   # the request itself is unchanged
 
