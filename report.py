@@ -17,7 +17,6 @@ import math
 import re
 import sys
 from collections import Counter, defaultdict
-from functools import lru_cache
 from pathlib import Path
 from urllib.parse import quote
 
@@ -26,7 +25,7 @@ from fetch_full_text import library_name
 
 # verify_citations.py (verdict.py) gives every checked citation verdict SCORED plus a flag score. The report ranks
 # them: at or above read_cut CHECK, below it NO_PROBLEM (abstract-only citations against read_cut_abstract when the job
-# has one); the cuts are in the job's config.json, copied from the pair when it ran. Everything without a score is
+# has one); the cuts are in the job's config.json, copied from the parameter file when it ran. Everything without a score is
 # NOT_CHECKED, so an unscored citation can never pass. Without read_cut nothing passes and all are ranked under CHECK.
 OUTCOME_ORDER = ["CHECK", "NOT_CHECKED", "NO_PROBLEM"]
 OUTCOME_LABEL = {"CHECK": "CHECK", "NOT_CHECKED": "NOT CHECKED", "NO_PROBLEM": "NO PROBLEM FOUND"}
@@ -73,17 +72,9 @@ def _abstract_only(r: dict) -> bool:
     return r.get("source") == "abstract"
 
 
-@lru_cache(maxsize=None)
-def _pair(name: str) -> dict:
-    path = Path(__file__).parent / name
-    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
-
-
 def _calibration(config: dict):
-    """The job's calibration: copied into its config.json when it ran, else (a job from before) the parameter file's
-    that the config names; None for a file without one."""
-    p = config if "calibration" in config else _pair(config["params"]) if config.get("params") else {}
-    return p if p.get("calibration") and p.get("calibration_abstract") else None
+    """The job's calibration, copied into its config.json when it ran; None without one (the raw score is shown)."""
+    return config if config.get("calibration") and config.get("calibration_abstract") else None
 
 
 def chance(r: dict, config: dict):
@@ -159,18 +150,11 @@ def _labels(read_cut) -> dict:
 
 
 def _score_note(config: dict) -> str:
-    """What a score means: with a calibration, the labelled set's share of inaccurate citations its chances hold for;
-    else the pair's bands on the labelled set; empty for jobs from before the bands."""
-    cal = _calibration(config)
-    if cal:
+    """What a calibrated score means; empty without a calibration."""
+    if _calibration(config):
         return ("Each score is the estimated probability that the citation is inaccurate, calibrated on the "
                 "human-labelled citations of the Citation-Integrity dataset.")
-    bands = config.get("score_bands")
-    if not bands:
-        return ""
-    rates = " · ".join(f"{lo:g}–{hi:g} {100 * bad:.0f}%" for lo, hi, _, bad in bands if bad is not None)
-    return (f"Share bad by score on the labelled set ({100 * config.get('score_bands_bad', 0):.0f}% bad): {rates}; "
-            "lower on real papers, which have fewer bad citations.")
+    return ""
 
 
 def _score(s: float) -> str:
@@ -465,12 +449,9 @@ def _outcome_lines(results: list, input_data: dict, timing: dict, config: dict, 
         lines += [f"Score: from the model's P(yes) that the claim says more than the cited text (the abstract plus the 10 "
                   f"full-text sentences closest to the claim), calibrated on human labels for full-text and abstract-only "
                   f"reads apart{cut}. {_score_note(config)}", "", "---", ""]
-    elif config.get("score_bands"):
-        lines += [f"Score: the model's P(yes) that the claim says more than the cited text (the abstract plus the 10 "
-                  f"full-text sentences closest to the claim){cut}. {_score_note(config)}", "", "---", ""]
     else:
-        lines += [f"Flag score: the model's answers on the abstract plus the 10 full-text sentences closest to the claim, "
-                  f"combined into the log-odds that the citation is inaccurate{cut}.", "", "---", ""]
+        lines += [f"Score: the model's P(yes) that the claim says more than the cited text (the abstract plus the 10 "
+                  f"full-text sentences closest to the claim){cut}.", "", "---", ""]
 
     lines += _flagged_lines(job_dir, input_data, results)
     rank = {r["citation_index"]: n for n, r in enumerate(groups["CHECK"] + groups["NO_PROBLEM"], 1)}

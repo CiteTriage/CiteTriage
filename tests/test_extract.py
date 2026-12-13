@@ -1030,6 +1030,17 @@ class TestLayoutJoin:
         assert self._join([lines[:3], lines[3:]]) == [" ".join(self._wrap(self.TEXT))]
 
 
+def test_lowercase_block_not_joined_onto_a_sentence_ending_in_its_marker():
+    """A column's lowercase continuation goes onto a block that ends mid-sentence, not onto one ending "month.[22]";
+    "et al.[102]" ends no sentence."""
+    from citation_extract import _paragraphs
+    body = ("- The index is a short assessment of insomnia within the previous month.[22]\n\n-----\n\n"
+            "subdomain work also covers job search and academic studies.")
+    assert len(_paragraphs(body)) == 2
+    body = "Peluso et al.[101] and Maguire et al.[102]\n\nidentified signatures of viral reactivation."
+    assert _paragraphs(body) == ["Peluso et al.[101] and Maguire et al.[102] identified signatures of viral reactivation."]
+
+
 def test_europepmc_timeout_is_tried_twice_then_said_plainly(monkeypatch):
     import requests
     calls = []

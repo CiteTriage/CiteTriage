@@ -114,7 +114,8 @@ checked) is refused.
 
 - `report.md`: the citations worth checking, highest score first and grouped by reference, with the passages the model
   read; then those not checked, with the reason; then those with no problem found, one line each.
-- `citations/`: one JSON file per citation, with its score and what the model read. The fields named `kev...` hold
+- `citations/`: one JSON file per citation, with its score and what the model read, named by the citation's index
+  (from 0) and its reference number: the report's Citation 8 is `007_ref007.json`. The fields named `kev...` hold
   the model's answers and inputs; the name is from the project's first decision model, Kev-4B.
 - `refs/`, `fulltext/`: the fetched abstracts and full texts.
 - `run.log`, `verify_summary.json`, `config.json`.

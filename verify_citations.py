@@ -5,12 +5,14 @@ Per citation (verdict.py):
   1. Abstract (job_dir/refs/) and open-access full text (job_dir/fulltext/), fetched
      deterministically in PREFETCH_WORKERS threads, once per ref, cached in the job dir
   2. Skip if the ref isn't found, the claim is a data-source citation ("X were downloaded from
-     Y"), or there is neither an abstract nor a text to retrieve from
+     Y") or not a sentence (a table row, an author line: not_a_sentence, verdict.fragment), or there is
+     neither an abstract nor a text to retrieve from
   3. Retrieve the 10 full-text sentences closest to the claim (BM25) and ask the decision model's yes/no
      question on the abstract plus those sentences: its P(yes) is the flag score.
      Grey-literature refs are scored on the page they link to (source "webpage"), papers without
      an abstract on the retrieved sentences alone (source "full_text")
-  4. Write verdict SCORED with its flag score to job_dir/citations/NNN.json; report.py splits them by the cutoff
+  4. Write verdict SCORED with its flag score to job_dir/citations/NNN_refMMM.json (NNN: the citation's index in
+     out_citations.json, from 0; the report numbers citations from 1); report.py splits them by the cutoff
 The decision model runs in SCORE_WORKERS threads, one per llama.cpp slot (model_server.py starts the server).
 
 Usage:
@@ -181,10 +183,8 @@ def _new_in_library(ref_number: int, job_dir: Path, refs: dict, source: Optional
 
 
 def _load_or_fetch_fulltext(ref_number: int, ref_result: dict, refs: dict, job_dir: Path) -> dict:
-    """Full text for retrieval: cached fulltext/NNN.json if this path wrote it, else the
-    deterministic fetcher. Records from older runs (25k cap, web-search or
-    agent texts; no retrieval_fetch flag) are refetched, and so is a record made before a library/
-    file was saved for the reference. Thread-safe."""
+    """Full text for retrieval: cached fulltext/NNN.json, else the deterministic fetcher. A record made before a
+    library/ file was saved for the reference is fetched again. Thread-safe."""
     ft_path = job_dir / "fulltext" / f"{ref_number:03d}.json"
     with _get_ref_lock(("fulltext", ref_number)):
         if ft_path.exists():
@@ -317,7 +317,7 @@ def verify_citation(citation_index: int, citation: dict, job_dir: Path, refs: di
                 "timing": {"fulltext_s": round(t_fulltext, 1), "total_s": round(time.time() - t_start, 1)}}
     t_check = time.time() - t0
     if webpage and answers["wrong_doc"] >= WRONG_DOC_MIN:
-        return skipped("webpage_ref")
+        return skipped("webpage_ref", kev=answers)   # the answers kept: the page was read and judged not the paper
 
     return {
         **base,
@@ -351,7 +351,7 @@ def _result_line(result: dict) -> str:
     t = result.get("timing", {})
     if result["skipped"]:
         return f"→ SKIPPED ({result['skip_reason']})"
-    return (f"→ {result['verdict']}  [{result['source']}]  score {result['flag_score']:+.2f}"
+    return (f"→ {result['verdict']}  [{result['source']}]  score {result['flag_score']:.2f}"
             f"    check={t.get('check_s', 0):.1f}s")
 
 
@@ -409,9 +409,7 @@ def run(args: argparse.Namespace) -> Path:
     for c in citations:
         if c.get("marker"):
             c["sentence_markers"] = markers[c["claim"]]
-    if args.refs:
-        selected = set(int(r) for r in args.refs.split(","))
-        citations = [c for c in citations if c["ref_number"] in selected]
+    selected = set(int(r) for r in args.refs.split(",")) if args.refs else None   # --refs: citation indexes kept
 
     if args.job:
         job_dir = Path(args.job)
@@ -447,6 +445,8 @@ def run(args: argparse.Namespace) -> Path:
     # show what the PDF changed.
     todo, from_library, before = [], set(), {}
     for idx, c in enumerate(citations):
+        if selected is not None and c["ref_number"] not in selected:
+            continue
         out_path = citations_dir / f"{idx:03d}_ref{c['ref_number']:03d}.json"
         if out_path.exists():
             cached = json.loads(out_path.read_text(encoding="utf-8"))
@@ -457,6 +457,7 @@ def run(args: argparse.Namespace) -> Path:
                 results.append(cached)
                 continue
         todo.append(idx)
+    n_checked = len(results) + len(todo)   # the citations this run covers (--refs: of those references)
     fetch_pool = ThreadPoolExecutor(max_workers=PREFETCH_WORKERS, thread_name_prefix="fetch")
     listed, matched, fetch_futures = fetch_all(refs, [citations[idx]["ref_number"] for idx in todo], job_dir, fetch_pool)
     if proc:
@@ -480,18 +481,18 @@ def run(args: argparse.Namespace) -> Path:
             "params": verdict.PARAMS_PATH.name,
             **verdict.cuts(),  # the job keeps the cuts made for its scores
             "timestamp": datetime.now().isoformat(),
-            "total_citations": len(citations),
+            "total_citations": n_checked,
         }, indent=2), encoding="utf-8")
 
     _log(f"Job dir:  {job_dir}")
     _log(f"Model:    {scorer}  [@ {model_url}]")
-    _log(f"Citations: {len(citations)}  |  {PREFETCH_WORKERS} fetch threads, {SCORE_WORKERS} model threads")
+    _log(f"Citations: {n_checked}  |  {PREFETCH_WORKERS} fetch threads, {SCORE_WORKERS} model threads")
     print()
 
     counts = collections.Counter()
     skip_reasons = collections.Counter()
-    if len(todo) < len(citations):
-        _log(f"Resuming: {len(citations) - len(todo)} citation(s) already verified")
+    if results:
+        _log(f"Resuming: {len(results)} citation(s) already verified")
     if from_library:
         _log(f"New in library/: {len(from_library)} reference(s), their citations are checked again")
 
@@ -592,7 +593,6 @@ def run(args: argparse.Namespace) -> Path:
     for host, b in timing_summary["http_backoff"].items():
         print(f"  backoff {host}: paused {b['pauses']}x, {b['skipped']} requests skipped, answers {b['codes']}")
 
-    import report as _report
     report_path = job_dir / "report.md"
     report_path.write_text(_report.generate(job_dir), encoding="utf-8")
     return report_path

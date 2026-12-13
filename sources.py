@@ -386,6 +386,11 @@ def _pubmed_parse(article) -> dict:
             "pages": art.findtext("Pagination/MedlinePgn"), "preprint": "Preprint" in types}
 
 
+def pubmed_by_pmid(pmid: str) -> Optional[dict]:
+    """PubMed's record for one PMID (a link to PubMed in a reference list); None if it has none or the call failed."""
+    return (_pubmed_batch([pmid]) or {}).get(pmid)
+
+
 def _pubmed_batch(pmids: list) -> Optional[dict]:
     """PubMed records for up to PUBMED_BATCH PMIDs in one efetch call (a GET, so the HTTP cache keeps it): PMID →
     record. None if the call failed."""
@@ -630,6 +635,8 @@ def page_text(url: str) -> str:
             headers={"User-Agent": "Mozilla/5.0 (compatible; CiteTriage/1.0)"},
             allow_redirects=True,
         )
+        if resp.status_code >= 400:   # the body is an error page ("403 Forbidden" was kept as a page's text)
+            return f"Error fetching URL: HTTP {resp.status_code}"
         if "pdf" in resp.headers.get("content-type", "").lower():
             return "[Binary PDF — cannot extract text via fetch_url]"
         text = resp.text

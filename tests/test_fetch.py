@@ -459,6 +459,42 @@ class TestAbstractByUrl:
         assert seen["query"] == "EXT_ID:19684046 AND SRC:MED"
         assert r["content_type"] == "abstract" and r["doi"] == "10.1093/humrep/dep287"
 
+    def test_pubmed_link_read_from_pubmeds_record_first(self, monkeypatch):
+        monkeypatch.setattr(sources, "pubmed_by_pmid", lambda pmid: {"pmid": pmid, "doi": "10.1/x", "title": "T",
+                                                                     "abstract": "An abstract."} if pmid == "16438812" else None)
+        monkeypatch.setattr(sources, "europepmc_search", lambda *a, **k: pytest.fail("PubMed answered"))
+        r = _abstract_by_url("https://pubmed.ncbi.nlm.nih.gov/16438812/")
+        assert r == {"status": "found", "doi": "10.1/x", "title": "T", "abstract": "An abstract.", "content_type": "abstract"}
+
+    def test_error_page_is_not_a_found_page(self, monkeypatch):
+        """A 403 from a link's page was stored as a found web page reading "403 403 Forbidden"."""
+        import fetch_papers
+        class R:
+            status_code, headers, text = 403, {"content-type": "text/html"}, "<h1>403</h1> 403 Forbidden"
+        monkeypatch.setattr(sources.requests, "get", lambda *a, **k: R())
+        assert sources.page_text("https://example.org/x") == "Error fetching URL: HTTP 403"
+        monkeypatch.setattr(sources, "page_text", lambda u: "Access denied. You do not have access to this page. " * 10)
+        r = fetch_papers.fetch_deterministic_keyless({"ref_number": 3, "url": "https://example.org/y", "doi": None,
+                                                      "ref_text": None})
+        assert r["status"] == "url_unavailable" and r["reason"] == "error page"
+
+
+@pytest.mark.parametrize("entry, doi", [
+    ({"url": "https://arxiv.org/abs/1910.10683", "ref_text": "Raffel C. Exploring the limits."}, "10.48550/arXiv.1910.10683"),
+    ({"ref_text": "Marcus G. The next decade in AI. arXiv preprint arXiv:2002.06177, 2020."}, "10.48550/arXiv.2002.06177"),
+    ({"ref_text": "Kingma D, Ba J. Adam. arXiv:1412.6980v9."}, "10.48550/arXiv.1412.6980"),
+    ({"doi": "10.1/printed", "ref_text": "X. arXiv:1412.6980."}, "10.1/printed"),   # a printed DOI first
+    ({"ref_text": "Smith J. A paper on arXiv mirrors. 2020."}, None)])
+def test_arxiv_id_gives_its_doi(entry, doi):
+    assert fetch_papers._ref_doi(entry) == doi
+
+
+def test_text_search_after_an_unfitting_arxiv_record_does_not_take_the_id_again():
+    """_printed_doi_instead searches the entry's text with its DOIs cleared; the arXiv id in that text gave the same
+    DOI again, and the search recursed until Python stopped it (3 citations, 2026-12-13)."""
+    entry = {"ref_text": "Thorne J. Avoiding catastrophic forgetting. ArXiv, abs/2004.14366, 2020.", "url": None}
+    assert fetch_papers._ref_doi({**entry, "arxiv": False}) is None
+
 
 def test_title_after_et_al_keeps_first_word():
     ref = "Crunfli, F. et al. Morphological, cellular, and molecular basis of brain infection in COVID-19 patients. Proc. Natl. Acad. Sci. USA 119, e2200960119 (2022)."

@@ -69,10 +69,12 @@ def ask_model(item: dict, url: str = MODEL_URL, also: tuple = ()) -> dict:
     f = dict(ref=item["ref_number"], claim=item["claim"], abstract=item["abstract"])
     names = ("overstates",) + tuple(also)
     q = {k: {"type": "noul", "instructions": QUESTIONS[k].format(**f)} for k in names}
-    state = STATE.format(**f)
-    if item.get("entry"):
-        head, tail = state.split("REFERENCE TEXT", 1)
-        state = head + ENTRY.format(ref=f["ref"], entry=item["entry"]) + "REFERENCE TEXT" + tail
+    template = STATE
+    if item.get("entry"):   # the entry above the reference text: split the template, not the text filled into it
+        head, tail = STATE.split("REFERENCE TEXT", 1)
+        template = head + ENTRY + "REFERENCE TEXT" + tail
+        f["entry"] = item["entry"]
+    state = template.format(**f)
     a = _post(url, {"state": state, "questions": q})
     return {k: a[k]["noul"] for k in names}
 

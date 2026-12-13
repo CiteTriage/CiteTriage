@@ -570,6 +570,11 @@ def _page_line_key(block: str) -> Optional[str]:
     return re.sub(r'[\d\s]+', ' ', block).strip() or None
 
 
+# Not after an abbreviation's period: "Peluso et al.[101] and Maguire et al.[102]\n\nidentified …".
+_SENTENCE_THEN_MARKER_RE = re.compile(r'(?<!\bal)(?<!\be\.g)(?<!\bi\.e)(?<!\bFig)(?<!\bFigs)(?<!\bRef)(?<!\bRefs)(?<!\bvs)(?<!\bcf)(?<!\bNo)'
+                                      r'[.!?]["”’]?\s*(?:\[[\d,\s–\-]+\]|\(\d[\d,\s–\-]*\))$')
+
+
 def _paragraphs(body: str) -> List[str]:
     """Split the body into paragraphs, re-joining the ones a page or column break cut mid-sentence."""
     # Hyphenated line breaks: "SARS-Co-\nV-2" → "SARS-CoV-2".
@@ -599,8 +604,10 @@ def _paragraphs(body: str) -> List[str]:
                 # a break ("…tumor cell lines\n\n[7, 8]. After…").
                 re.match(r'\[\d', p)
                 # A lowercase continuation (markdown emphasis aside) after a block without final
-                # punctuation ("…tolerance and post\n\nexertional malaise…").
-                or (re.search(r'[A-Za-z0-9,;\])]$', prev) and re.match(r'[_*]*[a-z]', p))
+                # punctuation ("…tolerance and post\n\nexertional malaise…"). A block ending in a sentence and its
+                # marker is whole ("…within the previous month.[22]" took a column's "subdomain ‘work’ also covers…").
+                or (re.search(r'[A-Za-z0-9,;\])]$', prev) and re.match(r'[_*]*[a-z]', p)
+                    and not _SENTENCE_THEN_MARKER_RE.search(prev))
                 # A bracket marker split by the break ("…have emerged [26–\n\n32].").
                 or re.search(r'\[[\d,\s–\-]*$', prev)
                 # An author-year group split by the break ("(Braden et al., 1995;\n\nYokota et

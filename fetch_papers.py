@@ -596,10 +596,13 @@ _ARTICLE_ID_RES = [
     (re.compile(r"europepmc\.org/(?:article|abstract)/med/(\d+)", re.I), lambda m: f"EXT_ID:{m.group(1)} AND SRC:MED"),
 ]
 _DOI_URL_RE = re.compile(r"doi\.org/(10\.\d{4,9}/[^\s?#]+)", re.I)
+_PMID_URL_RE = re.compile(r"(?:pubmed\.ncbi\.nlm\.nih\.gov/|ncbi\.nlm\.nih\.gov/pubmed/|list_uids=|europepmc\.org/"
+                          r"(?:article|abstract)/med/)(\d+)", re.I)
 
 
 def _abstract_by_url(url: str) -> Optional[dict]:
-    """Resolve a PMC/PubMed/Europe PMC/doi.org URL through the APIs instead of scraping it.
+    """Resolve a PMC/PubMed/Europe PMC/doi.org URL through the APIs instead of scraping it: a link to PubMed's record
+    by PubMed's own record for its PMID, else (and a PMC link) by Europe PMC's search.
 
     Scraped PMC pages start with ~4000 chars of navigation ("Skip to main content…"),
     so the abstract is cut off; Europe PMC pages are a JavaScript stub. Returns the
@@ -609,6 +612,11 @@ def _abstract_by_url(url: str) -> Optional[dict]:
     m = _DOI_URL_RE.search(url)
     if m:
         return _abstract_by_doi(m.group(1))
+    m = _PMID_URL_RE.search(url)
+    pm = m and sources.pubmed_by_pmid(m.group(1))
+    if pm:   # Europe PMC's search answered this in 5 s or not at all in cold runs; PubMed's efetch is the record itself
+        return {"status": "found", "doi": pm.get("doi"), "title": pm.get("title"), "abstract": pm.get("abstract"),
+                "content_type": "abstract"}
     for rx, to_query in _ARTICLE_ID_RES:
         m = rx.search(url)
         if not m:
@@ -630,12 +638,20 @@ def _abstract_by_url(url: str) -> Optional[dict]:
     return None
 
 
+# An arXiv paper's id in its link or entry ("arxiv.org/abs/1910.10683", "arXiv preprint arXiv:2002.06177"): its DOI is
+# 10.48550/arXiv.<id>, which OpenAlex holds with the abstract. As a link it was read as a web page, its menus and all,
+# and the model mostly called the page not the paper (an RAG paper: 15 of its 18 arXiv references printed without a DOI had no abstract, 2026-12-13).
+_ARXIV_ID_RE = re.compile(r"arxiv\.org/(?:abs|pdf)/(\d{4}\.\d{4,5})|\barXiv[:\s]+(?:preprint\s+)?(?:arXiv:\s*)?(\d{4}\.\d{4,5})",
+                          re.I)
+
+
 def _ref_doi(ref_entry: dict) -> Optional[str]:
     """The ref's DOI, or one written as a URL without doi.org: "https://10.1016/j.cell.2020.08.012", else the DOI the
-    citing paper's reference list in Crossref gives it (listed_doi)."""
+    citing paper's reference list in Crossref gives it (listed_doi), else an arXiv id's DOI."""
     bare = re.match(r"https?://(10\.\d{4,9}/\S+)", ref_entry.get("url") or "")
+    arxiv = ref_entry.get("arxiv", True) and _ARXIV_ID_RE.search(f"{ref_entry.get('url') or ''} {ref_entry.get('ref_text') or ''}")
     return (ref_entry.get("doi") or (bare.group(1) if bare else None) or ref_entry.get("listed_doi")
-            or ref_entry.get("matched_doi"))
+            or ref_entry.get("matched_doi") or (f"10.48550/arXiv.{arxiv.group(1) or arxiv.group(2)}" if arxiv else None))
 
 
 # ---------------------------------------------------------------------------
@@ -961,7 +977,8 @@ def _printed_doi_instead(ref_entry: dict, doi: str) -> Optional[dict]:
     """The paper printed a DOI whose record is another paper, or none: 3 of 209 DOI refs on 20 test papers
     (a hormone-assay paper for a CPET study). The entry's text is matched instead; None keeps the DOI's result."""
     print(f"      [det] {doi!r} does not fit the printed entry; matching its text instead")
-    alt = fetch_deterministic_keyless({**ref_entry, "doi": None, "url": None, "listed_doi": None, "matched_doi": None})
+    alt = fetch_deterministic_keyless({**ref_entry, "doi": None, "url": None, "listed_doi": None, "matched_doi": None,
+                                       "arxiv": False})   # the arXiv id is in the text: _ref_doi would give it again
     if alt and alt.get("status") == "found" and (alt.get("doi") or "").lower() != doi.lower():
         return alt
     return None
@@ -1073,11 +1090,11 @@ def fetch_deterministic_keyless(ref_entry: dict) -> Optional[dict]:
             return {**hit, "path": "deterministic", "ref_number": ref_number}
         print(f"      [det] fetch_url({url!r})")
         content = sources.page_text(url)
-        if content.startswith("Error"):
+        if content.startswith("Error") or _is_error_page(content):
             return {
                 "status": "url_unavailable",
                 "url": url,
-                "reason": content[:200],
+                "reason": content[:200] if content.startswith("Error") else "error page",
                 "content_type": None,
                 "path": "deterministic",
                 "ref_number": ref_number,

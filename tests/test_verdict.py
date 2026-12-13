@@ -572,14 +572,12 @@ def test_abstract_only_citations_have_their_own_read_cut():
     assert report._outcomes([a, b], 0.36)["CHECK"] == [b, a]   # a job without the key: one cut
 
 
-def test_score_note_from_the_pair_bands(tmp_path, read_cut):
-    read_cut(read_cut=0.36, read_cut_abstract=0.43, score_bands=[[0.0, 0.36, 700, 0.1], [0.36, 1.0, 1500, 0.5], [0.9, 1.0, 0, None]],
-             score_bands_bad=0.37)
+def test_uncalibrated_job_shows_the_raw_score_and_its_cuts(tmp_path, read_cut):
+    read_cut(read_cut=0.36, read_cut_abstract=0.43)
     job = _job(tmp_path, [_scored(0, 0.8), _scored(1, 0.2)])
-    note = "Share bad by score on the labelled set (37% bad): 0–0.36 10% · 0.36–1 50%; lower on real papers"
     md = report.generate(job)
-    assert note in md and "the cutoff is 0.36 (0.43 on the abstract only)" in md and "P(yes)" in md and "log-odds" not in md
-    assert note in report.compact(job)
+    assert "the cutoff is 0.36 (0.43 on the abstract only)" in md and "P(yes)" in md and "calibrated" not in md
+    assert "0.80" in report.compact(job)
 
 
 def test_report_splits_check_by_input_type(tmp_path, read_cut):
@@ -604,12 +602,10 @@ def test_chance_rises_with_the_score_and_differs_by_read():
     assert report.chance({"flag_score": None}, _CAL) is None
 
 
-def test_chance_from_the_job_else_its_pair_else_none():
-    pair = json.loads((verdict.PARAMS_PATH.parent / "verdict_params_d3mini_entry.json").read_text(encoding="utf-8"))
+def test_chance_from_the_jobs_calibration_else_none():
     r = {"flag_score": 0.8, "source": "abstract+full_text"}
-    assert report.chance(r, {"params": "verdict_params_d3mini_entry.json"}) == report.chance(r, pair) is not None
-    assert report.chance(r, {"params": "no_such_file.json"}) is None              # a file without calibration: raw shown
-    assert report.chance(r, {"params": "verdict_params_d3mini_entry.json", "calibration": None}) is None   # copied: none
+    assert report.chance(r, verdict.cuts()) is not None                         # a job's config copies these
+    assert report.chance(r, {"params": "verdict_params_d3mini_entry.json"}) is None   # not copied: raw shown
     assert report.chance(r, {}) is None
 
 
@@ -753,3 +749,15 @@ def test_reference_not_found_is_scored_on_a_pdf_saved_for_its_printed_entry(monk
     r = verify_citations.verify_citation(0, citation, job, refs, {"status": "not_found"})
     assert not r["skipped"] and r["source"] == "full_text" and r["full_text_source"] == "library" and asked["abstract"]
     assert fetch_full_text.library_name(None, None) is None and fetch_full_text.library_files(None, "") == []
+
+
+def test_entry_goes_above_the_reference_text_even_when_the_claim_names_it(monkeypatch):
+    sent = {}
+    monkeypatch.setattr(verdict, "_post", lambda url, body: sent.update(body) or {"overstates": {"noul": 0.5}})
+    verdict.ask_model({"ref_number": 1, "claim": "The REFERENCE TEXT says so [1].", "entry": "Smith J. A paper. 2020.",
+                       "abstract": "An abstract."})
+    assert sent["state"] == ('TASK: check whether a cited reference supports the sentence that cites it.\n\n'
+                             'CITING SENTENCE (the reference under review is number 1; ignore the other citation markers):\n'
+                             '"The REFERENCE TEXT says so [1]."\n\n'
+                             'REFERENCE 1:\nSmith J. A paper. 2020.\n\n'
+                             'REFERENCE TEXT (abstract or retrieved page for reference 1):\nAn abstract.')
