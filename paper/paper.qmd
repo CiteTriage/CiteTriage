@@ -32,25 +32,6 @@ format:
   html: default
 ---
 
-<!--
-HOW TO READ THIS FILE
-- Style: journal prose. No bold, no numbered or bulleted lists in the text, no dates or names of who decided what, no
-  file paths outside Reproducibility and the supplement. Figures at the end. The target journal is open; match its
-  style once chosen.
-- Results headings mirror the Methods headings that describe them.
-- "The user" is the person reading CiteTriage's list; "model" is what scores a citation (never "reader" for either).
-- Numbers on the labelled set are from jobs/e2e_20261110 (2,225 citations; paper/paper_numbers.py).
-  paper/NUMBERS.md lists every number's source.
-- Test split: read once, 2026-12-05, after the method was fixed (jobs/e2e_test_20261205,
-  paper/numbers_e2e_test_20261205.json). Closed again: no number is tuned on it.
-Build:  quarto render paper/paper.qmd --to typst   (or docx, html)
-Figures: paper/.venv/Scripts/python paper/figures/pipeline.py   (Figure 1; cited first in Methods)
-         paper/.venv/Scripts/python paper/figures/size_speed.py (Figure 3; numbers in figures/size_speed_data.csv;
-                                                                 paired differences in figures/scaling_data.csv)
-         paper/.venv/Scripts/python paper/figures/score_rows.py (Figure 2; numbers in figures/score_rows_data.csv)
-         paper/.venv needs: pip install matplotlib numpy
--->
-
 # Introduction
 
 A citation shows where the support for a claim can be found. When the cited work does not support the
@@ -77,10 +58,7 @@ citing sentences, fetch each cited work, and have a large language model judge t
 claim and give one of four verdicts with a justification, at a median of about ten minutes per manuscript.
 DeepSciVerify [@sadeghi2026], BibAgent [@li2026bibagent] and RefLens [@lee2026reflens] also use cloud models.
 SemanticCite [@haan2025] and sciwrite-lint [@samsonau2026] run on the user's computer, with generative models of 4 and
-8 billion parameters; sciwrite-lint reports up to 30 minutes for a paper's first run. <!-- Not cited: open-source and
-commercial checkers with no paper and no results on labelled citations (RefWarden, claim-verifier, veripaper,
-Manusights, citefact, VerusCite, CiteCheck, citeclaim). claim-verifier sorts its report by verdict, highest risk first;
-veripaper scores claims against abstracts with a small NLI cross-encoder in the browser. Searched 2026-11-23. --> Each
+8 billion parameters; sciwrite-lint reports up to 30 minutes for a paper's first run.  Each
 of these tools writes a verdict and a justification for every citation, which takes one call to a generative model per
 citation. Some add a score or sort their report by verdict, but none we found reports how well its order puts the
 inaccurate citations first. A related line of work scores whether a citation is relevant to its context, to screen

@@ -2,24 +2,14 @@
 
 CiteTriage is a citation checker built around a decision model. It extracts the citations from a manuscript, finds the
 cited works' abstracts and open-access full texts through free public services, and picks the passages of each cited
-work closest to the citing sentence. A decision model of 4.5 billion parameters, d3-mini, then judges whether the
-sentence claims more than the cited text shows, and CiteTriage ranks the manuscript's citations by that judgement. The
-intended user is an author checking a manuscript before submission, who reads the list from the top and stops when the
-citations stop being worth the time. d3-mini runs on the author's computer, where a draft stays private and scoring a
-citation costs nothing.
+work closest to the citing sentence. A decision model then judges whether the sentence claims more than the cited text
+shows, and CiteTriage ranks the manuscript's citations by that judgement. The intended user is an author checking a
+manuscript before submission, who reads the list from the top and stops when the citations stop being worth the time.
+The default model, d3-mini (4.5 billion parameters), runs on the author's computer, where a draft stays private. On 2,225
+citations labelled by people in the Citation-Integrity dataset (Sarol et al. 2024), its AUC was 0.803, and 0.772 on the
+dataset's held-out test split.
 
 The paper: TODO (preprint link). `paper/README.md` says how to reproduce its numbers.
-
-## Accuracy
-
-On 2,225 citations labelled by people in the Citation-Integrity dataset (Sarol et al. 2024), the AUC was 0.803, and
-0.772 on the dataset's held-out test split. CiteTriage helps the user choose which citations to check; the user decides
-which are wrong. A score comes without a justification: it does not say why a citation was flagged, and the passage
-shown beside it is the user's only lead. The labels and the development are biomedical.
-
-Citations of works it cannot find, or that have neither an abstract nor a full text, are not scored; the report lists
-them apart as not checked, with the reason. Works without an open-access full text are read on the abstract alone,
-unless you add them (`library/`, below). Scanned PDFs have no text to read.
 
 ## Requirements
 
@@ -49,7 +39,7 @@ package manager (`brew install llama.cpp`, `winget install ggml.llamacpp`) or th
 
 ### The model
 
-CiteTriage uses `vllm-d3-mini-Q4_K_M.gguf` (3.7 GB), ggml-org's conversion of d3-mini (vLLM Semantic Router team,
+The default model is `vllm-d3-mini-Q4_K_M.gguf` (3.7 GB), ggml-org's conversion of d3-mini (vLLM Semantic Router team,
 Apache-2.0). Download it to the default path:
 
 ```bash
@@ -63,6 +53,9 @@ CiteTriage checks this hash the first time it starts the model server on the fil
 that does not match; a pass is recorded beside the file (`vllm-d3-mini-Q4_K_M.gguf.sha256`), so the check runs again
 only if the file changes.
 
+Another decision model that llama.cpp serves on `/v1/systemone` runs with `--model` (or `CITECHECK_MODEL`). It ranks the
+citations by its own scores, but the cut-off and the calibration were fitted on d3-mini.
+
 The link names a revision: the file now on the repository's main branch (re-uploaded 2026-11-02) has the same weights
 with one more header entry, so its hash differs. The cut-off and the calibration were fitted on this file. Stored
 elsewhere, point `CITECHECK_MODEL` at it.
@@ -73,10 +66,11 @@ elsewhere, point `CITECHECK_MODEL` at it.
 python check_paper.py paper.pdf
 ```
 
-The manuscript can be a PDF (a path or a URL), a Word .docx, Markdown, JATS XML, a PMCID or a DOI. This extracts the citations, starts `llama-server` (and stops it at exit), fetches the references, scores the citations
-and prints a short summary: the counts, the report's path and one line per citation worth checking. With `--quiet` that
-summary is all it prints, which suits a coding agent. To see one citation in full, with the abstract and every passage
-the model read:
+The manuscript can be a PDF (a path or a URL), a Word .docx, Markdown, JATS XML, a PMCID or a DOI; a scanned PDF has no
+text to read. This extracts the citations, starts `llama-server` (and stops it at exit), fetches the references, scores
+the citations and prints a short summary: the counts, the report's path and one line per citation worth checking. With
+`--quiet` that summary is all it prints, which suits a coding agent. To see one citation in full, with the abstract and
+every passage the model read:
 
 ```bash
 python report.py jobs/job_xxx --citation 12
@@ -105,24 +99,25 @@ python report.py jobs/job_xxx --compact       # prints the short summary
 
 ### Adding cited works by hand
 
-A cited work that the free sources do not have can be put in `library/` as a PDF named by its DOI: lowercase, every
-character other than `a-z 0-9 . ( ) -` replaced by `_`. The report's list of full texts to get gives each name. Rerun
-with `--job` and only those citations are checked again. A file that is not the cited work (its title and DOI are
-checked) is refused.
+A cited work without an open-access full text is read on its abstract alone. Its PDF can be put in `library/`, named by
+its DOI: lowercase, every character other than `a-z 0-9 . ( ) -` replaced by `_`. The report's list of full texts to get
+gives each name. Rerun with `--job` and only those citations are checked again. A file that is not the cited work (its
+title and DOI are checked) is refused.
 
 ## Output
 
 `jobs/job_xxx/`, in the current folder:
 
 - `report.md`: the citations worth checking, highest score first and grouped by reference, with the passages the model
-  read; then those not checked, with the reason; then those with no problem found, one line each.
+  read; then those not checked (a work not found, or with neither an abstract nor a full text), with the reason; then those with no problem found, one line each.
 - `citations/`: one JSON file per citation, with its score and what the model read, named by the citation's index
   (from 0) and its reference number: the report's Citation 8 is `007_ref007.json`. The fields named `kev...` hold
   the model's answers and inputs; the name is from the project's first decision model, Kev-4B.
 - `refs/`, `fulltext/`: the fetched abstracts and full texts.
 - `run.log`, `verify_summary.json`, `config.json`.
 
-Only reference entries, DOIs and URLs leave your computer, sent to the sources above.
+Only reference entries, DOIs and URLs leave your computer, sent to Crossref, PubMed, Europe PMC, OpenAlex, OpenAIRE,
+Unpaywall and the hosts of the open-access copies.
 
 ## The web page (early version)
 
@@ -134,8 +129,8 @@ python web/server.py --dev        # http://127.0.0.1:8001, no password, this com
 ```
 
 Without `--dev` it asks for a shared password (the first line of `web/password.txt`, or `CITECHECK_PASSWORD`) and
-listens on port 8000. `CITECHECK_PORT` sets another port; Ctrl+C stops it. It is an early version, built for a small test with known users: it is not hardened for the open
-internet.
+listens on port 8000. `CITECHECK_PORT` sets another port; Ctrl+C stops it. It is an early version, built for a small
+test with known users: it is not hardened for the open internet.
 
 ## The agent skill
 
@@ -150,12 +145,6 @@ python -m pytest tests/ -q
 
 No network and no model are needed. The web page's tests are skipped unless its requirements
 (`web/requirements.txt`) are installed.
-
-## Reading the code
-
-The comments record why things are as they are, with the measurements behind them. Some name development files
-(`ROADMAP.md`, `TRIED.md`, `CLAUDE.md`, `docs/history/`, other experiment scripts) that stayed in the development
-repository and are not here.
 
 ## Licence
 

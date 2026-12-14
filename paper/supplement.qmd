@@ -14,21 +14,6 @@ format:
   html: default
 ---
 
-<!--
-HOW TO READ THIS FILE
-- The supplement holds what the main text points to, and nothing else. Every section, and every result within one,
-  needs a pointer from the main text; if the pointer goes, the material goes. Sections need not be balanced in length.
-  Pointers now: S1 from Methods (pipeline) and Discussion (abstract-only share); S2 from Methods (prompt, rubric,
-  calibration, cut-off); S3 from Results (Ranking) and Limitations (SciCiteVal cut-off); S4 from Results (Other models)
-  and Figure 3.
-- Style as in paper.qmd: journal prose, no bold, no dates or names of who decided what. Tables are fine here.
-- Material is moved here from paper.qmd, TRIED.md and docs/history/, not rewritten from memory; numbers keep their
-  source in paper/NUMBERS.md.
-- Not here, on purpose: the development history (TRIED.md and docs/history/ hold it), the user test until it has run,
-  and the planned-experiments table (ROADMAP's job).
-Build:  quarto render paper/supplement.qmd --to typst
--->
-
 # S1 Extraction and fetching
 
 The extraction was measured on bioRxiv 10k [@ecer2020biorxiv10k], whose preprints each come with a JATS XML file made by
