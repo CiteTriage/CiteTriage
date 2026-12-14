@@ -2,13 +2,14 @@ cff-version: 1.2.0
 message: "If you use CiteTriage, please cite it as below."
 title: "CiteTriage"
 abstract: >-
-  A citation checker that ranks a manuscript's citations so the likely inaccurate ones come first, with a small
-  decision model run locally.
+  A citation checker that ranks a manuscript's citations on accuracy, with a small decision model run
+  locally.
 authors:
   - family-names: Varonen
     given-names: Mikko
     orcid: "https://orcid.org/0009-0008-3262-1967"
     affiliation: "Helsinki University Hospital (HUS), Helsinki, Finland"
 repository-code: "https://github.com/CiteTriage/CiteTriage"
+doi: "10.5281/zenodo.25186262"
 license: AGPL-3.0-or-later
 type: software

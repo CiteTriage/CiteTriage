@@ -20,7 +20,7 @@ abstract: |
   median of 35 s from start to report. A small decision model ranks a manuscript's citations nearly as well as much
   larger models, fast enough to run on the author's own computer.
 
-  **Availability and implementation:** TODO: the repository URL and the Zenodo DOI of the version used (AGPL-3.0-or-later).
+  **Availability and implementation:** https://github.com/CiteTriage/CiteTriage (AGPL-3.0-or-later); the version used is archived at https://doi.org/10.5281/zenodo.25186263.
 bibliography: refs.bib
 format:
   typst:
@@ -303,8 +303,8 @@ None declared.
 
 All data sets used are public and are cited where they are described (@tbl-data); they are not redistributed with the code. The
 scores, model answers and times behind every result, without the text of the papers, are in the code repository, with
-the scripts that recompute the paper's numbers and figures from them. The code is released under the AGPL-3.0-or-later licence.
-TODO: the repository URL and the Zenodo DOI of the version used.
+the scripts that recompute the paper's numbers and figures from them. The code is released under the AGPL-3.0-or-later licence at
+https://github.com/CiteTriage/CiteTriage; the version used (1.0.0) is archived at https://doi.org/10.5281/zenodo.25186263.
 
 # References
 
