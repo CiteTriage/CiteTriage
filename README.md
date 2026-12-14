@@ -9,7 +9,7 @@ The default model, d3-mini (4.5 billion parameters), runs on the author's comput
 citations labelled by people in the Citation-Integrity dataset (Sarol et al. 2024), its AUC was 0.803, and 0.772 on the
 dataset's held-out test split.
 
-The paper: TODO (preprint link). `paper/README.md` says how to reproduce its numbers.
+The paper: preprint forthcoming. `paper/README.md` says how to reproduce its numbers.
 
 ## Requirements
 
@@ -148,4 +148,4 @@ No network and no model are needed. The web page's tests are skipped unless its 
 
 ## Licence
 
-AGPL-3.0 (the PDF reader, PyMuPDF, is AGPL-3.0). The d3-mini model is Apache-2.0.
+AGPL-3.0-or-later (the PDF reader, PyMuPDF, is AGPL-3.0). The d3-mini model is Apache-2.0.
