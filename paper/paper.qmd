@@ -7,10 +7,9 @@ author:
       - name: Helsinki University Hospital (HUS), Helsinki, Finland
 date: today
 abstract: |
-  **Motivation:** Studies across fields of science find that one in six to one in four citations does not support the
-  claim it is cited for. Recent tools that compare citing sentences with the cited works ask a large generative model for
-  a verdict on each citation, and none we found reports how well its output puts the inaccurate citations first.
-  Decision models, small models trained to return the probability of yes to a fixed question, offer a faster
+  **Motivation:** Studies across fields of science find that about one citation in five does not support the claim it
+  is cited for. Recent tools that compare citing sentences with the cited works ask a large generative model for a
+  verdict on each citation. Decision models, small models trained to return the probability of yes to a fixed question, offer a faster
   alternative.
 
   **Results:** We built CiteTriage, which fetches each cited work's abstract and open-access full text and asks a
@@ -45,8 +44,8 @@ in six inaccurate, with no significant difference between fields [@wakeling2025]
 
 Reviewers spend their time on a manuscript's argument and methods, with little left for the dozens of works in its
 reference list [@isik2026], and the number of articles grows faster than the number of scientists [@hanson2024]. Many
-citations do not come from the cited work at all: from how misprints spread between reference lists, Simkin and
-Roychowdhury estimated that about four in five are copied from other papers' lists [@simkin2003]. The author is best
+citations do not come from the cited work at all: from how misprints spread between reference lists, @simkin2003
+estimated that about four in five are copied from other papers' lists. The author is best
 placed to read the cited works against the claims they support: before submission, the works are at hand and a wrong
 citation can still be fixed.
 
@@ -167,7 +166,8 @@ to every call.
 ## Speed
 
 Speed was measured on one consumer computer (AMD RX 9070 XT graphics card, llama.cpp with ROCm). The time per citation
-is the mean over the 2,225 labelled citations, read one at a time. For whole papers, each of the 100 bioRxiv preprints
+is the mean over the 2,225 labelled citations, read one at a time. d3-mini and the d3 27B were also timed on the same
+computer's processor alone (6-core AMD Ryzen 5 5600X), on 20 and 17 of the labelled citations. For whole papers, each of the 100 bioRxiv preprints
 (@tbl-data) was checked with an empty cache, so that every record was fetched over the network, and timed from starting
 the check to the finished report.
 
@@ -228,24 +228,27 @@ A decision model of 4.5 billion parameters gets most of the accuracy these label
 one consumer graphics card. Larger models add little. The two 27-billion-parameter decision models gain about 0.025
 AUC, and two generative models reading the same input, one of them Claude Sonnet 5.5, gain no more. Models of
 different kinds and from different makers thus end at about the same AUC, 0.82 to 0.83, on this input and these labels.
+d3-mini is the default because it stays practical without a graphics card. The d3 27B ranks measurably better and, at
+1.1 s per citation, is practical on our graphics card too, but on a 6-core processor alone it took 87 s per citation
+against d3-mini's 16 s: an hour and a half for a preprint of 59 citations, against a quarter of an hour.
 
 Generative models did no better, in line with earlier work. MiniCheck matched GPT-4 at 770 million parameters
 [@tang2024minicheck], and small classifiers fine-tuned for a narrow task beat zero-shot generative models on it
 [@bucher2024]. The comparison holds for this input only, the abstract and ten passages; whether a model reading the
 whole cited paper does better was not tested.
 
-d3-mini runs on the author's computer, where a draft stays private and scoring a citation costs nothing. On a hosted
-service, Sonnet 5.5 and Qwen3.8-2.4T cost about 35 to 50 cents for a preprint of 59 citations, and Qwen3.8-27B, on the
-same graphics card as d3-mini, took 100 times as long for the same AUC. CiteTriage checks a preprint in a median of 35
-s. RefVerifier reports a median of about ten minutes per manuscript, on other papers; its extraction and fetching work
-much as CiteTriage's do, from the same free sources, so the two differ mainly in the judge. Speed also makes studies
-across a literature practical. Isik and Guleryuzlu scored 5,615 citations from 121 engineering articles with a cloud
-model to ask whether citation quality follows journal prestige [@isik2026]; d3-mini scores that many citations in about
+d3-mini runs on the author's computer, where a draft stays private. On a hosted
+service, Sonnet 5.5 and Qwen3.8-2.4T cost about 35 to 50 cents for a preprint of 59 citations. A generative verdict on
+each citation is slow on the author's computer too: on the same graphics card as d3-mini, Qwen3.8-27B took 100 times as
+long per citation for the same AUC. CiteTriage checks a preprint in a median of 35 s; RefVerifier reports a median of
+about ten minutes per manuscript, on other papers. Speed also makes studies
+across a literature practical. @isik2026 scored 5,615 citations from 121 engineering articles with a cloud
+model to ask whether citation quality follows journal prestige; d3-mini scores that many citations in about
 a quarter of an hour, fetching not counted.
 
-CiteTriage helps the user choose which citations to check; the user decides which are wrong. Isik and Guleryuzlu make
+CiteTriage helps the user choose which citations to check; the user decides which are wrong. @isik2026 make
 the same case for editors: a reviewer cannot read every cited work of a manuscript, and a score turns that task into
-checking a small flagged set [@isik2026]. A score comes without a justification: it does not say why a citation was
+checking a small flagged set. A score comes without a justification: it does not say why a citation was
 flagged, and the passage shown beside it is the user's only lead. The author before submission has the cited works and
 can add them, so more of an author's citations are read with the full text than the fetching alone finds.
 
@@ -312,6 +315,6 @@ TODO: the repository URL and the Zenodo DOI of the version used.
 
 ![The pipeline and its times on 98 bioRxiv preprints, with an empty cache. Top: the four stages, with medians over the preprints. Middle: five of the preprints, at percentiles of the time from start to report. Bottom: the share of the preprints with the report written by each second. d3-mini on an AMD RX 9070 XT.](figures/pipeline_biorxiv.png){#fig-pipeline}
 
-![Where the labelled citations fall in the ranked list (0%: read first). Left: kinds of error, read with the full text, with each kind's AUC against the citations labelled accurate. Right: the 2,205 citations scored with and without the passages, by where the annotators marked the evidence. After Isik and Guleryuzlu's Figure 1 [@isik2026].](figures/score_rows.png){#fig-scores}
+![Where the labelled citations fall in the ranked list (0%: read first). Left: kinds of error, read with the full text, with each kind's AUC against the citations labelled accurate. Right: the 2,205 citations scored with and without the passages, by where the annotators marked the evidence. After Figure 1 of @isik2026.](figures/score_rows.png){#fig-scores}
 
 ![Each model's AUC on the labelled citations, with its 95% confidence interval, against its time per citation on the author's graphics card (left) or its cost per citation on a hosted service (right). Supplementary section S4 gives the changes against d3-mini, with paired intervals.](figures/size_speed.png){#fig-scaling}

@@ -1,0 +1,77 @@
+{
+ "note": "d3 27B IQ4_XS, ROCm build b12015 with --device none, Ryzen 5 5600X, 1 slot, -c/-b/-ub 4096; the first 17 of the 20 citations of per_citation_cpu.json (seed 0), read from the server log; the run was stopped at 18 of 21 requests by Claude Code for low system memory; first row is the untimed warm-up",
+ "requests": [
+  {
+   "seconds": 61.25,
+   "tokens": 785
+  },
+  {
+   "seconds": 63.81,
+   "tokens": 785
+  },
+  {
+   "seconds": 72.85,
+   "tokens": 960
+  },
+  {
+   "seconds": 96.5,
+   "tokens": 1228
+  },
+  {
+   "seconds": 78.45,
+   "tokens": 990
+  },
+  {
+   "seconds": 84.81,
+   "tokens": 1076
+  },
+  {
+   "seconds": 69.58,
+   "tokens": 915
+  },
+  {
+   "seconds": 69.49,
+   "tokens": 916
+  },
+  {
+   "seconds": 75.26,
+   "tokens": 1022
+  },
+  {
+   "seconds": 82.54,
+   "tokens": 1106
+  },
+  {
+   "seconds": 115.23,
+   "tokens": 1545
+  },
+  {
+   "seconds": 81.23,
+   "tokens": 1092
+  },
+  {
+   "seconds": 70.21,
+   "tokens": 954
+  },
+  {
+   "seconds": 76.52,
+   "tokens": 1038
+  },
+  {
+   "seconds": 88.0,
+   "tokens": 1176
+  },
+  {
+   "seconds": 122.89,
+   "tokens": 1660
+  },
+  {
+   "seconds": 130.15,
+   "tokens": 1712
+  },
+  {
+   "seconds": 108.93,
+   "tokens": 1402
+  }
+ ]
+}

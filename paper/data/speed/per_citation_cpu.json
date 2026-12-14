@@ -1,0 +1,24 @@
+{
+ "latency": {
+  "s_per_citation": 16.346694767475128,
+  "median_request_s": 15.002201795578003,
+  "warmup_s": 10.654184579849243,
+  "auc": 0.89,
+  "n": 20,
+  "prompt_tokens_mean": 1193.55,
+  "prompt_tokens_total": 23871,
+  "requests_logged": 20,
+  "tokens_per_s": 73.0147602911627
+ },
+ "throughput": {
+  "s_per_citation": 16.30015869140625,
+  "median_request_s": 63.33670222759247,
+  "warmup_s": 10.514214992523193,
+  "auc": 0.89,
+  "n": 20,
+  "prompt_tokens_mean": 1193.55,
+  "prompt_tokens_total": 23871,
+  "requests_logged": 20,
+  "tokens_per_s": 73.22321350339135
+ }
+}

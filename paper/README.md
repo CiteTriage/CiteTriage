@@ -34,6 +34,7 @@ copy `paper/data/<run>` to `jobs/<run>`.
 | `e2e_20261110/` | Citation-Integrity train + dev, 2,225 citations: for each, its id, split, label (Sarol et al. 2024), the full-text status, every model's answer and score (`results<model>_<split>.json`), the generative models' stored replies, and times per citation (`timing/`) | Results, Figures 2 and 3, Supplement S2 and S4 |
 | `e2e_test_20261205/` | The test split, 555 citations, read once: d3-mini with and without passages, the d3 27B, the comparison with RefVerifier | Results, Supplement S3 and S4 |
 | `speed_biorxiv_20261124/run100_20261201/` | 100 bioRxiv preprints from start to report: per-preprint times and counts | Results, Figure 1 |
+| `speed/` | d3-mini (20 citations) and the d3 27B (17) on the processor alone: seconds and tokens per citation | Methods and Discussion |
 | `biorxiv_extract_val/` | Extraction scored on the held-out bioRxiv 10k validation split, per preprint | Supplement S1 |
 | `biorxiv200_20261125/` | Fetching on 195 preprints, per preprint | Supplement S1 |
 | `sciciteval_scores.json`, `scifact_scores.json`, `scitance_scores.json` | d3-mini's score on each benchmark item, by position or id | Supplement S3 |
@@ -128,6 +129,18 @@ python experiments/biorxiv/speed.py table jobs/speed
 
 `sample100.txt` is the seeded draw of 100 preprints from bioRxiv 10k's test split. Each preprint starts with an empty
 HTTP cache, so its time includes every lookup.
+
+On the processor alone (the Discussion's d3-mini and d3 27B times):
+
+```bash
+python experiments/loop/speed_per_citation.py cpu 20 jobs/speed/per_citation_cpu.json
+SPEED_PORT=8085 SPEED_SETTINGS=latency SPEED_MODEL=llms/screen/d3_27b/d3-27B-Artemis-IQ4_XS.gguf \
+  SPEED_ARGS="-c 4096 -b 4096 -ub 4096" python experiments/loop/speed_per_citation.py cpu 20 out.json
+```
+
+The script reads the model inputs of an earlier labelled run (`jobs/loop_20261101/data_r1.json`), which hold the
+papers' text and are not distributed; the stored times are in `paper/data/speed/`. The d3 27B needs about 15 GB of free
+memory; its stored run stopped after 17 of the 20 citations, and its times are read from the server log.
 
 ### Supplement
 

@@ -44,7 +44,6 @@ CSV = OUT / (NAME + "_data.csv")
 
 INK, MUTED, GRID = "#0b0b0b", "#52514e", "#d9d8d3"
 FETCH, SCORE, SETUP = "#2a78d6", "#eb6834", "#a3a29b"   # palette slots 1 and 2; neutral for setup
-REFVERIFIER_S = 634      # RefVerifier's reported median per manuscript (its own manuscripts)
 PER_CITATION_S = 0.18    # d3-mini, ROCm, one read at a time, the mean over the 2,225 labelled citations (jobs/e2e_20261110/timing/mini.txt, 2026-11-29; Figure 2)
 
 
@@ -264,8 +263,6 @@ if AGG:                                     # every run's total: the share of pr
         cdf.spines[s_].set_visible(False)
     for s_ in ("bottom", "left"):
         cdf.spines[s_].set_color(GRID)
-    cdf.annotate(f"RefVerifier, reported median: {REFVERIFIER_S} s a manuscript", xy=(XMAX, 0.22), xytext=(XMAX * 52 / 88, 0.22),
-                 fontsize=9, color=INK, va="center", arrowprops=dict(arrowstyle="-|>", color=INK, lw=1.2))
     cdf.annotate(f"Model server already running; starting it adds {SERVER_START_S:.0f} s.", xy=(0, 0),
                  xycoords="axes fraction", xytext=(0, -34), textcoords="offset points", fontsize=8.5, color=MUTED, va="top")
 else:
@@ -273,8 +270,6 @@ else:
         bot.annotate(f"Model server already running; starting it adds {SERVER_START_S:.0f} s.", xy=(0, 0),
                      xycoords="axes fraction", xytext=(0, -34), textcoords="offset points", fontsize=8.5, color=MUTED,
                      va="top")
-    bot.annotate(f"RefVerifier, reported median: {REFVERIFIER_S} s a manuscript", xy=(XMAX, 1.0), xytext=(XMAX * 52 / 88, 1.0),
-                 fontsize=9, color=INK, va="center", arrowprops=dict(arrowstyle="-|>", color=INK, lw=1.2))
 
 fig.savefig(OUT / (NAME + ".svg"), bbox_inches="tight", metadata={"Date": None})
 fig.savefig(OUT / (NAME + ".png"), dpi=220, bbox_inches="tight")
