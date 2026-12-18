@@ -1,13 +1,15 @@
 ---
-title: "Supplementary material"
+title: "Additional file 1: Supplementary material"
 subtitle: "Ranking inaccurate citations with a small decision model"
 author:
   - name: Mikko Varonen
 date: today
 bibliography: refs.bib
+csl: biomed-central.csl
 format:
   typst:
     toc: true
+    citeproc: true
     papersize: a4
     margin: { x: 2.2cm, y: 2.2cm }
   docx: default

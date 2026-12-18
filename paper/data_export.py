@@ -37,7 +37,10 @@ AS_IS = {"e2e_20261110": ["split_features.json", "timing/*.txt", "llama/qwen38-2
          # The 100 bioRxiv preprints from start to report (Figure 1): per-paper times and counts
          "speed_biorxiv_20261124/run100_20261201": ["paper_phases.json", "table.txt", "speed.csv"],
          # d3-mini and the d3 27B on the processor alone (Discussion): seconds, tokens and scores per citation
-         "speed": ["per_citation_cpu.json", "per_citation_cpu_d327b_partial.json"]}
+         "speed": ["per_citation_cpu.json", "per_citation_cpu_d327b_partial.json"],
+         # Results, Ranking: other questions in place of the chosen one, and the 2026-11-19 rewordings (scores only)
+         "question_rerun_20261217": ["answers.json", "report.json"],
+         "session_20261119/prompt": ["scores.json"]}
 
 
 def slim_result(v):
